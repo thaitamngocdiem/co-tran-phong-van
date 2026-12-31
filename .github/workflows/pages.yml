@@ -20,6 +20,8 @@ jobs:
       - run: node --test tests/unit.test.mjs
   deploy:
     needs: test
+    # Repo riêng tư trên gói miễn phí không có Pages: tự bỏ qua. Vẫn chạy tay được trong thẻ Actions nếu tài khoản trả phí.
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

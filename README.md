@@ -17,7 +17,7 @@ Mở địa chỉ in ra. Không mở thẳng file `index.html` bằng cách bấ
 
 ## Đưa lên mạng
 
-Bật **Settings → Pages → Source: GitHub Actions**. Mỗi lần đẩy lên nhánh `main`, game tự kiểm tra rồi cập nhật. GitHub Pages miễn phí cần repo công khai. Có thể chép `index.html`, `style.css`, `manifest.webmanifest`, `src/`, `assets/` lên bất kỳ máy chủ tĩnh nào khác.
+Bật **Settings → Pages → Source: GitHub Actions**. Khi repo công khai, mỗi lần đẩy lên nhánh `main` game tự kiểm tra rồi cập nhật. Khi repo riêng tư, chỉ phần kiểm tra chạy; tài khoản GitHub trả phí có thể đưa lên bằng tay ở **Actions → Đưa game lên GitHub Pages → Run workflow**. Có thể chép `index.html`, `style.css`, `manifest.webmanifest`, `src/`, `assets/` lên bất kỳ máy chủ tĩnh nào khác.
 
 Trên iPhone: mở link bằng Safari, chọn Chia sẻ → Thêm vào MH chính để chơi toàn màn hình. Cầm dọc thì game tự xoay khung ngang.
 
