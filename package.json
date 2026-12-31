@@ -6,7 +6,8 @@
   "description": "Game kiếm hiệp pixel màn hình ngang",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test tests/",
+    "test": "node --test tests/unit.test.mjs",
+    "e2e": "node tests/e2e.mjs",
     "bake": "node tools/bake/run.mjs"
   },
   "devDependencies": {

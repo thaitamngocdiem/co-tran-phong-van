@@ -43,13 +43,14 @@ function onEvent(e) {
 function tick() {
   const w = G.world, me = w.mode?.me; if (G.inGame && me) {
     if (consume('pause')) return G.pause(); if (consume('auto')) G.toggleAuto(); const man = Math.abs(stick.dx) > .22 || ['left', 'right', 'jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount'].some(k => held[k]); if (man) manualT = 1.2; else manualT -= DT;
-    if (G.auto && manualT <= 0) { me.brain = auto; clearPressed(); } else { me.brain = null; me.aim = null; me.cmd = command(); } me.speedMul = G.cheat.speed;
+    if (G.auto && manualT <= 0) { me.brain = auto; clearPressed(); } else { me.brain = null; me.cmd = command(); me.aim = null; if (!me.cmd.mx) { let bd = 150; for (const t of w.actors) if (t.team !== me.team && !t.dead && !(t.stealth > 0) && Math.abs(t.y - me.y) < 90) { const d = Math.abs(t.x - me.x) - (Math.sign(t.x - me.x) === me.face ? 24 : 0); if (d < bd) { bd = d; me.aim = t.x; } } } } me.speedMul = G.cheat.speed;
   }
   w.step(); if (G.inGame && me) { me.speedMul = G.cheat.speed; }
 }
 function loop(now) {
   requestAnimationFrame(loop); let dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; const t0 = performance.now(), w = G.world, s = G.scene; if (!w) return;
   if (G.inGame) { const m = w.mode; if (m.state === 'intro') s.focus = m.t < 2.35 ? m.boss : null; else if (!G.inspect) s.focus = null; } else { G.demoT -= dt; if (!s.focus || s.focus.dead || G.demoT <= 0) { G.demoT = 9; const c = w.actors.filter(a => !a.dead && a.kind === 'hero'); s.focus = c.sort((a, b) => near(w, a) - near(w, b))[0] || null; } if (w.mode.state !== 'fight') G.demo(); }
+  s.padR = G.adminOpen && G.inGame ? document.getElementById('admin').offsetWidth / view.k : 0;
   const run = !G.paused || !G.inGame, sp = (G.inGame ? G.speed : 1) * (s.slow > 0 ? .35 : 1);
   if (run) { acc += dt * sp; let n = 0; const cap = Math.max(5, Math.ceil(G.speed * 5)); while (acc >= DT && n++ < cap) { acc -= DT; tick(); if (G.paused) break; } if (n > cap) acc = 0; s.events(); s.update(dt * (s.slow > 0 ? .5 : 1)); s.follow(dt); G.hud.update(dt); }
   else if (G.stepOnce > 0) { G.stepOnce--; G.scene.t += DT; tick(); s.events(); s.update(DT); s.follow(DT); }

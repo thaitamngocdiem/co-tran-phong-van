@@ -90,7 +90,7 @@ export class World {
   startDash(a) { const c = a.cmd; if (c.mx) a.face = c.mx > 0 ? 1 : -1; a.riding = false; a.cd.dash = this.R.dashCd; a.inv = Math.max(a.inv, this.R.dashInv); a.act = { k: 'dash', m: {}, t: 0, dur: this.R.dashTime, dir: a.face }; a.vy = Math.min(a.vy, 0); this.emit('dash', { x: a.x, y: a.y, a }); }
   startMove(a, k) {
     const m = DATA.sects[a.sect].moves[k], c = a.cmd; if (c.mx) a.face = c.mx > 0 ? 1 : -1; else if (a.aim) a.face = a.aim > a.x ? 1 : -1;
-    a.act = { k, m, t: 0, dur: m.dur, hi: 0, seen: new Set(), mul: k[0] === 's' ? 1 + this.R.skillGrow * ((a.skillLv[k] || 1) - 1) : 1, n: 0 };
+    a.act = { k, m, t: 0, dur: m.dur, hi: 0, seen: new Set(), mul: k[0] === 's' ? 1 + this.R.skillGrow * ((a.skillLv?.[k] || 1) - 1) : 1, n: 0 };
     if (m.cd) a.cd[k] = m.cd; if (m.rage) { a.rage = 0; a.inv = Math.max(a.inv, .25); } else if (k[0] === 's') a.rage = Math.min(100, a.rage + 5);
     if (a.stealth > 0 && k !== 's3') a.stealth = Math.min(a.stealth, .12);
     if (m.inv) a.inv = Math.max(a.inv, m.dur + .06);
@@ -102,7 +102,7 @@ export class World {
     const hit = (box, mul, o = {}) => this.boxHit(a, box, mul * c.mul, { kb: m.kb, lift: m.lift, stun: m.stun, status: m.status, statusT: m.statusT, heavy: m.heavy, ...o });
     let float = false;
     if (m.dash) { // lao xuyên
-      const half = m.back && c.t > c.dur * .52; if (half && !c.turn) { c.turn = 1; c.seen.clear(); a.face *= -1; this.emit('swing', { a, k: c.k, x: a.x, y: a.y, fx: m.fx }); }
+      const half = m.back && c.t > c.dur * .64; if (half && !c.turn) { c.turn = 1; c.seen.clear(); a.face *= -1; this.emit('swing', { a, k: c.k, x: a.x, y: a.y, fx: m.fx }); }
       const on = c.t < c.dur * (m.back ? 1 : .84); a.vx = on ? a.face * m.dash * (m.back ? .8 : 1) : a.vx * .8; a.vy = 0; float = true; if (on) hit(m.box, m.mul, { once: c.seen });
     } else if (m.spin) { // xoáy rồi bổ
       if (c.t < m.spin) { float = true; a.vy = c.t < .2 ? -90 : 0; a.vx = (a.cmd.mx || 0) * 120; c.n += DT; for (const t of this.foes(a)) { const d = a.x - t.x; if (Math.abs(d) < m.box[2] + 60 && Math.abs(t.y - a.y) < 130 && t.weight < 5) t.x += clamp(Math.sign(d) * m.pull * DT, -Math.abs(d), Math.abs(d)); } if (c.n >= m.tick) { c.n = 0; hit(m.box, m.mul, { kb: 0, lift: 70, stun: .22, status: null }); } }
@@ -120,8 +120,8 @@ export class World {
       }
       if (!c.done && c.t > c.dur * .45) {
         if (m.buffT) { c.done = 1; dropMods(a, 'buff'); const u = this.time + m.buffT; addMod(a, 'buff', 'acc', 'flat', m.buffAcc, u); addMod(a, 'buff', 'def', 'pct', m.buffDef * c.mul, u); addMod(a, 'buff', 'atk', 'pct', m.buffAtk * c.mul, u); a.eye = u; this.emit('buff', { a, list: [`+${Math.round(m.buffAcc * 100)}% chính xác`, `+${Math.round(m.buffDef * c.mul * 100)}% phòng thủ`, `+${Math.round(m.buffAtk * c.mul * 100)}% công`] }); }
-        else if (m.heal) { c.done = 1; for (const t of this.actors) if (t.team === a.team && !t.dead && t.kind === 'hero' && Math.abs(t.x - a.x) <= m.radius && Math.abs(t.y - a.y) < 160) { const k = t === a ? 1 : .5; this.heal(t, t.maxHp * m.heal * k * c.mul * (this.pvp ? .7 : 1)); t.shield = Math.max(t.shield, t.maxHp * m.shield * k); t.shieldT = m.shieldT; } this.emit('lotus', { a, x: a.x, y: a.y, r: m.radius }); }
-        else if (m.traps) { c.done = 1; for (let i = 0; i < m.traps; i++) { const x = clamp(a.x + a.face * (46 + i * 44), 10, this.layout.w - 10); this.zones.push({ kind: 'bay', src: a, team: a.team, x, y: this.floorBelow(x, a.y - 30), r: 26, t: 0, delay: .35, life: m.trapLife, mul: m.mul * c.mul, stun: m.stun, status: m.status, statusT: m.statusT, dot: m.dot, kb: 30 }); } this.emit('throw', { x: a.x, y: a.y }); }
+        else if (m.heal) { c.done = 1; for (const t of this.actors) if (t.team === a.team && !t.dead && t.kind === 'hero' && Math.abs(t.x - a.x) <= m.radius && Math.abs(t.y - a.y) < 160) { const k = t === a ? 1 : .5; t.dots = []; t.st.doc = t.st.bong = t.st.cham = 0; this.heal(t, t.maxHp * m.heal * k * c.mul * (this.pvp ? .7 : 1)); t.shield = Math.max(t.shield, t.maxHp * m.shield * k); t.shieldT = m.shieldT; } this.emit('lotus', { a, x: a.x, y: a.y, r: m.radius }); }
+        else if (m.traps) { c.done = 1; for (let i = 0; i < m.traps; i++) { const x = clamp(a.x + a.face * (46 + i * 44), 10, this.layout.w - 10); this.zones.push({ kind: 'bay', src: a, team: a.team, x, y: this.floorBelow(x, a.y - 30), r: 26, t: 0, delay: .35, life: m.trapLife, mul: m.mul * c.mul, stun: m.stun, status: m.status, statusT: m.statusT, dot: m.dot, slowT: m.slowT, kb: 30 }); } this.emit('throw', { x: a.x, y: a.y }); }
         else if (m.stealth) { c.done = 1; const d = this._actor({ kind: 'decoy', sect: a.sect, id: a.sect, name: a.name, team: a.team, x: a.x, y: a.y, face: a.face, life: m.decoyT, owner: a, boom: m.decoyMul * c.mul, elem: a.elem, brain: null, lv: a.lv }); d.hp = 1; a.x = this.clampX(a, a.x - a.face * m.back); a.y = Math.min(a.y, this.floorBelow(a.x, a.y - 40)); a.vy = 0; a.plat = this.platUnder(a.x, a.y); a.stealth = m.stealth; a.sure = this.time + m.stealth + 1.5; a.inv = Math.max(a.inv, .3); this.emit('vanish', { x: d.x, y: d.y, x2: a.x, y2: a.y }); }
       }
     }
@@ -166,7 +166,7 @@ export class World {
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i]; s.t += DT; s.life -= DT; s.px = s.x; s.py = s.y; if (s.g) s.vy += s.g * DT; s.x += s.vx * DT; s.y += s.vy * DT; let kill = s.life <= 0 || s.x < -40 || s.x > this.layout.w + 40;
       if (!s.noGround && !s.pierce && s.y > this.groundAt(s.x)) { kill = true; this.emit('spark', { x: s.x, y: s.y }); }
-      if (!kill) for (const t of this.actors) { if (t.team === s.team || t.dead || s.seen.has(t.uid)) continue; if (Math.abs(t.x - s.x) > t.w / 2 + s.r || s.y < t.y - t.h - s.r || s.y > t.y + s.r) continue; const ok = this.applyHit(s.src, t, { mul: s.mul, kb: s.kb, lift: s.lift, stun: s.stun, status: s.status, statusT: s.statusT, dot: s.dot, dir: Math.sign(s.vx) || 1, shot: 1 }); if (ok) { s.seen.add(t.uid); if (!s.pierce) { kill = true; break; } } }
+      if (!kill) for (const t of this.actors) { if (t.team === s.team || t.dead || s.seen.has(t.uid)) continue; if (Math.abs(t.x - s.x) > t.w / 2 + s.r || s.y < t.y - t.h - s.r || s.y > t.y + s.r) continue; const D = t.kind === 'hero' && DATA.sects[t.sect]; if (D?.parry && !s.pierce && t.act && (t.act.k[0] === 'a' || t.act.k === 's2') && t.face === -(Math.sign(s.vx) || 1) && this.rnd() < D.parry) { kill = true; this.emit('parry', { x: s.x, y: s.y, t }); break; } const ok = this.applyHit(s.src, t, { mul: s.mul, kb: s.kb, lift: s.lift, stun: s.stun, status: s.status, statusT: s.statusT, dot: s.dot, dir: Math.sign(s.vx) || 1, shot: 1 }); if (ok) { s.seen.add(t.uid); if (!s.pierce) { kill = true; break; } } }
       if (kill) this.shots.splice(i, 1);
     }
   }
@@ -177,7 +177,7 @@ export class World {
       if (z.visual) { if (z.t >= z.delay) this.zones.splice(i, 1); continue; }
       if (!z.fired && z.t >= z.delay) {
         const W = z.w || z.r, H = z.h || 70; let any = false;
-        for (const t of this.actors) { if (t.team === z.team || t.dead) continue; if (Math.abs(t.x - z.x) > W + t.w / 2 || t.y < z.y - H || t.y - t.h > z.y + 14) continue; any = true; if (z.kind === 'bay' && z.fired) break; this.applyHit(z.src, t, { mul: z.mul, kb: z.kb, lift: z.lift, stun: z.stun, status: z.status, statusT: z.statusT, dot: z.dot, dir: Math.sign(t.x - z.x) || 1, zone: 1 }); }
+        for (const t of this.actors) { if (t.team === z.team || t.dead) continue; if (Math.abs(t.x - z.x) > W + t.w / 2 || t.y < z.y - H || t.y - t.h > z.y + 14) continue; any = true; if (z.kind === 'bay' && z.fired) break; this.applyHit(z.src, t, { slowT: z.slowT, mul: z.mul, kb: z.kb, lift: z.lift, stun: z.stun, status: z.status, statusT: z.statusT, dot: z.dot, dir: Math.sign(t.x - z.x) || 1, zone: 1 }); }
         if (z.kind === 'bay') { if (any) { z.life = 0; this.emit('burst', { x: z.x, y: z.y, elem: 'moc', small: 1 }); } } else { z.fired = true; this.emit('zone', { z, x: z.x, y: z.y }); }
       }
       if (z.t >= (z.life || z.delay + .3) || z.life === 0) this.zones.splice(i, 1);
@@ -190,9 +190,9 @@ export class World {
     const sure = src.sure > this.time, chance = clamp(stat(src, 'acc') - stat(t, 'eva'), .2, 1);
     if (!sure && !o.zone && this.rnd() > chance) { this.emit('miss', { x: t.x, y: t.y - t.h }); return true; }
     const stunned = t.stunT > 0 || t.st.choang > 0; t.hitN = stunned ? t.hitN + 1 : Math.max(0, t.hitN); if (!stunned && t.calm > .4) t.hitN = 0;
-    let el = 1; if (!this.pvp) { if (ELEMENTS[src.elem]?.beats === t.elem) el += R.elemBonus; else if (ELEMENTS[t.elem]?.beats === src.elem) el -= R.elemBonus; }
-    let scale = this.pvp ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) : 1; if (this.cheat.onehit && src.me) scale = 1e4;
-    const r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale, rnd: this.rnd }); if (sure) src.sure = 0;
+    let el = 1; if (!this.pvp) { const b = R.elemBonus * (src.kind === 'boss' || t.kind === 'boss' ? .5 : 1); if (ELEMENTS[src.elem]?.beats === t.elem) el += b; else if (ELEMENTS[t.elem]?.beats === src.elem) el -= b; }
+    const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; let scale = this.pvp ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) : 1; if (this.cheat.onehit && src.me) scale = 1e4;
+    const r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale: scale * ward, rnd: this.rnd }); if (sure) src.sure = 0;
     this.hurt(t, r.dmg, src); t.flash = .1;
     this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit });
     if (src.kind === 'hero') src.rage = Math.min(100, src.rage + R.rageHit * (o.shot ? .55 : 1)); if (t.kind === 'hero') t.rage = Math.min(100, t.rage + R.rageHurt);
@@ -203,7 +203,7 @@ export class World {
       t.vx = o.dir * (o.kb || 0) * k; if (o.lift) { t.vy = -o.lift * k; t.ground = false; t.plat = null; t.tumble = o.lift > 190; } t.stop = Math.max(t.stop, o.heavy || r.crit ? .08 : .04); t.face = -o.dir || t.face;
       if (this.pvp) { t.juggle += o.stun; if (t.juggle > 2.1) { t.juggle = 0; t.guard = 1.5; t.stunT = 0; t.inv = Math.max(t.inv, .35); this.emit('text', { x: t.x, y: t.y - t.h, s: 'Hóa giải', c: '#bfe3ff' }); } }
     }
-    if (o.status) this.afflict(src, t, o.status, o.statusT, o.dot);
+    if (o.status) this.afflict(src, t, o.status, o.statusT, o.dot); if (o.slowT) this.afflict(src, t, 'cham', o.slowT);
     if (t.kind === 'mob') t.alert = src; return true;
   }
   hurt(t, dmg, src) {
@@ -224,5 +224,5 @@ export class World {
   revive(a, x) { Object.assign(a, { dead: false, deadT: 0, hp: a.maxHp, x, y: this.groundAt(x), vx: 0, vy: 0, ground: true, plat: null, stunT: 0, downT: 0, inv: 2, act: null, stop: 0, tumble: false, juggle: 0, guard: 0 }); a.px = a.x; a.py = a.y; this.emit('revive', { x, y: a.y }); }
   /* ---- vật rơi ---- */
   drop(kind, x, y, v) { this.drops.push({ kind, x, y, px: x, py: y, vx: (this.rnd() - .5) * 150, vy: -190 - this.rnd() * 110, v, t: 0 }); }
-  stepDrops() { for (let i = this.drops.length - 1; i >= 0; i--) { const d = this.drops[i]; d.t += DT; d.px = d.x; d.py = d.y; const me = this.actors.find(a => a.me && !a.dead); if (me && d.t > .55) { const dx = me.x - d.x, dy = me.y - 30 - d.y, L = Math.hypot(dx, dy); if (L < 130 || d.t > 5) { const s = 380 * DT; d.x += dx / L * s; d.y += dy / L * s; if (L < 16) { this.drops.splice(i, 1); if (d.kind === 'binh') this.heal(me, me.maxHp * .15); this.mode?.onPick?.(this, d); this.emit('pick', { x: d.x, y: d.y, kind: d.kind, v: d.v }); } continue; } } d.vy += 900 * DT; d.x = clamp(d.x + d.vx * DT, 10, this.layout.w - 10); d.y += d.vy * DT; const f = this.floorBelow(d.x, d.py - 2) - 4; if (d.y > f) { d.y = f; d.vy *= -.35; d.vx *= .6; } } }
+  stepDrops() { for (let i = this.drops.length - 1; i >= 0; i--) { const d = this.drops[i]; d.t += DT; d.px = d.x; d.py = d.y; const me = this.actors.find(a => a.me && !a.dead); if (me && d.t > .55) { const dx = me.x - d.x, dy = me.y - 30 - d.y, L = Math.hypot(dx, dy); if (L < 130 || d.t > 5) { const s = 380 * DT; d.x += dx / L * s; d.y += dy / L * s; if (L < 16) { this.drops.splice(i, 1); if (d.kind === 'binh') this.heal(me, me.maxHp * this.R.potion); this.mode?.onPick?.(this, d); this.emit('pick', { x: d.x, y: d.y, kind: d.kind, v: d.v }); } continue; } } d.vy += 900 * DT; d.x = clamp(d.x + d.vx * DT, 10, this.layout.w - 10); d.y += d.vy * DT; const f = this.floorBelow(d.x, d.py - 2) - 4; if (d.y > f) { d.y = f; d.vy *= -.35; d.vx *= .6; } } }
 }

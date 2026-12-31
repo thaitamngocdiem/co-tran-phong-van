@@ -39,7 +39,7 @@ export function makeBot(level = 'caothu') {
     const k = M.act; if (k && k[0] === 's') { if (w.ready(a, k)) { c.mx = dir * (S.moves[k].stealth ? 1 : .2); a.face = dir; c[k] = true; M.act = null; return; } M.act = null; }
     if (k === 'atk') { M.hold -= DT; if (ax < reach(a, S) + tg.w * .5 && Math.abs(dy) < 64) { c.mx = Math.sign(dx) === a.face ? 0 : dir * .2; c.atkHeld = true; M.note = 'đánh'; if (L.min && ax < L.min * .6 && !M.stunned) c.mx = -dir; return; } if (M.hold <= 0) M.act = null; }
     // giữ cự ly
-    if (L.min && ax < L.min && !M.stunned) { M.note = 'lùi'; const wall = a.x - dir * 60 < w.gateL + 20 || a.x - dir * 60 > w.gateR - 20; c.mx = wall ? dir : -dir; if (wall && a.ground) c.jump = true; c.jumpHeld = true; if (wall && !(a.cd.dash > 0) && ax < 80) c.dash = true; return; }
+    if (L.min && ax < L.min && !M.stunned) { M.note = 'lùi'; const wall = a.x - dir * 60 < w.gateL + 20 || a.x - dir * 60 > w.gateR - 20; c.mx = wall ? dir : -dir; if (wall && a.ground) c.jump = true; c.jumpHeld = true; if (!(a.cd.dash > 0) && ax < 86 && (wall || w.rnd() < P.dodge * .12)) c.dash = true; return; }
     if (ax > L.near * .9 || Math.abs(dy) > 44) { M.note = 'áp sát'; steer(w, a, tg.x - dir * L.near * .5, tg.y, c, 8); if (ax > 230 && ax < 420 && P.aggro > .7 && !(a.cd.dash > 0) && !L.min && w.rnd() < .02) c.dash = true; return; }
     if (M.sideT <= 0) { M.sideT = .3 + w.rnd() * .6; M.side = w.rnd() < P.aggro ? 1 : -1; } c.mx = M.side > 0 ? 0 : -dir; M.note = 'dò'; if (M.side > 0) a.face = dir;
   };
@@ -51,8 +51,8 @@ function decide(w, a, tg, M, P, S, L, ax, dy) {
   const hp = a.hp / a.maxHp, crowd = w.actors.filter(t => t.team !== a.team && !t.dead && Math.abs(t.x - a.x) < 130 && Math.abs(t.y - a.y) < 90).length, lvl = Math.abs(dy) < 60 ? 1 : .15, dur = tg.hp > a.maxHp * .12 ? 1 : .4, R = k => w.ready(a, k), open = M.stunned || tg.act ? 1 : .72, inR = r => cl((r - ax) / 30 + .5);
   const O = [['atk', comp(cl(P.aggro + (M.stunned ? .3 : 0)) * inR(reach(a, S)) * lvl * .86, 3)]], add = (k, v) => { if (R(k)) O.push([k, v * (.35 + .65 * P.skill) * (w.rnd() < P.skill ? 1 : .2)]); };
   if (a.sect === 'thienvuong') { add('s1', comp(inR(100) * lvl * cl(.55 + crowd * .2) * open, 3)); add('s2', comp(cl(1 - Math.abs(ax - 140) / 130) * lvl * .95, 2)); add('s3', comp(cl(1.25 - ax / 380) * (a.eye > w.time ? 0 : 1) * .7 * dur, 3)); add('s4', comp(inR(120) * cl(.6 + crowd * .2) * dur, 3)); }
-  else if (a.sect === 'duongmon') { add('s1', comp(inR(230) * lvl * .9, 2)); add('s2', comp(cl(1 - Math.abs(ax - 110) / 120) * lvl * .8 * dur, 3)); add('s3', comp(cl((115 - ax) / 70) * cl(1.35 - hp), 2)); add('s4', comp(inR(210) * dur, 2)); }
-  else { add('s1', comp(inR(270) * lvl * .85, 2)); add('s2', comp(cl(1 - Math.abs(ax - 95) / 110) * lvl * .9, 2)); add('s3', comp(cl((.78 - hp) * 2.4), 1)); add('s4', comp(inR(240) * lvl * dur, 3)); }
+  else if (a.sect === 'duongmon') { add('s1', comp(inR(230) * lvl * .9, 2)); add('s2', comp(cl(1.25 - Math.abs(ax - 105) / 130) * lvl, 2)); add('s3', comp(cl((135 - ax) / 60) * cl(1.45 - hp * .75), 2)); add('s4', comp(inR(210) * dur, 2)); }
+  else { add('s1', comp(inR(270) * lvl * .85, 2)); add('s2', comp(cl(1.2 - Math.abs(ax - 140) / 130) * lvl * .95, 2)); add('s3', comp(cl((.78 - hp) * 2.4), 1)); add('s4', comp(inR(240) * lvl * dur, 3)); }
   for (const o of O) if (o[0] === M.last && o[1] > 0) o[1] += .05; O.sort((p, q) => q[1] - p[1]); M.scores = O; const b = O[0]; if (b[1] < .18) { M.act = null; return; }
   if (b[0] === 'atk' && w.rnd() > P.combo && M.last === 'atk') { M.act = null; M.last = ''; return; } M.act = M.last = b[0]; M.hold = .5; if (b[0] !== 'atk') M.note = S.moves[b[0]].name;
 }

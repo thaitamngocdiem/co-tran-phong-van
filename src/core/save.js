@@ -4,7 +4,7 @@ import { expNeed } from '../combat/stats.js';
 const K = { main: 'ctpv.save', admin: 'ctpv.save.admin', cfg: 'ctpv.cfg', over: 'ctpv.over', pin: 'ctpv.pin' }; export const MAXLV = 30;
 const mem = {}; const rd = k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, wr = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } };
 const num = (v, d, a, b) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d;
-export const fresh = () => ({ v: 1, name: 'Đại Hiệp', sect: 'thienvuong', silver: 0, chars: {}, stars: {}, duel: [0, 0], war: [0, 0], seen: {} });
+export const fresh = () => ({ v: 1, name: 'Đại Hiệp', sect: 'thienvuong', silver: 0, chars: {}, stars: {}, duel: [0, 0], war: [0, 0], seen: { tip: false } });
 const freshChar = () => ({ lv: 1, exp: 0, pts: 0, sk: { s1: 1, s2: 1, s3: 1, s4: 1 }, gear: { weapon: 0, armor: 0, horse: 0 } });
 export function clean(j) { // chấp nhận dữ liệu cũ/hỏng mà không làm treo game
   const s = fresh(); if (!j || typeof j !== 'object') return s; if (typeof j.name === 'string') s.name = j.name.replace(/[<>\u0000-\u001f]/g, '').slice(0, 16) || s.name; if (j.sect in DATA.sects) s.sect = j.sect; s.silver = Math.floor(num(j.silver, 0, 0, 1e9));
