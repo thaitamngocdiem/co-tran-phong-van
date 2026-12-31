@@ -32,7 +32,7 @@ export function makeBot(level = 'caothu') {
     const goal = a.goal, far = tg ? Math.abs(tg.x - a.x) + Math.abs(tg.y - a.y) : 1e9;
     // mục tiêu trận (cờ, cửa ra, bình máu)
     const pot = a.hp < a.maxHp * .7 && w.drops.find(d => d.kind === 'binh' && Math.abs(d.x - a.x) < 260 && d.t > .4); if (pot && far > 90) { M.note = 'nhặt máu'; steer(w, a, pot.x, pot.y, c, 4); return; }
-    if (goal && (!tg || far > (goal.leash ?? 230))) { M.note = goal.note || 'tới mục tiêu'; const d = Math.abs(goal.x - a.x); steer(w, a, goal.x, goal.y ?? w.groundAt(goal.x), c, goal.r ?? 20); if (d > 420 && !a.riding && a.ground && !a.mountT && far > 420) c.mount = true; return; }
+    if (goal && (!tg || far > (goal.leash ?? 230))) { M.note = goal.note || 'tới mục tiêu'; const d = Math.abs(goal.x - a.x); steer(w, a, goal.x, goal.y ?? w.groundAt(goal.x), c, goal.r ?? 20); if (d > 420 && !a.riding && a.ground && !a.mountT && far > 420) c.mount = true; if (a.riding && d < 70 && a.ground) c.mount = true; return; }
     if (!tg) { M.note = 'chờ'; if (w.idleX != null) steer(w, a, w.idleX, a.y, c, 40); return; }
     const dx = tg.x - a.x, ax = Math.abs(dx), dy = tg.y - a.y, dir = Math.sign(dx) || 1; a.aim = tg.x; M.stunned = tg.stunT > 0 || tg.st.choang > 0 || tg.st.bang > 0;
     if (M.think <= 0) { M.think = P.think * (.85 + w.rnd() * .3); decide(w, a, tg, M, P, S, L, ax, dy); }

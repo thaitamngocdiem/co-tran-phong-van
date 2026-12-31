@@ -34,7 +34,7 @@ def solid(p, keep=.03):
         sizes.append(c)
     big = max(sizes); q = p.copy(); q[np.isin(lab, [i for i, c in enumerate(sizes) if c < big * keep])] = 0; return q
 
-def mid(name, cuts, scale=0.5, colors=72, fog=None, fogk=0.1):
+def mid(name, cuts, scale=0.5, colors=72, fog=None, fogk=0.1, trim={}):
     im = Image.open(f'{SRC}/{name}.png').convert('RGBA'); a = np.asarray(im).astype(np.float32)
     r, g, b, al = [a[..., i] for i in range(4)]
     pink = (r > g * 1.35) & (b > g * 1.25) & (r > 110) & (al > 0)          # vệt hồng còn sót
@@ -61,7 +61,9 @@ def mid(name, cuts, scale=0.5, colors=72, fog=None, fogk=0.1):
     base = np.where(m.any(1))[0].max() + 1
     items, x = {}, 0; H = 0; parts = []
     for k, (x0, x1) in cuts.items():
-        p = solid(full[:base, x0:x1]); ys = np.where(p[..., 3].any(1))[0]; xs = np.where(p[..., 3].any(0))[0]; p = p[ys.min():, xs.min():xs.max() + 1]; parts.append((k, p)); H = max(H, p.shape[0])
+        p = full[:base, x0:x1].copy()
+        for xa, xb, ya, yb in trim.get(k, []): p[ya:yb, xa:xb] = 0
+        p = solid(p); ys = np.where(p[..., 3].any(1))[0]; xs = np.where(p[..., 3].any(0))[0]; p = p[ys.min():, xs.min():xs.max() + 1]; parts.append((k, p)); H = max(H, p.shape[0])
     W = sum(p.shape[1] + 2 for _, p in parts); at = np.zeros((H, W, 4), np.uint8)
     for k, p in parts: at[H - p.shape[0]:, x:x + p.shape[1]] = p; items[k] = [x, H - p.shape[0], p.shape[1], p.shape[0]]; x += p.shape[1] + 2
     Image.fromarray(at).save(f'{OUT}/{name}.png', optimize=True); META[name] = items; print(name, at.shape, list(items))
@@ -69,7 +71,7 @@ def mid(name, cuts, scale=0.5, colors=72, fog=None, fogk=0.1):
 far('town_far'); far('cave_far', bright=1.5, contrast=.92); far('oasis_far', bright=.94)
 mid('town_mid', {'nha': (0, 264), 'cong': (250, 490), 'thap': (488, 582), 'cay': (580, 768)}, fog=(141, 129, 120), fogk=.17)
 mid('cave_mid', {'phat': (22, 233), 'lo': (4, 48), 'tranh': (266, 402), 'tru': (426, 488), 'gian': (486, 768)}, fog=(92, 75, 67), fogk=.12)
-mid('oasis_mid', {'baothap': (3, 114), 'nhadat': (117, 289), 'cay': (291, 349), 'gieng': (354, 428), 'quan': (476, 768)}, fog=(206, 188, 152), fogk=.16)
+mid('oasis_mid', {'baothap': (3, 114), 'nhadat': (117, 289), 'cay': (291, 349), 'gieng': (354, 428), 'quan': (476, 768)}, fog=(206, 188, 152), fogk=.16, trim={'quan': [(0, 17, 0, 239), (0, 15, 262, 324), (0, 5, 239, 262)]})
 for f in ('hall_far',):
     if os.path.exists(f'{SRC}/{f}.png'): far(f, h=336, crop=(0, 0, 1920, 944), bright=1.35, blend=60)
 p = f'{OUT}/bg.json'; old = json.load(open(p)) if os.path.exists(p) else {}; old.update(META); json.dump(old, open(p, 'w'), separators=(',', ':'))
