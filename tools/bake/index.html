@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+import * as chars from './chars.js'; window.B = { ...chars };
+for (const f of ['beasts','props','tiles','fx']) { try { Object.assign(window.B, await import('./' + f + '.js')); } catch (e) { console.log('thiếu', f, String(e).slice(0, 300)); } }
+window.ready = true;
+</script>

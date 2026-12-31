@@ -1,0 +1,126 @@
+// Số liệu gốc của game. Đọc qua registry.js (có lớp ghi đè của Admin), đừng import thẳng file này.
+// Khoảng cách: pixel ảo (màn hình cao 360). Thời gian: giây. Tỉ lệ: 1 = 100%.
+
+export const ELEMENTS = {
+  kim: { name: 'Kim', color: '#ffe14d', beats: 'moc' }, moc: { name: 'Mộc', color: '#6fdc7a', beats: 'tho' },
+  tho: { name: 'Thổ', color: '#d9cdb6', beats: 'thuy' }, thuy: { name: 'Thủy', color: '#5fb8ff', beats: 'hoa' }, hoa: { name: 'Hỏa', color: '#ff6a3a', beats: 'kim' },
+};
+
+const rules = {
+  gravity: 1400, fallMul: 1.45, maxFall: 640, jumpV: 560, jump2V: 500, jumpCut: 0.45, coyote: 0.1, buffer: 0.15, accel: 1900, airControl: 0.65,
+  dashSpeed: 470, dashTime: 0.22, dashCd: 1.1, dashInv: 0.2, rideMul: 1.9, mountTime: 0.35,
+  defK: 220, variance: 0.1, elemBonus: 0.25, pvpDamage: 0.5, pvpHp: 1.6, critCap: 0.8,
+  rageHit: 4, rageHurt: 3, rageKill: 8, stunGuard: 2.6, comboWindow: 0.45,
+  levelGrow: 0.07, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 220, expPow: 1.45, gearCost: 130, gearPow: 1.55, dropPotion: 0.12,
+};
+
+// Chiêu: box = [sau, dưới, trước, trên] tính từ chân; hits = thời điểm gây sát thương
+const sects = {
+  thienvuong: {
+    name: 'Thiên Vương', elem: 'kim', weapon: 'Phương thiên họa kích', style: 'Cận chiến, trâu bò, khống chế', desc: 'Đòn rộng và nặng. Lao thẳng vào đám đông, choáng rồi quét sạch.',
+    hp: 6200, atk: 470, def: 90, crit: 0.14, critDmg: 1.85, acc: 0.92, eva: 0.04, speed: 158,
+    moves: {
+      a1: { name: 'Trảm', mul: 0.9, dur: 0.36, hits: [0.13], box: [12, -4, 88, 84], kb: 50, lift: 0, stun: 0.24, fx: 'chem', step: 40 },
+      a2: { name: 'Đâm', mul: 1.0, dur: 0.36, hits: [0.13], box: [0, 6, 112, 58], kb: 80, lift: 0, stun: 0.24, fx: 'dam', step: 70 },
+      a3: { name: 'Bổ', mul: 1.7, dur: 0.52, hits: [0.26], box: [16, -8, 100, 104], kb: 200, lift: 250, stun: 0.42, fx: 'chem', step: 60, heavy: 1 },
+      s1: { name: 'Hoành Tảo', info: 'Xoay kích quét cả hai phía, đòn cuối hất tung.', cd: 6, mul: 0.8, dur: 0.62, hits: [0.12, 0.27, 0.44], box: [98, -6, 98, 74], kb: 120, lift: 330, stun: 0.42, fx: 'xoay', armor: 1 },
+      s2: { name: 'Phá Trận', info: 'Lao xuyên hàng địch, gây choáng.', cd: 8, mul: 1.9, dur: 0.42, dash: 590, box: [6, 0, 70, 66], kb: 60, lift: 90, stun: 0.3, status: 'choang', statusT: 1.1, fx: 'dam', armor: 1 },
+      s3: { name: 'Thiên Nhãn', info: 'Mở thiên nhãn: tăng chính xác, phòng thủ và công.', cd: 18, dur: 0.5, buffT: 8, buffAcc: 0.4, buffDef: 0.3, buffAtk: 0.15 },
+      s4: { name: 'Long Quyển Kích', info: 'Tuyệt kỹ. Xoáy hút địch rồi bổ xuống long trời.', rage: 100, mul: 0.55, dur: 1.5, spin: 1.0, tick: 0.13, slam: 3.2, box: [118, -10, 118, 110], kb: 260, lift: 420, stun: 0.6, armor: 1, pull: 130 },
+    },
+  },
+  duongmon: {
+    name: 'Đường Môn', elem: 'moc', weapon: 'Ám khí', style: 'Tầm xa, độc, đặt bẫy', desc: 'Giữ khoảng cách, rải độc và biến mất trước khi bị chạm tới.',
+    hp: 4700, atk: 440, def: 55, crit: 0.2, critDmg: 1.95, acc: 0.96, eva: 0.08, speed: 172,
+    moves: {
+      a1: { name: 'Phi tiêu', mul: 0.72, dur: 0.32, hits: [0.12], shots: 1, shotV: 520, shotLife: 0.62, kb: 30, stun: 0.18, step: 0 },
+      a2: { name: 'Phi tiêu', mul: 0.72, dur: 0.32, hits: [0.12], shots: 1, shotV: 520, shotLife: 0.62, kb: 30, stun: 0.18, step: 0 },
+      a3: { name: 'Tam tiêu', mul: 0.56, dur: 0.46, hits: [0.26], shots: 3, spread: 0.16, shotV: 520, shotLife: 0.62, kb: 90, lift: 60, stun: 0.26, step: 0 },
+      s1: { name: 'Mãn Thiên Hoa Vũ', info: 'Tung quạt phi tiêu phủ kín phía trước.', cd: 6, mul: 0.62, dur: 0.46, hits: [0.18], shots: 7, spread: 0.85, shotV: 500, shotLife: 0.55, kb: 110, lift: 120, stun: 0.3 },
+      s2: { name: 'Độc Tật Lê', info: 'Rải ba bẫy độc. Ai giẫm phải trúng độc và chậm lại.', cd: 9, mul: 0.9, dur: 0.36, traps: 3, trapLife: 9, stun: 0.25, status: 'doc', statusT: 4, dot: 0.16 },
+      s3: { name: 'Ảnh Độn', info: 'Ẩn thân lùi lại, để hình nhân đánh lạc hướng. Đòn kế tiếp chắc chắn chí mạng.', cd: 12, dur: 0.2, stealth: 1.7, back: 170, decoyT: 1.8, decoyMul: 1.4 },
+      s4: { name: 'Bạo Vũ Lê Hoa', info: 'Tuyệt kỹ. Bay lên trút mưa châm về mọi phía.', rage: 100, mul: 0.36, dur: 1.35, needles: 46, shotV: 460, shotLife: 0.62, kb: 20, stun: 0.16, armor: 1 },
+    },
+  },
+  ngami: {
+    name: 'Nga Mi', elem: 'thuy', weapon: 'Trường kiếm', style: 'Cơ động, làm chậm, hồi máu', desc: 'Kiếm nhanh và nhẹ. Lướt qua lướt lại, tự hồi phục và đóng băng kẻ địch.',
+    hp: 5000, atk: 425, def: 65, crit: 0.16, critDmg: 1.8, acc: 0.95, eva: 0.1, speed: 170,
+    moves: {
+      a1: { name: 'Điểm kiếm', mul: 0.84, dur: 0.3, hits: [0.1], box: [8, -2, 70, 76], kb: 40, stun: 0.22, fx: 'chem', step: 46 },
+      a2: { name: 'Hồi kiếm', mul: 0.88, dur: 0.3, hits: [0.1], box: [8, -2, 72, 84], kb: 50, stun: 0.22, fx: 'chem', step: 46 },
+      a3: { name: 'Xuyên vân', mul: 1.5, dur: 0.44, hits: [0.18], box: [0, 6, 98, 58], kb: 170, lift: 140, stun: 0.36, fx: 'dam', step: 120, heavy: 1 },
+      s1: { name: 'Băng Phách Kiếm', info: 'Phóng kiếm khí xuyên mục tiêu, làm chậm.', cd: 5, mul: 1.55, dur: 0.44, hits: [0.22], wave: 1, shotV: 430, shotLife: 0.8, kb: 90, lift: 70, stun: 0.3, status: 'cham', statusT: 2.6 },
+      s2: { name: 'Liên Hoa Bộ', info: 'Lướt chém tới rồi lướt chém về, không thể bị đánh trúng.', cd: 8, mul: 1.15, dur: 0.46, dash: 640, box: [10, -4, 60, 76], kb: 30, lift: 60, stun: 0.34, inv: 1, back: 1, fx: 'dam' },
+      s3: { name: 'Phật Quang Phổ Chiếu', info: 'Hồi máu và tạo khiên. Đồng đội đứng gần được hồi một nửa.', cd: 16, dur: 0.55, heal: 0.16, shield: 0.14, shieldT: 6, radius: 170 },
+      s4: { name: 'Vạn Kiếm Quy Tông', info: 'Tuyệt kỹ. Mưa kiếm trút xuống phía trước rồi đóng băng.', rage: 100, mul: 0.62, dur: 1.25, swords: 16, reach: 270, kb: 20, stun: 0.24, status: 'bang', statusT: 1.3, armor: 1 },
+    },
+  },
+};
+
+// Quái. type: melee | ranged | leap | rush
+const monsters = {
+  mangxa: { name: 'Mãng Xà', elem: 'kim', sprite: 'mangxa', type: 'melee', hp: 1750, atk: 250, def: 40, speed: 62, sight: 260, range: 58, wind: 0.42, rest: 1.1, w: 34, h: 58, mul: 1, kb: 120, exp: 34, silver: 9, weight: 1 },
+  bocap: { name: 'Bọ Cạp', elem: 'moc', sprite: 'bocap', type: 'melee', hp: 1450, atk: 210, def: 80, speed: 84, sight: 240, range: 52, wind: 0.36, rest: 1.2, w: 50, h: 34, mul: 0.9, kb: 80, status: 'doc', statusT: 3, exp: 32, silver: 8, weight: 1.2 },
+  thophi: { name: 'Thổ Phỉ', elem: 'tho', sprite: 'thophi', type: 'melee', hp: 1900, atk: 270, def: 45, speed: 98, sight: 300, range: 54, wind: 0.34, rest: 1.0, w: 26, h: 62, mul: 1, kb: 130, exp: 38, silver: 14, weight: 1 },
+  nganlang: { name: 'Ngân Lang', elem: 'thuy', sprite: 'nganlang', type: 'leap', hp: 1500, atk: 280, def: 35, speed: 150, sight: 340, range: 130, wind: 0.4, rest: 1.3, w: 46, h: 40, mul: 1.05, kb: 140, exp: 40, silver: 8, weight: 0.8 },
+  thachtang: { name: 'Thạch Tăng', elem: 'tho', sprite: 'thachtang', type: 'melee', hp: 3300, atk: 330, def: 130, speed: 60, sight: 260, range: 82, wind: 0.6, rest: 1.3, w: 32, h: 72, mul: 1.25, kb: 220, exp: 58, silver: 16, weight: 2.4 },
+  bonloi: { name: 'Bôn Lôi', elem: 'hoa', sprite: 'bonloi', type: 'rush', hp: 2000, atk: 300, def: 50, speed: 122, sight: 330, range: 150, wind: 0.45, rest: 1.3, w: 28, h: 64, mul: 1.1, kb: 160, status: 'bong', statusT: 3, exp: 50, silver: 13, weight: 1 },
+  camve: { name: 'Cấm Vệ Quân', elem: 'tho', sprite: 'camve', type: 'melee', hp: 2700, atk: 310, def: 110, speed: 84, sight: 290, range: 86, wind: 0.44, rest: 1.05, w: 28, h: 66, mul: 1.05, kb: 150, exp: 54, silver: 17, weight: 1.5 },
+  cungthu: { name: 'Cung Thủ', elem: 'moc', sprite: 'cungthu', type: 'ranged', hp: 1500, atk: 290, def: 30, speed: 92, sight: 390, range: 290, wind: 0.6, rest: 1.4, w: 26, h: 62, mul: 1, kb: 60, shotV: 390, exp: 52, silver: 15, weight: 0.9 },
+  daokhach: { name: 'Đao Khách', elem: 'thuy', sprite: 'daokhach', type: 'rush', hp: 2300, atk: 340, def: 60, speed: 128, sight: 340, range: 140, wind: 0.36, rest: 1.05, w: 26, h: 64, mul: 1.1, kb: 150, exp: 62, silver: 19, weight: 1 },
+};
+// Boss: danh sách chiêu, đòn nào cũng có thời gian báo trước (wind)
+const bosses = {
+  mangvuong: { name: 'Cửu U Mãng Vương', title: 'Chúa tể đống hoang tàn', elem: 'moc', sprite: 'mangvuong', hp: 38000, atk: 330, def: 90, speed: 74, w: 74, h: 116, weight: 9, exp: 700, silver: 260, rage2: 1.25,
+    skills: { can: { name: 'Mãnh giảo', type: 'strike', wind: 0.55, mul: 1.3, reach: 126, h: 100, kb: 240, cd: 1.6 }, phun: { name: 'Độc vụ', type: 'volley', wind: 0.7, mul: 0.6, n: 5, spread: 0.7, shotV: 260, status: 'doc', cd: 5 }, lao: { name: 'Địa long', type: 'charge', wind: 0.75, mul: 1.3, speed: 430, time: 0.7, kb: 280, cd: 7 }, goi: { name: 'Triệu xà', type: 'summon', wind: 0.8, who: 'mangxa', n: 2, cd: 16, phase: 2 } } },
+  kimcang: { name: 'Kim Cang Hộ Pháp', title: 'Trấn giữ đại điện nghìn nến', elem: 'hoa', sprite: 'kimcang', hp: 56000, atk: 380, def: 130, speed: 78, w: 60, h: 122, weight: 9, exp: 1100, silver: 420, rage2: 1.25,
+    skills: { quet: { name: 'Hàng ma trượng', type: 'strike', wind: 0.55, mul: 1.25, reach: 130, h: 110, kb: 240, cd: 1.5 }, nhay: { name: 'Kim cang giáng', type: 'leap', wind: 0.8, mul: 1.6, radius: 110, kb: 260, cd: 6 }, hoa: { name: 'Nghiệp hỏa', type: 'rain', wind: 0.9, mul: 1.0, n: 5, radius: 34, status: 'bong', cd: 8 }, lao: { name: 'Thuẫn xung', type: 'charge', wind: 0.6, mul: 1.2, speed: 400, time: 0.6, kb: 300, cd: 7, phase: 2 } } },
+  tuongquan: { name: 'Trấn Sa Tướng Quân', title: 'Người lính cuối cùng của cổ thành', elem: 'kim', sprite: 'tuongquan', hp: 72000, atk: 430, def: 150, speed: 96, w: 52, h: 118, weight: 9, exp: 1600, silver: 650, rage2: 1.3,
+    skills: { chem: { name: 'Trảm mã', type: 'strike', wind: 0.45, mul: 1.2, reach: 140, h: 116, kb: 230, cd: 1.3 }, lao: { name: 'Nhất tuyến thiên', type: 'charge', wind: 0.55, mul: 1.4, speed: 540, time: 0.55, kb: 280, cd: 5 }, nhay: { name: 'Lạc nhạn', type: 'leap', wind: 0.7, mul: 1.6, radius: 105, kb: 260, cd: 7 }, goi: { name: 'Điểm binh', type: 'summon', wind: 0.8, who: 'camve', n: 2, cd: 18, phase: 2 }, sa: { name: 'Sa bạo', type: 'rain', wind: 0.85, mul: 0.9, n: 6, radius: 32, status: 'cham', cd: 9, phase: 2 } } },
+};
+
+const ai = {
+  tanthu: { name: 'Tân Thủ', react: 0.42, think: 0.2, aggro: 0.55, dodge: 0.12, combo: 0.5, skill: 0.45, power: 0.9 },
+  caothu: { name: 'Cao Thủ', react: 0.24, think: 0.13, aggro: 0.75, dodge: 0.42, combo: 0.82, skill: 0.78, power: 1 },
+  tongsu: { name: 'Tông Sư', react: 0.13, think: 0.1, aggro: 0.9, dodge: 0.74, combo: 1, skill: 1, power: 1.08 },
+};
+
+/* ---------- Bản đồ ---------- */
+function mulberry(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// ground: [x0, x1, y] nối liền nhau, y âm là cao lên. plats: [x, y, rộng]
+function layout(seed, w, o = {}) {
+  const r = mulberry(seed), ground = [], plats = []; let x = 0, y = 0; const flat = (n) => { ground.push([x, x + n, y]); x += n; };
+  flat(o.start || 380);
+  while (x < w - (o.end || 420)) {
+    if (!o.flat && r() < 0.5) { const up = y >= 0 ? true : y <= -64 ? false : r() < 0.5, n = 2 + Math.floor(r() * 3); for (let i = 0; i < n; i++) { y += up ? -16 : 16; if (y > 0) { y = 0; break; } flat(22); } }
+    const L = 240 + Math.floor(r() * 5) * 40, x0 = x, y0 = y; flat(L);
+    if (r() < 0.78) { const pw = 128 + Math.floor(r() * 3) * 32, px = x0 + 30 + Math.floor(r() * Math.max(1, L - pw - 30)); plats.push([px, y0 - 84, pw]); if (r() < 0.55) plats.push([px + (r() < 0.5 ? -60 : 70), y0 - 164, 128 + Math.floor(r() * 2) * 32]); }
+  }
+  flat(Math.max(200, w - x)); return { w: x, ground, plats };
+}
+const arena = (plats, w = 1060) => ({ w, ground: [[0, w, 0]], plats });
+const maps = {
+  town: { name: 'Phế Trấn', far: 'town_far', mid: 'town_mid', tile: 'town', light: '#6b5a50', dust: '#c9b79a', duel: arena([[180, -84, 160], [720, -84, 160], [450, -160, 160]]) },
+  cave: { name: 'Thạch Động Thiên Phật', far: 'cave_far', mid: 'cave_mid', tile: 'cave', light: '#4a342b', dust: '#ff9a4a', duel: arena([[140, -84, 128], [792, -84, 128], [370, -112, 128], [562, -112, 128]]) },
+  oasis: { name: 'Cổ Tháp Ốc Đảo', far: 'oasis_far', mid: 'oasis_mid', tile: 'oasis', light: '#c9a878', dust: '#f0dcb0', duel: arena([[430, -88, 200], [200, -164, 128], [732, -164, 128]]) },
+};
+const stage = (id, map, name, lv, w, seed, waves, boss) => ({ id, map, name, lv, boss: boss || '', layout: boss ? arena([[150, -88, 128], [820, -88, 128]], 1100) : layout(seed, w), waves });
+const S = (x, ...list) => ({ x, list });
+const stages = {
+  town1: stage('town1', 'town', 'Cổng làng hoang', 1, 2300, 11, [S(420, ['mangxa', 2]), S(920, ['mangxa', 2], ['bocap', 1]), S(1480, ['thophi', 2], ['mangxa', 1])]),
+  town2: stage('town2', 'town', 'Phố đổ nát', 3, 2700, 22, [S(420, ['bocap', 3]), S(960, ['thophi', 2], ['bocap', 1]), S(1500, ['mangxa', 3], ['thophi', 1]), S(2020, ['thophi', 3], ['bocap', 1])]),
+  town3: stage('town3', 'town', 'Tháp canh gãy', 5, 2900, 37, [S(420, ['thophi', 3]), S(980, ['mangxa', 2], ['bocap', 2]), S(1560, ['thophi', 3], ['mangxa', 2]), S(2160, ['bocap', 3], ['thophi', 2])]),
+  townB: stage('townB', 'town', 'Ổ mãng xà', 7, 1100, 0, [], 'mangvuong'),
+  cave1: stage('cave1', 'cave', 'Cửa động', 8, 2600, 41, [S(420, ['nganlang', 3]), S(960, ['thachtang', 1], ['nganlang', 2]), S(1540, ['bonloi', 2], ['nganlang', 1])]),
+  cave2: stage('cave2', 'cave', 'Hành lang bích họa', 10, 2900, 53, [S(420, ['bonloi', 3]), S(980, ['thachtang', 2], ['bonloi', 1]), S(1560, ['nganlang', 4]), S(2120, ['thachtang', 2], ['bonloi', 2])]),
+  cave3: stage('cave3', 'cave', 'Nghìn hốc thờ', 12, 3000, 67, [S(420, ['thachtang', 2], ['nganlang', 2]), S(1000, ['bonloi', 3], ['nganlang', 1]), S(1620, ['thachtang', 3]), S(2260, ['bonloi', 3], ['thachtang', 2])]),
+  caveB: stage('caveB', 'cave', 'Đại điện nghìn nến', 14, 1100, 0, [], 'kimcang'),
+  oasis1: stage('oasis1', 'oasis', 'Đường cát', 15, 2700, 71, [S(420, ['camve', 2], ['cungthu', 1]), S(980, ['daokhach', 2], ['cungthu', 1]), S(1600, ['camve', 2], ['daokhach', 2])]),
+  oasis2: stage('oasis2', 'oasis', 'Quán trọ ven hồ', 17, 3000, 83, [S(420, ['daokhach', 3]), S(980, ['camve', 3], ['cungthu', 1]), S(1600, ['cungthu', 3], ['camve', 1]), S(2240, ['daokhach', 3], ['cungthu', 2])]),
+  oasis3: stage('oasis3', 'oasis', 'Chân cổ tháp', 19, 3100, 97, [S(420, ['camve', 3], ['cungthu', 1]), S(1020, ['daokhach', 3], ['camve', 1]), S(1680, ['camve', 3], ['cungthu', 2]), S(2340, ['daokhach', 4], ['cungthu', 2])]),
+  oasisB: stage('oasisB', 'oasis', 'Điểm tướng đài', 21, 1100, 0, [], 'tuongquan'),
+};
+const war = { points: 1000, time: 300, capTime: 3, capRadius: 74, tick: 5, killPoints: 15, respawn: 6, flags: [[900, 'Tây Kỳ'], [1700, 'Trung Kỳ'], [2500, 'Đông Kỳ']], teamA: 'Bắc Quân', teamB: 'Nam Quân',
+  layouts: { town: layout(131, 3400, { start: 520, end: 560 }), cave: layout(151, 3400, { start: 520, end: 560 }), oasis: layout(173, 3400, { start: 520, end: 560 }) } };
+
+export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war };

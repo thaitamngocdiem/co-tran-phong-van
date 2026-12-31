@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cổ Trấn Phong Vân</title>
+<meta name="description" content="Game kiếm hiệp pixel màn hình ngang: đi ải, tỷ võ với bot, chiến trường 5v5.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cổ Trấn">
+<meta name="theme-color" content="#160a08">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="probe" aria-hidden="true"></div>
+<div id="app">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <canvas id="over" aria-label="Màn hình trận đấu"></canvas>
+  <main id="ui"></main>
+  <aside id="admin" hidden></aside>
+  <div id="load"><h1>Cổ Trấn Phong Vân</h1><div class="lbar"><i></i></div><p>Đang tải hình ảnh</p></div>
+</div>
+<noscript>Game cần JavaScript để chạy.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

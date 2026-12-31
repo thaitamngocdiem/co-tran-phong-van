@@ -1,0 +1,55 @@
+// Một cửa duy nhất cho mọi số liệu: DATA = gốc + ghi đè (overrides.json rồi tới Admin trên máy).
+import { BASE, ELEMENTS } from './base.js';
+export { ELEMENTS };
+const clone = o => JSON.parse(JSON.stringify(o));
+export const DATA = clone(BASE);
+const SHIPPED = {}; const LOCAL = {}; const undo = []; const subs = new Set();
+export const onChange = f => { subs.add(f); return () => subs.delete(f); };
+const fire = p => subs.forEach(f => f(p));
+
+// nhãn + khoảng cho từng trường: [tên, min, max, bước]
+export const FIELD = {
+  hp: ['Máu', 1, 999999, 50], atk: ['Công', 0, 99999, 5], def: ['Thủ', 0, 9999, 5], crit: ['Tỉ lệ chí mạng', 0, 1, 0.01], critDmg: ['Sát thương chí mạng', 1, 10, 0.05], acc: ['Chính xác', 0, 2, 0.01], eva: ['Né tránh', 0, 0.9, 0.01], speed: ['Tốc độ', 0, 900, 5],
+  mul: ['Hệ số sát thương', 0, 50, 0.05], cd: ['Hồi chiêu (s)', 0, 120, 0.5], dur: ['Thời gian ra chiêu (s)', 0.1, 5, 0.02], kb: ['Đẩy lùi', 0, 1500, 10], lift: ['Hất tung', 0, 1200, 10], stun: ['Khựng khi trúng (s)', 0, 5, 0.02], statusT: ['Thời gian hiệu ứng (s)', 0, 30, 0.1], dash: ['Tốc độ lao', 0, 1500, 10], step: ['Bước tới', 0, 600, 5],
+  shots: ['Số ám khí', 1, 40, 1], spread: ['Độ xòe', 0, 3, 0.05], shotV: ['Tốc độ đạn', 50, 1500, 10], shotLife: ['Thời gian bay (s)', 0.1, 5, 0.05], traps: ['Số bẫy', 1, 12, 1], trapLife: ['Bẫy tồn tại (s)', 1, 60, 1], dot: ['Độc mỗi giây (x công)', 0, 5, 0.02],
+  buffT: ['Buff kéo dài (s)', 0, 120, 0.5], buffAcc: ['+ Chính xác', 0, 3, 0.05], buffDef: ['+ Thủ', 0, 5, 0.05], buffAtk: ['+ Công', 0, 5, 0.05], heal: ['Hồi máu (tỉ lệ)', 0, 1, 0.01], shield: ['Khiên (tỉ lệ máu)', 0, 3, 0.01], shieldT: ['Khiên kéo dài (s)', 0, 60, 0.5], radius: ['Bán kính', 5, 900, 5],
+  rage: ['Nộ cần', 0, 100, 5], spin: ['Thời gian xoáy (s)', 0.1, 6, 0.1], tick: ['Nhịp gây sát thương (s)', 0.03, 10, 0.01], slam: ['Hệ số đòn kết', 0, 50, 0.1], pull: ['Lực hút', 0, 900, 10], stealth: ['Ẩn thân (s)', 0, 20, 0.1], back: ['Lùi lại', 0, 600, 10], decoyT: ['Hình nhân tồn tại (s)', 0, 20, 0.1], decoyMul: ['Hình nhân nổ (hệ số)', 0, 20, 0.1], needles: ['Số châm', 1, 200, 1], swords: ['Số kiếm', 1, 80, 1], reach: ['Tầm với', 5, 900, 5],
+  sight: ['Tầm nhìn', 0, 2000, 10], range: ['Tầm đánh', 5, 900, 5], wind: ['Báo trước (s)', 0, 5, 0.05], rest: ['Nghỉ giữa đòn (s)', 0, 20, 0.1], exp: ['Kinh nghiệm', 0, 99999, 1], silver: ['Bạc', 0, 99999, 1], weight: ['Độ lì', 0.1, 50, 0.1], w: ['Bề ngang', 8, 300, 1], h: ['Chiều cao', 8, 400, 1], n: ['Số lượng', 1, 40, 1], time: ['Thời gian (s)', 0.1, 3600, 0.1], rage2: ['Cuồng nộ giai đoạn 2', 1, 5, 0.05],
+  react: ['Phản xạ (s, nhỏ = nhanh)', 0, 2, 0.01], think: ['Nhịp suy nghĩ (s)', 0.05, 2, 0.01], aggro: ['Hung hăng', 0, 1, 0.05], dodge: ['Tỉ lệ né', 0, 1, 0.02], combo: ['Nối đòn', 0, 1, 0.02], skill: ['Dùng chiêu', 0, 1, 0.02], power: ['Sức mạnh', 0.1, 10, 0.05], lv: ['Cấp', 1, 99, 1],
+  gravity: ['Trọng lực', 100, 6000, 50], fallMul: ['Rơi nhanh hơn', 0.5, 4, 0.05], maxFall: ['Tốc độ rơi tối đa', 100, 1500, 10], jumpV: ['Lực nhảy', 100, 1500, 10], jump2V: ['Lực nhảy lần 2', 0, 1500, 10], jumpCut: ['Nhả phím cắt nhảy', 0, 1, 0.05], coyote: ['Nhảy trễ khi rời mép (s)', 0, 0.5, 0.01], buffer: ['Nhớ phím (s)', 0, 0.5, 0.01], accel: ['Gia tốc', 100, 9000, 50], airControl: ['Lái trên không', 0, 2, 0.05],
+  dashSpeed: ['Tốc độ lướt', 50, 1500, 10], dashTime: ['Thời gian lướt (s)', 0.05, 1, 0.01], dashCd: ['Hồi lướt (s)', 0, 20, 0.1], dashInv: ['Bất tử khi lướt (s)', 0, 1, 0.01], rideMul: ['Ngựa nhanh gấp', 1, 6, 0.05], mountTime: ['Lên ngựa (s)', 0, 3, 0.05], defK: ['Hằng số phòng thủ', 10, 5000, 10], variance: ['Dao động sát thương', 0, 0.9, 0.01], elemBonus: ['Tương khắc', 0, 3, 0.05], pvpDamage: ['Hệ số sát thương PK', 0.05, 5, 0.05], pvpHp: ['Hệ số máu PK', 0.1, 20, 0.1], critCap: ['Trần chí mạng', 0, 1, 0.05],
+  rageHit: ['Nộ khi đánh trúng', 0, 100, 1], rageHurt: ['Nộ khi bị đánh', 0, 100, 1], rageKill: ['Nộ khi hạ gục', 0, 100, 1], stunGuard: ['Miễn choáng sau khi choáng (s)', 0, 20, 0.1], comboWindow: ['Thời gian nối đòn (s)', 0.05, 3, 0.05], levelGrow: ['Tăng mỗi cấp', 0, 1, 0.01], skillGrow: ['Tăng mỗi cấp chiêu', 0, 1, 0.01], gearGrow: ['Tăng mỗi cấp trang bị', 0, 1, 0.01], horseGrow: ['Tăng mỗi cấp ngựa', 0, 1, 0.01], expBase: ['Kinh nghiệm gốc', 1, 99999, 10], expPow: ['Độ dốc kinh nghiệm', 0.5, 4, 0.05], gearCost: ['Giá nâng cấp gốc', 0, 99999, 10], gearPow: ['Độ dốc giá', 0.5, 4, 0.05], dropPotion: ['Tỉ lệ rơi bình máu', 0, 1, 0.01],
+  points: ['Điểm thắng', 50, 99999, 50], capTime: ['Thời gian chiếm cờ (s)', 0.5, 60, 0.5], capRadius: ['Bán kính cờ', 20, 400, 2], killPoints: ['Điểm mỗi mạng', 0, 999, 1], respawn: ['Hồi sinh sau (s)', 0, 60, 0.5],
+  name: ['Tên'], title: ['Danh hiệu'], info: ['Mô tả'], desc: ['Mô tả'], style: ['Lối chơi'], weapon: ['Vũ khí'], teamA: ['Tên phe ta'], teamB: ['Tên phe địch'],
+};
+export const LOCKED = new Set(['elem', 'sprite', 'type', 'fx', 'status', 'who', 'id', 'map', 'far', 'mid', 'tile', 'light', 'dust', 'boss']);
+const BANNED = new Set(['__proto__', 'constructor', 'prototype']);
+export function get(path, root = DATA) { let o = root; for (const k of path.split('.')) { if (o == null || BANNED.has(k) || !Object.hasOwn(o, k)) return undefined; o = o[k]; } return o; }
+function put(path, v) { const ks = path.split('.'), last = ks.pop(), o = ks.length ? get(ks.join('.')) : DATA; if (o && typeof o === 'object') o[last] = v; }
+
+// kiểm tra và chuẩn hoá giá trị; trả về undefined nếu không hợp lệ
+export function check(path, v) {
+  const base = get(path, BASE), key = path.split('.').pop(); if (base === undefined || LOCKED.has(key)) return undefined;
+  if (typeof base === 'number') { v = typeof v === 'string' && v.trim() === '' ? NaN : Number(v); if (!Number.isFinite(v)) return undefined; const f = FIELD[key]; return f && f.length > 1 ? Math.min(f[2], Math.max(f[1], v)) : v; }
+  if (typeof base === 'string') { if (typeof v !== 'string') return undefined; v = v.replace(/[<>\u0000-\u001f]/g, '').slice(0, 160); return v.trim() ? v : undefined; }
+  if (key === 'ground') { if (!Array.isArray(v) || !v.length || v.length > 400) return undefined; let x = 0; for (const s of v) { if (!Array.isArray(s) || s.length !== 3 || !s.every(Number.isFinite) || s[0] !== x || s[1] <= s[0] || Math.abs(s[2]) > 2000) return undefined; x = s[1]; } return clone(v); }
+  if (key === 'plats') { if (!Array.isArray(v) || v.length > 120 || !v.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) && p[2] >= 32 && p[2] <= 2000)) return undefined; return clone(v); }
+  if (key === 'waves') { if (!Array.isArray(v) || v.length > 30 || !v.every(q => q && Number.isFinite(q.x) && Array.isArray(q.list) && q.list.length <= 12 && q.list.every(e => Array.isArray(e) && (e[0] in BASE.monsters || e[0] in BASE.bosses) && Number.isInteger(e[1]) && e[1] > 0 && e[1] <= 20))) return undefined; return clone(v); }
+  if (key === 'flags') { if (!Array.isArray(v) || !v.length || v.length > 7 || !v.every(f => Array.isArray(f) && Number.isFinite(f[0]) && typeof f[1] === 'string')) return undefined; return v.map(f => [f[0], f[1].replace(/[<>]/g, '').slice(0, 24)]); }
+  if (Array.isArray(base) && base.every(n => typeof n === 'number')) { if (!Array.isArray(v) || !v.length || v.length > 12 || !v.every(Number.isFinite)) return undefined; return clone(v); }
+  return undefined;
+}
+const baseOf = p => p in SHIPPED ? SHIPPED[p] : get(p, BASE), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function set(path, v, record = true) {
+  const c = check(path, v); if (c === undefined) return false; const old = clone(get(path)); if (same(old, c)) return true;
+  if (record) { undo.push([path, old]); if (undo.length > 200) undo.shift(); }
+  put(path, clone(c)); if (same(c, baseOf(path))) delete LOCAL[path]; else LOCAL[path] = clone(c); fire(path); return true;
+}
+export function undoLast() { const u = undo.pop(); if (!u) return null; set(u[0], u[1], false); return u[0]; }
+export function reset(prefix = '') { for (const p of Object.keys(LOCAL)) if (!prefix || p === prefix || p.startsWith(prefix + '.')) { put(p, clone(baseOf(p))); delete LOCAL[p]; } undo.length = 0; fire(prefix || '*'); }
+export const changed = p => p in LOCAL; export const changes = () => clone(LOCAL); export const canUndo = () => undo.length > 0;
+export const exportJSON = () => JSON.stringify({ game: 'co-tran-phong-van', version: 1, values: { ...SHIPPED, ...LOCAL } }, null, 1);
+function parse(text) { let j; try { j = typeof text === 'string' ? JSON.parse(text) : text; } catch { throw new Error('File không phải JSON hợp lệ.'); } if (!j || typeof j !== 'object' || !j.values || typeof j.values !== 'object' || Array.isArray(j.values)) throw new Error('Thiếu phần "values", đây không phải file cấu hình của game.'); return j.values; }
+export function importJSON(text) { const vals = parse(text), bad = [], ok = []; for (const [p, v] of Object.entries(vals)) { const c = check(p, v); if (c === undefined) bad.push(p); else ok.push([p, c]); } if (!ok.length && bad.length) throw new Error('Không có mục nào hợp lệ.'); reset(); for (const [p, c] of ok) set(p, c, false); return { applied: ok.length, rejected: bad }; }
+export function loadShipped(j) { let n = 0; for (const [p, v] of Object.entries(parse(j))) { const c = check(p, v); if (c !== undefined) { SHIPPED[p] = c; put(p, clone(c)); n++; } } return n; }
+export function loadLocal(vals) { if (vals && typeof vals === 'object') for (const [p, v] of Object.entries(vals)) set(p, v, false); }
