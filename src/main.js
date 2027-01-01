@@ -26,7 +26,7 @@ const hero = () => { const c = char(); return { sect: save.sect, name: save.name
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
 
 function mount(w, game) { G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; endT = 0; acc = 0; release(); }
-G.demo = () => { if (G.inGame) return; const k = Object.keys(DATA.maps)[Math.floor(Math.random() * 3)], w = battlefield({ mapId: k, all: true, seed: Math.random() * 1e6 | 0, level: 'caothu' }); for (let i = 0; i < 60 * 14; i++) { w.step(); w.events.length = 0; } mount(w, false); G.demoT = 0; audio.setMood('menu'); };
+G.demo = () => { if (G.inGame) return; const k = Object.keys(DATA.maps)[Math.floor(Math.random() * 3)], w = battlefield({ mapId: k, all: true, seed: Math.random() * 1e6 | 0, level: 'caothu' }); for (let i = 0; i < 60 * 14; i++) { w.step(); w.events.length = 0; } for (const a of w.actors) if (a.look) needLook(a.sect, a.look); mount(w, false); G.demoT = 0; audio.setMood('menu'); };
 G.play = o => {
   settle(); G.last = o; scr.hide(); const h = hero(), seed = Math.random() * 1e6 | 0; let w;
   if (o.kind === 'campaign') w = campaign({ stageId: o.stageId, hero: h, seed, first: !(save.stars[o.stageId] > 0) });
@@ -34,8 +34,7 @@ G.play = o => {
   else if (o.kind === 'tutorial') w = tutorial({ hero: h, seed });
   else if (o.kind === 'duel') { const S = Object.keys(DATA.sects), rs = () => o.foe === 'any' ? S[Math.random() * S.length | 0] : o.foe, n = others(6), A = [{ sect: h.sect, name: h.name, look: h.look, me: true }], B = []; for (let i = 0; i < o.size; i++) { if (i) A.push({ sect: S[(S.indexOf(h.sect) + i) % S.length], name: n.pop() }); B.push({ sect: i && o.foe === 'any' ? S[i % S.length] : rs(), name: n.pop() }); } w = duel({ mapId: o.map, teamA: A, teamB: B, level: o.level, seed }); }
   else w = battlefield({ mapId: o.map, hero: { sect: h.sect, name: h.name, look: h.look }, level: o.level, seed });
-  for (const a of w.actors) if (a.look) needLook(a.sect, a.look);
-  mount(w, true); settled = false; G.paused = false; audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' ? 'field' : w.mode.boss ? 'boss' : 'fight');
+  const wait = w.actors.filter(a => a.look).map(a => needLook(a.sect, a.look)); mount(w, true); G.hold = performance.now() + 5000; Promise.all(wait).then(() => { if (G.world === w) G.hold = 0; }); /* chờ hình nhân vật, tối đa 5 giây */ settled = false; G.paused = false; audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' ? 'field' : w.mode.boss ? 'boss' : 'fight');
   if (o.kind === 'campaign' && !w.mode.S.boss) G.hud.say(w.mode.S.name, '#f7dc92', DATA.maps[w.mode.S.map].name, 2.2); if (o.kind === 'campaign' && w.mode.S.boss) { G.scene.focus = w.mode.boss; G.scene.snap(); audio.play('gong'); }
   if (!save.seen.tip && o.kind === 'campaign') { save.seen.tip = true; store(); setTimeout(() => G.inGame && scr.toast(view.touch ? 'Kéo bên trái để chạy, nút lớn để đánh. Nút Auto cho nhân vật tự đánh.' : 'A D chạy, Space nhảy, J đánh, U I O P chiêu, L lướt. Phím T để tự đánh.', 5200), 2300); }
 };
@@ -75,11 +74,11 @@ function loop(now) {
   requestAnimationFrame(loop); let dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; const t0 = performance.now(), w = G.world, s = G.scene; if (!w) return;
   if (G.inGame) { const m = w.mode; if (m.state === 'intro') s.focus = m.t < 2.35 ? m.boss : null; else if (!G.inspect) s.focus = null; } else { G.demoT -= dt; if (!s.focus || s.focus.dead || G.demoT <= 0) { G.demoT = 9; const c = w.actors.filter(a => !a.dead && a.kind === 'hero'); s.focus = c.sort((a, b) => near(w, a) - near(w, b))[0] || null; } if (w.mode.state !== 'fight') G.demo(); }
   s.padR = G.adminOpen && G.inGame ? document.getElementById('admin').offsetWidth / view.k : 0;
-  const run = !G.paused || !G.inGame, sp = (G.inGame ? G.speed : 1) * (s.slow > 0 ? .35 : 1);
+  const run = (!G.paused || !G.inGame) && !(G.inGame && G.hold > now), sp = (G.inGame ? G.speed : 1) * (s.slow > 0 ? .35 : 1);
   if (run) { acc += dt * sp; let n = 0; const cap = Math.max(5, Math.ceil(G.speed * 5)); while (acc >= DT && n++ < cap) { acc -= DT; tick(); if (G.paused) break; } if (n > cap) acc = 0; s.events(); s.update(dt * (s.slow > 0 ? .5 : 1)); s.follow(dt); G.hud.update(dt); }
   else if (G.stepOnce > 0) { G.stepOnce--; G.scene.t += DT; tick(); s.events(); s.update(DT); s.follow(DT); }
   if (endT > 0 && G.inGame && run) { endT -= dt; if (endT <= 0) { endT = 0; const r = w.mode.result, B = settle() || {}; input.on = false; release(); G.paused = true; if (w.mode.kind === 'tutorial') G.endTutorial(false); else if (w.mode.kind === 'tower' && r.win) towerUi.between(r, B, w); else scr.result({ ...r, bag: B }, w); } }
-  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ auto: G.auto, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
+  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
   frames++; msSum += performance.now() - t0; if (now - mT > 500) { G.meter = { fps: Math.round(frames * 1000 / (now - mT)), ms: (msSum / frames).toFixed(1) }; frames = 0; msSum = 0; mT = now; }
 }
 const near = (w, a) => { let d = 1e9; for (const t of w.actors) if (t.team !== a.team && !t.dead) d = Math.min(d, Math.abs(t.x - a.x)); return d + Math.random() * 60; };

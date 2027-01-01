@@ -11,6 +11,9 @@ ROWS = {
     'ride_thienvuong': [(40, 300, 8), (355, 575, 8)], 'ride_duongmon': [(40, 300, 8), (355, 575, 8)],
     # Nga Mi: hàng 1 là tám khung đi bộ cầm kiếm (ô thứ chín trống), hàng 2 đứng, hàng 3 phi
     'ride_ngami': [(0, 130, 9), (126, 276, 9), (382, 540, 9)],
+    'vodang': [(0, 168, 8), (170, 316, 8), (316, 462, 8), (462, 614, 8), (614, 756, 8)], 'ride_vodang': [(40, 300, 8), (355, 575, 8)],
+    'vodang_nu': [(0, 131, 8), (131, 254, 8), (254, 380, 8), (380, 506, 8), (506, 640, 9), (640, 756, 7)], 'ride_vodang_nu': [(80, 300, 8), (370, 570, 10)],
+    'thienvuong_nu': [(0, 131, 8), (131, 256, 8), (256, 383, 8), (383, 508, 8), (508, 640, 9), (640, 756, 7)], 'ride_thienvuong_nu': [(60, 312, 8), (362, 575, 8)],
     'caibang': [(0, 172, 8), (172, 312, 8), (312, 460, 8), (460, 622, 8), (622, 756, 8)], 'ride_caibang': [(40, 300, 8), (355, 575, 8)],
 }
 def label(m, conn8=True):
@@ -36,9 +39,24 @@ def matte(rgb):
             q = lab == i
             if lo[q].mean() > 249 and lo[q].std() < 5.5: bg |= q
     return ~bg
+# hai khung dính nhau trong sheet: cắt thẳng ở cột này (hàng: [x...])
+CAT = {'thienvuong_nu': {}, 'ride_thienvuong_nu': {2: [748]}}
+def pieces(im, fg, name):
+    """sheet có khung lấn cột nhau: tách theo khối liền thay vì theo cột"""
+    out = []
+    for r, (y0, y1, n) in enumerate(ROWS[name]):
+        a = fg[y0:y1].copy()
+        for x in CAT.get(name, {}).get(r + 1, []): a[:, x] = False
+        lab, sz = label(a); big = sorted(sorted(range(1, len(sz)), key=lambda i: -sz[i])[:n], key=lambda i: np.where(lab == i)[1].mean()); cx = [np.where(lab == i)[1].mean() for i in big]; own = {i: [i] for i in big}
+        for i in range(1, len(sz)):
+            if i not in own and sz[i] > 5: own[big[int(np.argmin([abs(np.where(lab == i)[1].mean() - c) for c in cx]))]].append(i)
+        for c, i in enumerate(big):
+            m = np.isin(lab, own[i]); xs = np.where(lab == i)[1]; x0, x1 = max(0, xs.min() - 4), min(im.shape[1], xs.max() + 5); out.append(dict(r=r + 1, c=c + 1, x0=int(x0), y0=y0, rgb=im[y0:y1, x0:x1].copy(), a=m[:, x0:x1].copy()))
+    return out
 def frames(name):
     im = np.asarray(Image.open(f'{SRC}/{name}.png').convert('RGB')); out = []
     fg = matte(im)
+    if name.endswith('_nu'): return pieces(im, fg, name)
     for r, (y0, y1, n) in enumerate(ROWS[name]):
         if name.startswith('ride_'): # khung sát nhau: cắt ở cột thưa nhất quanh ranh giới ô
             cs = fg[y0:y1].sum(0); P = im.shape[1] / n; cut = [0]

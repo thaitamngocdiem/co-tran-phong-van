@@ -113,10 +113,12 @@ def tiers(sect):
     Năm bậc trong một ảnh vẽ cùng tỉ lệ nên thu nhỏ chung một hệ số: tua dài không làm lưỡi lùn đi."""
     f = f'{SRC}/vukhi_{sect}.png'
     if os.path.exists(f):
-        c = _cut(f, 2 if sect == 'duongmon' else 1, sect == 'thienvuong', sect == 'ngami')
+        c = _cut(f, 2 if sect == 'duongmon' else 1, sect == 'thienvuong', sect in ('ngami', 'vodang'))
         if sect == 'duongmon':
             ring = c[0].shape[0]; phu = _scaled(c[:5], ring, 40); no_ = [np.rot90(q) for q in c[5:]]; ch = [_fit(q, round(q.shape[1] * 62 / q.shape[0]), 62) for q in no_]; return {'phu': phu, 'chinh': ch, 'moc': [(62, 62)] * 5, 'moc2': [(40, 40)] * 5, 'goc': 'ảnh'}
-        if sect == 'ngami': g = [_guard(q) for q in c]; k = 57 / g[0]; return {'chinh': _scaled(c, g[0], 57), 'phu': None, 'moc': [(round(x * k) + 1, round(x * k)) for x in g], 'goc': 'ảnh'}
+        if sect == 'vodang': # bậc 5: cắt quầng sáng ngoài bề rộng lưỡi, nếu không mép kiếm bị lởm chởm khi thu nhỏ
+            q = _centre(c[4]); m = np.abs(np.arange(q.shape[1]) - q.shape[1] / 2 + .5) > 21; top = int(_guard(q) * .84); q[:top, m] = 0; c[4] = q
+        if sect in ('ngami', 'vodang'): g = [_guard(q) for q in c]; k = 57 / g[0]; return {'chinh': _scaled(c, g[0], 57), 'phu': None, 'moc': [(round(x * k) + 1, round(x * k)) for x in g], 'goc': 'ảnh'}
         H = 170; ch = [(lambda q: _fit(q, round(q.shape[1] * H / q.shape[0]), H))(_centre(q)) for q in c]; return {'chinh': ch, 'phu': None, 'moc': [(H, H)] * 5, 'goc': 'ảnh'}
     R = range(1, 6)
     return {'thienvuong': lambda: {'chinh': [kich(t) for t in R], 'phu': None, 'moc': [(170, 170)] * 5}, 'ngami': lambda: {'chinh': [kiem(t) for t in R], 'phu': None, 'moc': [(58, 57)] * 5}, 'duongmon': lambda: {'chinh': [no(t) for t in R], 'phu': [phitieu(t) for t in R], 'moc': [(62, 62)] * 5, 'moc2': [(40, 40)] * 5}}[sect]()

@@ -3,7 +3,9 @@
 import { LOOK, img, count } from '../core/assets.js';
 import { cfg } from '../core/save.js';
 import { light } from './terrain.js';
-export const LUM = { kim: '255,205,90', hoa: '255,120,40', thuy: '110,190,255', moc: '110,235,150', tho: '220,180,120', mau: '255,80,60', sen: '255,190,215' };
+export const LUM = { kim: '255,205,90', hoa: '255,120,40', thuy: '110,190,255', moc: '110,235,150', tho: '220,180,120', mau: '255,80,60', sen: '255,190,215', vd: '255,240,190' };
+/** bộ màu đòn cơ bản: Võ Đang dùng vàng ngà thay cho nâu đất của hệ Thổ */
+export const tone = a => a?.sect === 'vodang' ? 'vd' : a?.elem || 'kim';
 /** bậc vũ khí đang cầm: 1-5 */
 export const tier = a => a.kind === 'hero' || a.kind === 'decoy' ? (a.look || LOOK).vk : 4;
 const SIZE = [0, .8, .88, 1, 1.05, 1.14], DIM = [0, .68, .8, 1, 1, 1]; export const big = a => SIZE[tier(a)], dim = a => DIM[tier(a)];
@@ -30,11 +32,15 @@ export function cast(sc, e) {
     if (e.k === 's2') { if (q >= 3) own('rong', a.x + d * 2, a.y - 34, { follow: a, loop: T * .96, fps: 24, while: on, lum: [rgb, 80, .5] }); else own('dam', a.x - d * 26, a.y - 32, { follow: a, T: T * .95, while: on, scale: K * 1.3, lum: [rgb, 56, .4] }); for (let i = 0; i < (q === 5 ? 5 : q >= 3 ? 3 : 2); i++) own('cot', a.x + d * i * 48, a.y + 3, { T: .5, delay: .05 + i * .07, scale: K * .55, under: 1 }); }
     if (e.k === 's3') { own('ruou', a.x, a.y + 3, { follow: a, T: .95, delay: .12, flip: false, under: 1, a: A, lum: [rgb, 78, .4] }); own('ruou', a.x, a.y + 5, { follow: a, T: .8, delay: .16, flip: true, scale: K * .62, a: A * .55 }); }
     if (e.k === 's4') own('ruou', a.x, a.y + 3, { T: .6, under: 1, flip: false, scale: K * 1.1 });
+  } else if (S === 'vodang') {
+    if (e.k === 's2') { own('chuong', a.x + d * 26, a.y - 34, { T: .5, delay: .1, lum: [LUM.vd, 84, .45] }); if (q >= 4 && !lite) own('chuong', a.x + d * 34, a.y - 34, { T: .55, delay: .2, scale: K * .66, a: .7 }); }
+    if (e.k === 's4') { own('thaicuc', a.x, a.y + 2, { loop: (act?.m?.spin || 1) + .15, fps: 20, under: 1, flip: false, while: on, lum: [LUM.vd, 150, .4] }); const n = lite ? 6 : 7 + q * 2; for (let i = 0; i < n; i++) own('kiemroi', a.x + ((i * .618) % 1 - .5) * 236, a.y + 4, { T: .42, delay: .16 + i * (.86 / n), flip: !!(i % 2), scale: K * .95 }); }
   } else return false; return true;
 }
 /** cú bổ cuối tuyệt kỹ của Thiên Vương và Cái Bang */
 export function slam(sc, e) {
-  const a = e.a, S = a?.sect, k = 'fx_' + S, q = a && tier(a); if (!img[k] || !(S === 'thienvuong' || S === 'caibang')) return false; const K = big(a), o = { k, a: dim(a), scale: K };
+  const a = e.a, S = a?.sect, k = 'fx_' + S, q = a && tier(a); if (!img[k] || !['thienvuong', 'caibang', 'vodang'].includes(S)) return false; const K = big(a), o = { k, a: dim(a), scale: K };
+  if (S === 'vodang') { sc.addFx('tranno', e.x, e.y + 3, { ...o, T: .8, lum: [LUM.vd, 150, .5] }); sc.jet(e.x, e.y - 8, 0, q >= 3 ? 16 : 8, ['#fffbe6', '#e2ca84', '#7488ac'], 240); return true; }
   sc.addFx(S === 'caibang' ? 'nut' : 'no', e.x, e.y + 3, { ...o, T: .95, lum: [LUM[a.elem], 130, .5] });
   if (S === 'thienvuong') { const n = [0, 0, 0, 1, 2, 3][q]; for (let i = 0; i < n; i++) sc.addFx('set', e.x + [0, -74, 78][i], e.y + 4, { k, T: .42, delay: i * .1, flip: i === 1, a: cfg.flash ? 1 : .6, lum: [LUM.thuy, 90, cfg.flash ? .4 : .15] }); }
   sc.jet(e.x, e.y - 8, 0, q >= 3 ? 16 : 8, S === 'caibang' ? ['#ffe388', '#ff7420', '#d23c10'] : ['#fff4c0', '#eeb43c', '#c8821c'], 260); return true;
@@ -45,6 +51,7 @@ export function aura(sc, g, a, x, y, t, front) {
     const S = a.sect, k = 'fx_' + S, w = sc.w, n = an => count(k, an), A = dim(a), K = big(a), c = a.act;
     if (img[k]) {
       if (!front && a.eye > w.time) sc.spr(g, k, 'an', t * 10 % n('an'), x, y + 1, false, .75 * A, img[k], K * .82);
+      if (front && a.ho > w.time) sc.spr(g, k, 'hothe', (t * 12 + dz) % n('hothe'), x, y + 4, false, .8 * A, img[k], 1);
       if (!front && a.drunk > w.time) sc.spr(g, k, 'say', (t * 13 + dz) % n('say'), x, y + 2, false, .8 * A, img[k], K);
       if (c?.m?.spin && c.t < c.m.spin) { const sz = K * Math.min(1, .45 + c.t * 3), sd = front ? 't' : 's'; if (!front && !cfg.lowres) light(g, x, y - 8, 110, LUM[a.elem], .55); sc.spr(g, k, 'loc_' + sd, t * 22 % n('loc_s'), x, y + 4, false, front ? .84 * A : A, img[k], sz); if (S === 'thienvuong' && tier(a) >= 4) sc.spr(g, k, 'rong_' + sd, t * 15 % 12, x, y + 4, false, 1, img[k], sz); }
     }
@@ -58,5 +65,6 @@ const Tl = new Map(); function tail(c) { let m = Tl.get(c); if (!m) { m = docume
 /** đạn: trả về true nếu đã vẽ. Ám khí có đuôi sáng, kiếm khí Nga Mi có hình riêng */
 export function shot(sc, g, s, x, y, t) {
   const k = 'fx_' + s.src?.sect, q = s.src ? tier(s.src) : 3; if (s.kind === 'khi' && s.src?.sect === 'ngami' && img[k]) { sc.spr(g, k, 'kiemkhi', t * 16 % count(k, 'kiemkhi'), x, y, s.vx < 0, dim(s.src), img[k], big(s.src) * .86); return true; }
+  if (s.kind === 'khi' && s.src?.sect === 'vodang' && img[k]) { sc.spr(g, k, 'kiem' + Math.min(3, (s.n || 0) + 1), t * 16 % 8, x, y, s.vx < 0, dim(s.src), img[k], big(s.src)); return true; }
   if (s.kind === 'phitieu' || s.kind === 'cham') { const v = Math.hypot(s.vx, s.vy), L = Math.min(s.t * v, s.kind === 'cham' ? 16 + q * 3 : 18 + q * 5) | 0; if (L > 4) { g.save(); g.translate(x, y); g.rotate(Math.atan2(s.vy, s.vx)); g.globalAlpha = DIM[q]; g.drawImage(tail(s.kind === 'cham' ? '#ffd0dc' : TRAIL[q - 1]), 0, 0, 40, 3, -L, -1, L, q >= 3 ? 3 : 2); g.restore(); } } return false;
 }

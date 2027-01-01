@@ -245,6 +245,7 @@ ANIM = {
     'caibang': {'idle': '1.7 1.7 1.7 1.7~ 1.7~ 1.7~', 'run': '2.5 2.6^1 2.8^2 2.8^1 2.7 2.5^1 2.8^2 2.8^1', 'dash': '3.7 3.7^1', 'jump': '3.2 3.2@4', 'fall': '3.4 3.4^1', 'flip': '3.8 3.8@60 3.8@120 3.8@180 3.8@240 3.8@300', 'hurt': '5.2 5.3', 'tumble': '5.5', 'down': '5.7',
         'a1': '3.1 4.1 4.3 4.3 1.7', 'a2': '1.7 4.4 4.4@-2 4.4 4.1', 'a3': '4.2^3 4.2^5 4.2@10^2 4.3 4.3 4.1', 's1': '4.1 4.4 4.3 4.2 4.3 4.4@-4 4.1@-5 3.1 4.4@3 4.4', 's2': '4.4@4 4.4@6 4.4@4', 's3': '1.4 1.4 1.4~ 1.4~ 1.4 4.1', 's4a': '4.1^2 F4.1^3 3.8^5 F3.8^5 4.4^5 F4.4^4 3.1^3 F3.1^2', 's4b': '4.2^8 4.8 4.8 4.8 4.8'},
 }
+MOI = ('vodang', 'vodang_nu', 'thienvuong_nu') # dựng bằng nhanvat.py
 SO_AO = {'caibang': 4} # số diện mạo; phái khác là 3
 RIDE = {'caibang': {'idle': '1.1 1.1 1.1~ 1.1~', 'run': '2.1 2.2 2.3 2.4 2.7 2.8', 'atk': '1.7 1.7 1.5 1.6 1.6', 'hit': '1.7 1.7'}, 'thienvuong': {'idle': '1.1 1.1 1.1~ 1.1~', 'run': '2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8', 'atk': '1.7 1.5 1.6 1.6 1.4', 'hit': '1.8 1.8'},
         'duongmon': {'idle': '1.1 1.2 1.1~ 1.2~', 'run': '2.1 2.2 2.6 2.7 2.1 2.2 2.6 2.8', 'atk': '1.7 1.5 1.5 1.5 1.1', 'hit': '1.8 1.8'},
@@ -280,7 +281,34 @@ def slim(f, body, ba, orig, E, hide):
     if E is not None: c, t = E; c2 = np.array([cx + (c[0] - cx) * float(kx(c[1])), hip - (hip - c[1]) * THU]) if c[1] < hip else c; E = (c2, c2 + (t - c))
     return f, f['rgb'], al, np.zeros_like(orig), E, hide
 
+def bake_moi(sect, part=None):
+    """nhân vật đợt 4: bảng số đo ở nhanvat.py"""
+    import nhanvat as N; me = sys.modules[__name__]; T = tiers(sect.replace('_nu', '')); tv = 'thienvuong' in sect
+    for name, acts, size, org in ((sect, N.ANIM[sect], (210, 170), (105, 128)), ('ride_' + sect, N.RIDE[sect], (220, 190), (110, 160))):
+        if part and name != part: continue
+        ride = name.startswith('ride_'); F = {f"{f['r']}.{f['c']}": f for f in frames(name)}; sc = N.SC[name]; cache = {}; layers = {f'ao{i}': [] for i in range(1, N.AO[sect] + 1)} | {f'vk{i}': [] for i in range(1, 6)}; up = 30 if not ride else 66
+        for an, seq in acts.items():
+            for n, tok in enumerate(seq.split()):
+                flip = tok[0] == 'F'; tok = tok.lstrip('F'); breath = '~' in tok; tok = tok.replace('~', ''); tok, _, l = tok.partition('^'); tok, _, r = tok.partition('@'); lift, rot = float(l or 0), float(r or 0); f = F[tok]; q = {**N.B[name][tok], 'r': f['r']}
+                if tok not in cache: body, ba, hide = N.split(name, f, q, me); cache[tok] = (body, ba, hide, {})
+                body, ba, hide, done = cache[tok]; ax, ay = N.anchor(name, f, q); H, W = ba.shape
+                for look in range(1, N.AO[sect] + 1):
+                    if look not in done: done[look] = np.dstack([N.dress(name, body, look, q, me), ba * 255.])
+                    layers[f'ao{look}'].append((an, n, harden(warp(done[look], sc, rot, flip, ax, ay, size, org, lift, breath, up))))
+                for t in range(1, 6):
+                    key = f'v{t}'
+                    if key not in done:
+                        out = np.zeros((H + 2 * PAD, W + 2 * PAD, 4), np.float32)
+                        if q['e']:
+                            c = np.array(q['e'][:2], float); u = np.array(q['e'][2:], float) - c; L = np.hypot(*u); u /= L; row, L0 = T['moc'][t - 1]; sp = T['chinh'][t - 1]
+                            if tv: M = min(L * 1.13, (106 if ride else 100) / sc); c = c - u * L * .05 + u * (L * 1.13 - M) * .42; z = M / L0; blit(out, trim('thienvuong', sp, row, t, tok), row, c, u, z, max(.98, z * 1.25), hide)
+                            else: z = N.LUOI['ride' if ride else 'foot'] / sc / L0; sp = sp.copy(); sp[np.indices(sp.shape[:2])[0] > row + 25, 3] = 0; blit(out, sp, row, c, u, z, z * 1.02, hide)
+                        done[key] = Pad(out)
+                    layers[f'vk{t}'].append((an, n, harden(warp(done[key], sc, rot, flip, ax, ay, size, org, lift, breath, up), soft=.5)))
+        for key, fr in layers.items(): pack(f'{name}_{key}', fr, org)
+
 def bake(sect, part=None):
+    if sect in MOI: return bake_moi(sect, part)
     T = tiers(sect)
     for name, acts, size, org in ((sect, ANIM[sect], (210, 170), (105, 128)), ('ride_' + sect, RIDE[sect], (220, 190), (110, 160))):
         if part and name != part: continue
@@ -361,6 +389,6 @@ def pack(key, fr, org, maxw=1024):
 
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor # bộ đi bộ và bộ cưỡi ngựa không phụ thuộc nhau: mỗi nhân một việc
-    J = [(s.replace('ride_', ''), p) for s in sys.argv[1:] or ANIM for p in ((s,) if s.startswith('ride_') else (s, 'ride_' + s))]
+    J = [(s.replace('ride_', ''), p) for s in sys.argv[1:] or (*ANIM, *MOI) for p in ((s,) if s.startswith('ride_') else (s, 'ride_' + s))]
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
         for j, _ in zip(J, ex.map(bake, *zip(*J))): print(j[1], 'xong')

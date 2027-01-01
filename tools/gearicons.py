@@ -2,12 +2,12 @@
 """Biểu tượng trang bị: assets/sprites/vukhi.png (4 phái x 5 bậc), phitieu.png, trangbi.png (áo, mũ, giày, ngọc x 5 bậc, hàng cuối: áo Cái Bang). Chạy: python3 tools/gearicons.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from weapons import *
-from sheetlib import SRC, matte
-SECTS = ('thienvuong', 'duongmon', 'ngami', 'caibang') # cùng thứ tự với DATA.sects
+from sheetlib import SRC, matte, label
+SECTS = ('thienvuong', 'duongmon', 'ngami', 'caibang', 'vodang') # cùng thứ tự với DATA.sects
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/sprites/'); B = 40
 def solid(q): a = np.asarray(q).copy(); a[..., 3] = np.where(a[..., 3] > 100, 255, 0); return Image.fromarray(a)
 def weapons():
-    o = Image.new('RGBA', (B * 5, B * 4)); ph = Image.new('RGBA', (26 * 5, 26))
+    o = Image.new('RGBA', (B * 5, B * len(SECTS))); ph = Image.new('RGBA', (26 * 5, 26))
     for r, s in enumerate(SECTS):
         T = tiers(s)
         for t in range(5):
@@ -41,9 +41,12 @@ def draw(kind, t):
         R(AD, 19, 32, 21, 39); P(AL if t else AD, (17.6, 33), (22.4, 33), (23, 39.5), (17, 39.5))
     im = im.resize((B, B), Image.Resampling.BOX); a = np.asarray(im).copy(); m = a[..., 3] > 110; a[m, 3] = 255; a[~m] = 0; e = np.zeros_like(m); e[1:] |= m[:-1]; e[:-1] |= m[1:]; e[:, 1:] |= m[:, :-1]; e[:, :-1] |= m[:, 1:]; e &= ~m; a[e] = [*bytes.fromhex(O[1:]), 255]; return Image.fromarray(a)
 def gear():
-    o = Image.new('RGBA', (B * 5, B * 5)); [o.paste(draw(k, t), (t * B, r * B)) for r, k in enumerate(('ao', 'mu', 'giay', 'ngoc')) for t in range(5)]
-    im = np.asarray(Image.open(SRC + '/ao_caibang.png').convert('RGB')); fg = matte(im) & ~((im.min(2) > 150) & (im.max(2) > 215)); X = [(38, 325), (363, 654), (692, 976), (1020, 1306)] # bốn bộ áo; bậc 3 và 4 dùng chung, bậc 4 viền vàng
-    for t, i in enumerate((0, 1, 2, 2, 3)):
-        x0, x1 = X[i]; m = fg[:, x0:x1]; ys = np.where(m.sum(1) > 6)[0]; q = Image.fromarray(np.dstack([im[ys[0]:ys[-1], x0:x1], m[ys[0]:ys[-1]] * np.uint8(255)])); k = min(38 / q.width, 38 / q.height); q = solid(q.resize((round(q.width * k), round(q.height * k)), Image.Resampling.BOX)); o.paste(q, (t * B + (B - q.width) // 2, 4 * B + (B - q.height) // 2), q)
+    o = Image.new('RGBA', (B * 5, B * 6)); [o.paste(draw(k, t), (t * B, r * B)) for r, k in enumerate(('ao', 'mu', 'giay', 'ngoc')) for t in range(5)]
+    for row, s, X in ((4, 'caibang', [(38, 325), (363, 654), (692, 976), (1020, 1306)]), (5, 'vodang', [(38, 325), (354, 664), (692, 976), (1016, 1306)])): # bốn bộ áo; bậc 3 và 4 dùng chung
+      im = np.asarray(Image.open(SRC + f'/ao_{s}.png').convert('RGB')); fg = matte(im) & ~((im.min(2) > 150) & (im.max(2) > 215) & ((im.max(2).astype(int) - im.min(2) > 24) | (s == 'caibang')))
+      for t, i in enumerate((0, 1, 2, 2, 3)):
+        x0, x1 = X[i]; m = fg[:, x0:x1].copy()
+        if s == 'vodang' and i == 3: L = im[:, x0:x1].max(2) > 176; lb, _ = label(L | ~m, False); m &= ~np.isin(lb, list(set(np.unique(lb[~m])) - {0})) # quầng lửa quanh áo bậc 5
+        m = m; ys = np.where(m.sum(1) > 6)[0]; q = Image.fromarray(np.dstack([im[ys[0]:ys[-1], x0:x1], m[ys[0]:ys[-1]] * np.uint8(255)])); k = min(38 / q.width, 38 / q.height); q = solid(q.resize((round(q.width * k), round(q.height * k)), Image.Resampling.BOX)); o.paste(q, (t * B + (B - q.width) // 2, row * B + (B - q.height) // 2), q)
     o.save(OUT + 'trangbi.png')
 if __name__ == '__main__': weapons(); gear(); print('xong')

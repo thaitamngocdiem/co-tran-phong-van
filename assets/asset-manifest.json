@@ -7,18 +7,18 @@
    "license": "Thuộc dự án"
   },
   {
-   "files": "sprites/fx.png, fx_{thienvuong,duongmon,ngami,caibang}.png",
+   "files": "sprites/fx.png, fx_{thienvuong,duongmon,ngami,caibang,vodang}.png",
    "source": "Hiệu ứng dựng bằng shader three.js trong tools/bake/fx.js và vfx.js, xuất pixel. Đầu rồng (tools/bake/rong_*.png) cắt từ ảnh bổng bậc 4, 5 của chủ dự án",
    "license": "Thuộc dự án; đầu rồng theo điều khoản dịch vụ AI của chủ dự án"
   },
   {
-   "files": "sprites/{thienvuong,duongmon,ngami,caibang,ride_*}_ao*.png",
+   "files": "sprites/{thienvuong,thienvuong_nu,duongmon,ngami,caibang,vodang,vodang_nu,ride_*}_ao*.png",
    "source": "Sprite sheet do chủ dự án tự tạo bằng AI (bản gốc ở tools/sheets-goc), cắt khung, đổi chất liệu áo và tách vũ khí bằng tools/sheets.py",
    "license": "Theo điều khoản dịch vụ AI của chủ dự án"
   },
   {
-   "files": "sprites/*_vk1-5.png, vukhi.png, phitieu.png, hàng cuối của trangbi.png",
-   "source": "Ảnh vũ khí năm bậc và áo Cái Bang do chủ dự án tự tạo bằng AI (tools/sheets-goc/vukhi_*.png, ao_caibang.png), cắt bằng tools/weapons.py và tools/gearicons.py",
+   "files": "sprites/*_vk1-5.png, vukhi.png, phitieu.png, hai hàng cuối của trangbi.png",
+   "source": "Ảnh vũ khí năm bậc và áo Cái Bang, Võ Đang do chủ dự án tự tạo bằng AI (tools/sheets-goc/vukhi_*.png, ao_caibang.png, ao_vodang.png), cắt bằng tools/weapons.py và tools/gearicons.py",
    "license": "Theo điều khoản dịch vụ AI của chủ dự án"
   },
   {

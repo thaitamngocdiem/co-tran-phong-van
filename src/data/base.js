@@ -12,7 +12,7 @@ const rules = {
   gravity: 1400, fallMul: 1.45, maxFall: 640, jumpV: 560, jump2V: 500, jumpCut: 0.45, coyote: 0.1, buffer: 0.15, accel: 1900, airControl: 0.65,
   dashSpeed: 470, dashTime: 0.22, dashCd: 1.1, dashInv: 0.2, rideMul: 1.9, mountTime: 0.35, rideAtk: 0.8, rideReach: 1.35, rideFall: 4, openS2: 3, openS3: 5, openS4: 8,
   defK: 220, variance: 0.1, elemBonus: 0.25, pvpDamage: 0.62, pvpHp: 1.6, critCap: 0.8,
-  rageHit: 4, rageHurt: 3, rageKill: 8, stunGuard: 2.6, comboWindow: 0.45,
+  rageHit: 4, rageHurt: 3, rageKill: 8, stunGuard: 2.6, drWin: 15, dr2: 0.6, dr3: 0.35, bossJolt: 0.8, comboWindow: 0.45,
   levelGrow: 0.07, mobGrow: 0.03, mobAtk: 0.022, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, cloneMul: 0.08, cloneFoe: 0.22, cloneMax: 3, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
 };
 
@@ -46,7 +46,7 @@ const sects = {
   },
   ngami: {
     name: 'Nga Mi', elem: 'thuy', weapon: 'Trường kiếm', style: 'Cơ động, làm chậm, hồi máu', desc: 'Kiếm nhanh và nhẹ. Vung kiếm gạt được ám khí, tự hồi phục và đóng băng kẻ địch.',
-    hp: 5100, atk: 425, def: 65, crit: 0.16, critDmg: 1.8, acc: 0.95, eva: 0.1, speed: 180, parry: 0.4, ward: 0.1,
+    hp: 5100, atk: 430, def: 65, crit: 0.16, critDmg: 1.8, acc: 0.95, eva: 0.1, speed: 180, parry: 0.45, ward: 0.1,
     moves: {
       a1: { name: 'Điểm kiếm', mul: 0.79, dur: 0.3, hits: [0.1], box: [8, -2, 80, 76], kb: 46, stun: 0.22, fx: 'chem', step: 8 },
       a2: { name: 'Hồi kiếm', mul: 0.83, dur: 0.3, hits: [0.1], box: [20, -2, 82, 88], kb: 56, stun: 0.22, fx: 'chem', step: 8 },
@@ -68,6 +68,19 @@ const sects = {
       s2: { name: 'Hỏa Long Xuất Động', info: 'Hóa rồng lửa lao xuyên hàng địch, gây bỏng nặng.', cd: 8, mul: 1.6, dur: 0.44, dash: 620, box: [6, 0, 72, 68], kb: 60, lift: 110, stun: 0.36, status: 'bong', statusT: 4, dot: 0.1, fx: 'rong', armor: 1 },
       s3: { name: 'Túy Tửu', info: 'Uống cạn bầu rượu: nhanh hơn, mạnh hơn và hút máu theo đòn đánh.', cd: 16, dur: 0.56, buffT: 7, buffAtk: 0.14, buffSpeed: 0.2, buffLeech: 0.05 },
       s4: { name: 'Thiên Hạ Vô Cẩu', info: 'Tuyệt kỹ. Múa bổng thành lốc lửa rồi cắm xuống đất, lửa bùng lan ra hai bên.', rage: 100, mul: 0.5, dur: 1.5, spin: 1.0, tick: 0.13, slam: 2.1, box: [112, -10, 112, 110], kb: 230, lift: 380, stun: 0.55, armor: 1, pull: 100, fire: 6, fireMul: 0.45 },
+    },
+  },
+  vodang: {
+    name: 'Võ Đang', elem: 'tho', weapon: 'Kiếm', style: 'Kiếm khí, hộ thể, choáng cả đám', desc: 'Tích nội lực qua từng kiếm, lấy nhu thắng cương. Một vòng bát quái là cả đám đứng hình.',
+    hp: 6050, atk: 468, def: 88, crit: 0.14, critDmg: 1.8, acc: 0.95, eva: 0.07, speed: 168, ward: 0.3, noiMax: 5,
+    moves: {
+      a1: { name: 'Khởi thế', mul: 0.74, dur: 0.32, hits: [0.11], box: [10, -2, 84, 80], kb: 48, stun: 0.22, fx: 'chem', step: 8, gain: 1 },
+      a2: { name: 'Bình thứ', mul: 0.82, dur: 0.32, hits: [0.11], box: [0, 6, 112, 58], kb: 60, stun: 0.22, fx: 'dam', step: 10, gain: 1 },
+      a3: { name: 'Trảm phong', mul: 1.36, dur: 0.48, hits: [0.22], box: [14, -6, 106, 96], kb: 170, lift: 150, stun: 0.36, fx: 'chem', step: 10, heavy: 1, gain: 1 },
+      s1: { name: 'Vô Cực Kiếm', info: 'Ba nhịp kiếm khí xuyên đám đông, nhịp sau mạnh hơn nhịp trước. Tiêu nội lực, mỗi lớp thêm 12% sát thương.', cd: 6, mul: 0.52, dur: 0.78, hits: [0.12, 0.32, 0.54], wave: 1, ramp: 0.35, spend: 0.12, shotV: 440, shotLife: 0.52, kb: 70, lift: 60, stun: 0.3 },
+      s2: { name: 'Thái Cực Quyền', info: 'Chưởng đẩy bật kẻ địch, tích ba nội lực, giảm 30% sát thương nhận vào trong 4 giây.', cd: 9, mul: 1.25, dur: 0.46, hits: [0.16], box: [10, -2, 104, 84], kb: 360, lift: 120, stun: 0.38, fx: 'chuong', armor: 1, gain: 3, giam: 0.3, giamT: 4 },
+      s3: { name: 'Bát Quái Trận', info: 'Vẽ vòng trận dưới chân. Sau 0,6 giây, mọi kẻ địch trong vòng bị choáng. Choáng liên tiếp thì yếu dần.', cd: 13, mul: 0.9, dur: 0.56, tran: 150, tranT: 0.6, stun: 0.3, kb: 30, status: 'choang', statusT: 1.2, armor: 1 },
+      s4: { name: 'Lưỡng Nghi Kiếm Trận', info: 'Tuyệt kỹ. Thái cực đồ hút địch, kiếm khí trút xuống, kết thúc bằng sóng choáng.', rage: 100, mul: 0.5, dur: 1.5, spin: 1.0, tick: 0.14, slam: 2.1, box: [124, -10, 124, 116], kb: 200, lift: 260, stun: 0.5, armor: 1, pull: 150, status: 'choang', statusT: 1.2 },
     },
   },
 };

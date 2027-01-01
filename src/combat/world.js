@@ -100,6 +100,7 @@ export class World {
     if (m.cd) a.cd[k] = m.cd * (1 - Math.min(.6, bonus(a, 'cdr'))); if (m.rage) { a.rage = 0; a.inv = Math.max(a.inv, .25); } else if (k[0] === 's') this.addRage(a, 5);
     if (a.stealth > 0 && k !== 's3') a.stealth = Math.min(a.stealth, .12);
     if (m.inv) a.inv = Math.max(a.inv, m.dur + .06);
+    if (m.spend && a.noi) { a.act.mul *= 1 + m.spend * a.noi; a.act.noi = a.noi; a.noi = 0; }
     this.emit(k[0] === 's' ? 'skill' : 'swing', { a, k, x: a.x, y: a.y, name: m.name, fx: m.fx });
   }
   runAct(a) {
@@ -121,12 +122,14 @@ export class World {
       while (m.hits && c.hi < m.hits.length && c.t >= m.hits[c.hi]) {
         const last = c.hi === m.hits.length - 1; c.hi++;
         if (m.shots) for (let i = 0; i < m.shots; i++) { const an = m.shots > 1 ? (i / (m.shots - 1) - .5) * m.spread : 0, el = m.shots > 3 ? an - .12 : an; this.shoot(a, { kind: 'phitieu', x: a.x + a.face * 16, y: a.y - (m.ride ? 58 : 34), vx: Math.cos(el) * m.shotV * a.face, vy: Math.sin(el) * m.shotV + (m.ride ? 60 : 0), life: m.shotLife, r: 9, mul: m.mul * c.mul, kb: m.kb, lift: m.lift, stun: m.stun }); }
-        else if (m.wave) this.shoot(a, { kind: 'khi', x: a.x + a.face * 26, y: a.y - 32, vx: a.face * m.shotV, vy: 0, life: m.shotLife, r: 26, mul: m.mul * c.mul, kb: m.kb, lift: m.lift, stun: m.stun, status: m.status, statusT: m.statusT, pierce: 1 });
-        else if (m.box) hit(m.box, m.mul, last ? {} : { lift: 0, kb: 0 });
+        else if (m.wave) this.shoot(a, { kind: 'khi', x: a.x + a.face * 26, y: a.y - 32, vx: a.face * m.shotV, vy: 0, life: m.shotLife, r: 26, n: c.hi - 1, mul: m.mul * c.mul * (1 + (m.ramp || 0) * (c.hi - 1)), kb: m.kb, lift: m.lift, stun: m.stun, status: m.status, statusT: m.statusT, pierce: 1 });
+        else if (m.box) { const n = hit(m.box, m.mul, last ? {} : { lift: 0, kb: 0 }); if (n && m.gain) this.focus(a, m.gain); }
         if (m.shots) this.emit('throw', { x: a.x, y: a.y });
       }
+      if (m.giam && !c.ho && c.t >= m.hits[0]) { c.ho = 1; dropMods(a, 'hothe'); addMod(a, 'hothe', 'giam', 'flat', m.giam, this.time + m.giamT); a.ho = this.time + m.giamT; if (!c.seen.size && m.gain) this.focus(a, 1); this.emit('ho', { a, v: m.giam }); }
       if (!c.done && c.t > c.dur * .45) {
-        if (m.buffT) { c.done = 1; dropMods(a, 'buff'); const u = this.time + m.buffT, list = []; for (const [k, stat, kind, name, g] of [['buffAcc', 'acc', 'flat', 'chính xác', 1], ['buffDef', 'def', 'pct', 'phòng thủ', c.mul], ['buffAtk', 'atk', 'pct', 'công', c.mul], ['buffSpeed', 'speed', 'pct', 'tốc độ', 1], ['buffLeech', 'leech', 'flat', 'hút máu', 1]]) if (m[k]) { addMod(a, 'buff', stat, kind, m[k] * g, u); list.push(`+${Math.round(m[k] * g * 100)}% ${name}`); } if (m.buffAcc) a.eye = u; else a.drunk = u; this.emit('buff', { a, list }); }
+        if (m.tran) { c.done = 1; const y = this.floorBelow(a.x, a.y - 30); this.zones.push({ kind: 'batquai', src: a, team: a.team, x: a.x, y, r: m.tran, h: 130, t: 0, delay: m.tranT, life: m.tranT + .5, mul: m.mul * c.mul, kb: m.kb, stun: m.stun, status: m.status, statusT: m.statusT }); this.emit('tran', { a, x: a.x, y, r: m.tran, T: m.tranT }); }
+        else if (m.buffT) { c.done = 1; dropMods(a, 'buff'); const u = this.time + m.buffT, list = []; for (const [k, stat, kind, name, g] of [['buffAcc', 'acc', 'flat', 'chính xác', 1], ['buffDef', 'def', 'pct', 'phòng thủ', c.mul], ['buffAtk', 'atk', 'pct', 'công', c.mul], ['buffSpeed', 'speed', 'pct', 'tốc độ', 1], ['buffLeech', 'leech', 'flat', 'hút máu', 1]]) if (m[k]) { addMod(a, 'buff', stat, kind, m[k] * g, u); list.push(`+${Math.round(m[k] * g * 100)}% ${name}`); } if (m.buffAcc) a.eye = u; else a.drunk = u; this.emit('buff', { a, list }); }
         else if (m.heal) { c.done = 1; for (const t of this.actors) if (t.team === a.team && !t.dead && t.kind === 'hero' && Math.abs(t.x - a.x) <= m.radius && Math.abs(t.y - a.y) < 160) { const k = t === a ? 1 : .5; t.dots = []; t.st.doc = t.st.bong = t.st.cham = 0; this.heal(t, t.maxHp * m.heal * k * c.mul * (this.pvp ? .7 : 1)); t.shield = Math.max(t.shield, t.maxHp * m.shield * k); t.shieldT = m.shieldT; } this.emit('lotus', { a, x: a.x, y: a.y, r: m.radius }); }
         else if (m.traps) { c.done = 1; for (let i = 0; i < m.traps; i++) { const x = clamp(a.x + a.face * (46 + i * 44), 10, this.layout.w - 10); this.zones.push({ kind: 'bay', src: a, team: a.team, x, y: this.floorBelow(x, a.y - 30), r: 26, t: 0, delay: .35, life: m.trapLife, mul: m.mul * c.mul, stun: m.stun, status: m.status, statusT: m.statusT, dot: m.dot, slowT: m.slowT, kb: 30 }); } this.emit('throw', { x: a.x, y: a.y }); }
         else if (m.stealth) { c.done = 1; const d = this._actor({ kind: 'decoy', sect: a.sect, id: a.sect, name: a.name, team: a.team, x: a.x, y: a.y, face: a.face, life: m.decoyT, owner: a, look: a.look, boom: m.decoyMul * c.mul, elem: a.elem, brain: null, lv: a.lv }); d.hp = 1; a.x = this.clampX(a, a.x - a.face * m.back); a.y = Math.min(a.y, this.floorBelow(a.x, a.y - 40)); a.vy = 0; a.plat = this.platUnder(a.x, a.y); a.stealth = m.stealth; a.sure = this.time + m.stealth + 1.5; a.inv = Math.max(a.inv, .3); this.emit('vanish', { x: d.x, y: d.y, x2: a.x, y2: a.y }); }
@@ -145,6 +148,8 @@ export class World {
   stepClones(a) {
     const L = a.clones; for (let i = L.length - 1; i >= 0; i--) { const q = L[i], t0 = q.t; q.t += DT; if (t0 < q.hit - .07 && q.t >= q.hit - .07) this.emit('echo', { a, x: q.x, y: q.y, face: q.face, fx: q.m.fx }); if (t0 < q.hit && q.t >= q.hit && !a.dead) this.boxHit({ ...a, x: q.x, y: q.y, face: q.face, sure: 0, stop: 0 }, q.box, q.m.mul * q.mul * (this.pvp ? this.R.cloneMul : this.R.cloneFoe), { kb: 0, lift: 0, stun: 0, src: a, ghost: 1 }); if (q.t >= q.dur || a.dead) L.splice(i, 1); }
   }
+  /** tích nội lực (Võ Đang) */
+  focus(a, n) { const M = DATA.sects[a.sect].noiMax; if (M) a.noi = Math.min(M, (a.noi || 0) + n); }
   burstDecoy(d) { d.dead = true; d.deadT = 9; for (const t of this.foes(d)) if (Math.abs(t.x - d.x) < 74 && Math.abs(t.y - d.y) < 80) this.applyHit(d.owner, t, { mul: d.boom, kb: 160, lift: 160, stun: .4, status: 'doc', statusT: 3, dir: Math.sign(t.x - d.x) || 1 }); this.emit('burst', { x: d.x, y: d.y, elem: 'moc', a: d }); }
   clampX(a, x) { const l = a.team === 1 || a.free ? 0 : this.gateL, r = a.team === 1 || a.free ? this.layout.w : this.gateR; return clamp(x, l + 14, r - 14); }
 
@@ -210,6 +215,7 @@ export class World {
     let el = 1; if (!this.pvp) { const b = R.elemBonus * (src.kind === 'boss' || t.kind === 'boss' ? .5 : 1); if (ELEMENTS[src.elem]?.beats === t.elem) el += b; else if (ELEMENTS[t.elem]?.beats === src.elem) el -= b; }
     const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; let scale = this.pvp ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) : 1; if (this.cheat.onehit && src.me) scale = 1e4;
     const heat = src.kind === 'hero' && t.st.bong > 0 ? 1 + (DATA.sects[src.sect].burn || 0) : 1, r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul * heat, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale: scale * ward, rnd: this.rnd }); if (sure) src.sure = 0;
+    const gi = t.mods.length ? Math.min(.8, bonus(t, 'giam')) : 0; if (gi) r.dmg = Math.max(1, Math.round(r.dmg * (1 - gi)));
     this.hurt(t, r.dmg, src); t.flash = .1;
     this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit, by: o.by, ghost: o.ghost });
     if (src.kind === 'hero') { this.addRage(src, R.rageHit * (o.ghost ? .2 : o.shot ? .55 : 1)); const L = bonus(src, 'leech'); if (L > 0 && !src.dead) src.hp = Math.min(src.maxHp, src.hp + r.dmg * L); } if (t.kind === 'hero') this.addRage(t, R.rageHurt);
@@ -233,7 +239,13 @@ export class World {
     t.hp -= dmg; if (src) src.dealt += dmg; if (t.hp <= 0) this.kill(t, src);
   }
   afflict(src, t, k, T, dot, stack) {
-    if (k === 'choang' || k === 'bang') { if (t.kind === 'boss' || t.guard > 0 || t.ccUntil > this.time) return; T = this.pvp ? Math.min(T, 1.2) : T; t.st[k] = T; t.ccUntil = this.time + T + this.R.stunGuard; t.act = null; t.ai = null; t.want = 0; t.mountT = 0; if (t.riding) this.unseat(t); this.emit('text', { x: t.x, y: t.y - t.h, s: k === 'bang' ? 'Đóng băng!' : 'Choáng!', c: k === 'bang' ? '#a8e4ff' : '#fff04a', big: 1 }); }
+    if (k === 'choang' || k === 'bang') {
+      const R = this.R; if (t.kind === 'congtrinh') return;
+      if (t.kind === 'boss') { if (t.joltUntil > this.time) return; t.joltUntil = this.time + 3; t.stop = Math.max(t.stop, .14); t.st.cham = Math.max(t.st.cham, R.bossJolt); this.emit('text', { x: t.x, y: t.y - t.h, s: 'Khựng!', c: '#ffe7b0' }); return; } // boss không bị khoá, chỉ khựng và chậm lại
+      if (t.guard > 0 || t.ccUntil > this.time) return;
+      // kháng dần: mỗi lần dính trong cùng quãng thì ngắn đi, lần thứ tư miễn nhiễm
+      if (!(this.time - t.drAt < R.drWin)) t.dr = 0; const f = [1, R.dr2, R.dr3, 0][Math.min(3, t.dr || 0)]; t.dr = (t.dr || 0) + 1; if (t.dr === 1) t.drAt = this.time;
+      if (!f) { if (t.dr === 4) this.emit('text', { x: t.x, y: t.y - t.h, s: 'Kháng choáng', c: '#bfe3ff' }); return; } T = (this.pvp ? Math.min(T, 1.2) : T) * f; t.st[k] = T; t.ccUntil = this.time + T + this.R.stunGuard; t.act = null; t.ai = null; t.want = 0; t.mountT = 0; if (t.riding) this.unseat(t); this.emit('text', { x: t.x, y: t.y - t.h, s: k === 'bang' ? 'Đóng băng!' : 'Choáng!', c: k === 'bang' ? '#a8e4ff' : '#fff04a', big: 1 }); }
     else if (k === 'cham') { t.st.cham = Math.max(t.st.cham, T); }
     else { const fresh = !(t.st[k] > 0), old = fresh ? null : t.dots.find(d => d.k === k), n = stack ? Math.min(stack, (old?.lv || 0) + 1) : 1; if (stack && old && !old.lv && old.dps > 0) { t.st[k] = Math.max(t.st[k], T); return; } t.st[k] = T; /* lửa chồng lớp không đè lên vết bỏng nặng đang cháy */ t.dots = t.dots.filter(d => d.k !== k); t.dots.push({ k, src, lv: stack ? n : 0, n: old?.n || 0, dps: stat(src, 'atk') * (dot || (k === 'bong' ? .14 : .12)) * n * (this.pvp ? this.R.pvpDamage : 1), until: this.time + T }); if (fresh) this.emit('text', { x: t.x, y: t.y - t.h, s: k === 'bong' ? 'Hỏa sát' : 'Độc sát', c: k === 'bong' ? '#ff7a3c' : '#7dff8a' }); }
   }
