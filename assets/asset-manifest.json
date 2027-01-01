@@ -72,7 +72,7 @@
   },
   {
    "files": "hd/*",
-   "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án) và tools/bake, ở độ nét 1,5 lần",
+   "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án; town, cave, oasis, hall là tranh AI đợt 1) và tools/bake, ở độ nét 1,5 đến 2 lần; đèn lồng vẽ bằng mã",
    "license": "Theo các mục tương ứng ở trên"
   }
  ]
