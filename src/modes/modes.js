@@ -3,6 +3,7 @@ import { DATA, mapKey } from '../data/registry.js';
 import { World, DT, rng } from '../combat/world.js';
 import { roll, tierAt, tierFor, aoOf, NU } from '../core/inventory.js';
 import { makeBot } from '../ai/bot.js';
+export { congthanh } from './congthanh.js';
 export const BOT_NAMES = ['Độc Cô Hành', 'Lãnh Nguyệt', 'Tiêu Dao Khách', 'Mộ Dung Yên', 'Hàn Phong', 'Tạ Vô Ưu', 'Lục Tiểu Đao', 'Cố Trường Sinh', 'Thẩm Băng', 'Yến Thập Tam', 'Bạch Lạc Mai', 'Đoàn Phi Vũ'];
 const SECTS = () => Object.keys(DATA.sects);
 /** ngoại hình bot theo trình độ: chỉ để nhìn, không cộng chỉ số */

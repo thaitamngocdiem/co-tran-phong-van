@@ -29,7 +29,8 @@ CANH = {
             'coc': (.95, [(1043, 424), (1060, 428), (1086, 420), (1116, 416), (1120, 474), (1080, 480), (1036, 484)])}),
     'congthanh': dict(
         troi=[(0, 236), (20, 250), (36, 262), (60, 250), (88, 262), (98, 255), (125, 200), (130, 190), (172, 170), (205, 184), (215, 163), (224, 163), (244, 218), (240, 250), (262, 262), (300, 268), (309, 252), (330, 236), (346, 236), (364, 262), (360, 288), (420, 284), (470, 300), (500, 286), (516, 282), (540, 294), (546, 274), (560, 268), (576, 284), (594, 282), (597, 256), (625, 246), (643, 260), (650, 276), (690, 266), (695, 238), (730, 206), (770, 199), (809, 230), (811, 258), (830, 248), (834, 232), (872, 215), (897, 242), (903, 200), (945, 178), (981, 200), (985, 232), (1000, 224), (1003, 166), (1024, 106), (1096, 58), (1194, 26), (1216, 50), (1282, 90), (1288, 108), (1310, 95), (1357, 131), (1360, 168), (1380, 166), (1400, 150), (1434, 116), (1493, 110)],
-        cat=(452, .78), noi=0, sao=(1373, 519, 30, 34),
+        cat=(452, .78), noi=0, lien=1, # trời liền tranh, không tách: khói tối trôi sau chòi canh sẽ lộ viền
+        sao=(1373, 519, 30, 34),
         vat={
             'thapgo': (1., [(172, 169), (126, 196), (128, 206), (136, 210), (134, 244), (138, 252), (126, 384), (216, 388), (222, 384), (214, 252), (219, 244), (214, 208), (222, 204), (206, 184)]),
             'xehuc': (.95, [(178, 468), (318, 470), (326, 506), (312, 520), (312, 530), (332, 528), (352, 540), (334, 554), (306, 552), (308, 580), (292, 590), (154, 590), (152, 562), (160, 548), (154, 540), (154, 528), (168, 522), (158, 510)]),
@@ -79,9 +80,10 @@ def bake(n):
     bad = np.asarray(pad) > 0
     if n == 'balang': bad = bad | ((xs[None] < 372) & (yy < 168) & ((r - g > 7) | (g - r > 2) & (g - b > 12) | (lum < 186)))
     s = fill(a[:bot], ~bad[:bot]); soft = np.asarray(Image.fromarray((bad[:bot] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)))[..., None] / 255.; soft = np.maximum(soft, bad[:bot, :, None] * 1.); s = a[:bot] * (1 - soft) + s * soft
-    sh = min(bot, int(line.max()) + 30); q, _ = shrink(s[:sh], np.ones((sh, W)), k); B = 120; w = q.shape[1]; t = np.linspace(0, 1, B)[None, :, None]; t = t * t * (3 - 2 * t); o = q[:, :w - B].copy(); o[:, :B] = q[:, w - B:] * (1 - t) + q[:, :B] * t; save(o, np.ones(o.shape[:2], bool), n + '_troi', 72)
+    sh = min(bot, int(line.max()) + 30); q, _ = shrink(s[:sh], np.ones((sh, W)), k); B = 120; w = q.shape[1]; t = np.linspace(0, 1, B)[None, :, None]; t = t * t * (3 - 2 * t); o = q[:, :w - B].copy(); o[:, :B] = q[:, w - B:] * (1 - t) + q[:, :B] * t
+    if not C.get('lien'): save(o, np.ones(o.shape[:2], bool), n + '_troi', 72)
     # toàn cảnh đã khoét trời
-    q, A = shrink(a[:bot], (~sky[:bot]).astype(np.float32), k); m = A > .5
+    q, A = shrink(a[:bot], np.ones((bot, W), np.float32) if C.get('lien') else (~sky[:bot]).astype(np.float32), k); m = A > .5
     if C['noi']:
         B = round(C['noi'] * k); w = q.shape[1]; t = np.linspace(0, 1, B)[None, :]; t = t * t * (3 - 2 * t); dth = (np.indices((q.shape[0], B)).sum(0) % 2 * .5 + np.indices((q.shape[0], B))[0] % 2 * .25 + .12); o = q[:, :w - B].copy(); mo = m[:, :w - B].copy(); L, R = q[:, w - B:], q[:, :B]; mL, mR = m[:, w - B:], m[:, :B]; both = mL & mR; o[:, :B] = np.where(both[..., None], L * (1 - t[..., None]) + R * t[..., None], np.where(mL[..., None], L, R)); mo[:, :B] = both | (mL & (t < dth)) | (mR & (t > dth)); q, m = o, mo
     save(q, m, n + '_canh', 128); META = {'w': q.shape[1], 'h': q.shape[0], 'k': k, 'sky': round(sh * k), 'dat': round(bot * k)}

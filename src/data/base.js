@@ -175,4 +175,16 @@ const farm = { dan: 11, hoi: 3.5, thuong: 0.75, boss: 200, bossHp: 0.35, bossSuc
     b6: bai('Khe băng Trường Bạch', 'truongbach', 25, 30, 241, 'tuyetvuong', ['bangtang', 2], ['tuyetkhach', 2], ['tuyetlang', 2]),
   },
   town: { bot: 6, layout: { w: 2460, ground: [[0, 520, 0], [520, 1120, -16], [1120, 1720, -32], [1720, 2020, -16], [2020, 2460, 0]], plats: [[740, -104, 160], [1360, -120, 160], [1650, -196, 128], [1960, -100, 160]] } } };
-export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests, farm };
+// Công Thành Tống – Kim: nhaA/nhaB là chỗ hồi sinh của Kim, Tống theo từng chặng (chưa vỡ cổng, vỡ cổng ngoài, vỡ cổng trong)
+const siege = { time: 480, nguoi: 6, respawn: 6, teamA: 'Kim', teamB: 'Tống', linhMax: 8, linhDot: 2, linhNhip: 12, linhHp: 0.55, linhAtk: 0.8, thapNhip: 1.5, thapTam: 430, xeDau: 14, xeCach: 42, xeNhip: 2.4, xeDam: 0.035, diemHa: 20, diemPha: 100, diemGiu: 0.3,
+  nhaA1: 150, nhaA2: 1380, nhaA3: 2420, nhaB1: 2250, nhaB2: 3200, nhaB3: 3960,
+  ct: {
+    cong1: { name: 'Cổng ngoài', hp: 44000, atk: 0, def: 120, speed: 0, w: 46, h: 104, x: 1760 },
+    cong2: { name: 'Cổng trong', hp: 47000, atk: 0, def: 140, speed: 0, w: 66, h: 118, x: 2800 },
+    soaiky: { name: 'Soái kỳ', hp: 32000, atk: 0, def: 100, speed: 0, w: 40, h: 120, x: 3720 },
+    thap1: { name: 'Tháp canh ngoài', hp: 42000, atk: 560, def: 100, speed: 0, w: 92, h: 150, x: 1540 },
+    thap2: { name: 'Tháp canh trong', hp: 42000, atk: 600, def: 100, speed: 0, w: 92, h: 150, x: 2560 },
+    xe: { name: 'Xe húc cổng', hp: 20000, atk: 0, def: 60, speed: 40, w: 150, h: 84, x: 60 } },
+  layout: { w: 4200, ground: [[0, 620, 0], [620, 700, -16], [700, 1180, -32], [1180, 1260, -16], [1260, 1900, 0], [1900, 1980, -16], [1980, 2640, -32], [2640, 2900, -32], [2900, 2980, -48], [2980, 3500, -64], [3500, 3560, -80], [3560, 4200, -96]],
+    plats: [[300, -88, 160], [880, -116, 160], [1060, -196, 128], [1330, -88, 128], [1860, -96, 128], [2080, -124, 160], [2300, -204, 128], [2440, -120, 96], [3040, -152, 160], [3250, -232, 128], [3880, -184, 160]] } };
+export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests, farm, siege };

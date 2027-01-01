@@ -1,7 +1,7 @@
 // Chỉ số: gốc (đọc sống từ DATA) + lớp cộng thêm gỡ theo nguồn
 import { DATA } from '../data/registry.js';
 const R = () => DATA.rules;
-export const defOf = a => a.kind === 'hero' || a.kind === 'decoy' ? DATA.sects[a.sect] : a.kind === 'boss' ? DATA.bosses[a.id] : DATA.monsters[a.id];
+export const defOf = a => a.kind === 'hero' || a.kind === 'decoy' ? DATA.sects[a.sect] : a.kind === 'boss' ? DATA.bosses[a.id] : a.kind === 'congtrinh' ? DATA.siege.ct[a.id] : DATA.monsters[a.id];
 export const grow = lv => 1 + R().levelGrow * (lv - 1);
 export function base(a, k) {
   const d = defOf(a), g = a.gear || {}, r = R(), foe = a.kind === 'mob' || a.kind === 'boss' ? a.lv - 1 : 0; // quái mạnh dần thêm để theo kịp trang bị người chơi

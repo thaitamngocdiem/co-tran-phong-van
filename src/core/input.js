@@ -4,7 +4,7 @@ import { cfg } from './save.js';
 const MAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyS: 'down', ArrowDown: 'down', Space: 'jump', KeyW: 'jump', ArrowUp: 'jump', KeyJ: 'atk', KeyU: 's1', KeyI: 's2', KeyO: 's3', KeyP: 's4', KeyL: 'dash', KeyK: 'dash', ShiftLeft: 'dash', KeyH: 'mount', KeyT: 'auto', KeyV: 'photo', KeyM: 'bang', KeyN: 'noi', Escape: 'pause' };
 export const held = {}, stick = { id: null, x0: 0, y0: 0, x: 0, y: 0, dx: 0, dy: 0 }; export const SYS = ['pause', 'auto', 'photo', 'bang', 'noi']; const pressed = new Set(), ptr = new Map(); export let buttons = []; export const ui = { on: false, tap: null, last: 'touch', mode: '' };
 /** nút không dùng ở chế độ đang chơi: trong trấn không có chiêu, nút mở bảng chỉ có ở trấn và bãi */
-export const an = k => k === 'bang' || k === 'noi' ? !['tran', 'farm'].includes(ui.mode) : ui.mode === 'tran' && (k === 'auto' || (k[0] === 's' && k.length === 2));
+export const an = k => k === 'bang' ? !['tran', 'farm', 'congthanh'].includes(ui.mode) : k === 'noi' ? !['tran', 'farm'].includes(ui.mode) : ui.mode === 'tran' && (k === 'auto' || (k[0] === 's' && k.length === 2));
 addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select')) return; const k = MAP[e.code]; if (!k || !ui.on) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); ui.last = 'key'; if (!e.repeat) { pressed.add(k); held[k] = true; } });
 addEventListener('keyup', e => { const k = MAP[e.code]; if (k) held[k] = false; }); addEventListener('blur', release);
 export function release() { for (const k in held) held[k] = false; pressed.clear(); ptr.clear(); stick.id = null; stick.dx = stick.dy = 0; }
