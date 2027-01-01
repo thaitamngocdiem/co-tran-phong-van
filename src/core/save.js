@@ -34,7 +34,7 @@ export const openLv = k => ({ s2: DATA.rules.openS2, s3: DATA.rules.openS3, s4: 
 export const opened = (c, k) => c.open || c.lv >= openLv(k);
 export const locks = c => Object.fromEntries(['s1', 's2', 's3', 's4'].filter(k => !opened(c, k)).map(k => [k, openLv(k)]));
 export function gainExp(v, sect = save.sect) { const c = char(sect); let up = 0; c.exp += v; while (c.lv < MAXLV && c.exp >= expNeed(c.lv)) { c.exp -= expNeed(c.lv); c.lv++; c.pts++; up++; } if (c.lv >= MAXLV) c.exp = 0; return up; }
-export const cfg = { sfx: .8, music: .45, shake: 1, flash: 1, lowres: false, size: 1, ...(() => { try { return JSON.parse(rd(K.cfg) || '{}'); } catch { return {}; } })() }; export const storeCfg = () => wr(K.cfg, JSON.stringify(cfg));
+export const cfg = { sfx: .8, music: .45, voice: .9, sfxOn: true, musicOn: true, voiceOn: true, shake: 1, flash: 1, lowres: false, size: 1, ...(() => { try { return JSON.parse(rd(K.cfg) || '{}'); } catch { return {}; } })() }; export const storeCfg = () => wr(K.cfg, JSON.stringify(cfg));
 export const loadOver = () => { try { return JSON.parse(rd(K.over) || 'null'); } catch { return null; } }; export const storeOver = o => wr(K.over, JSON.stringify(o));
 // PIN chỉ là chốt cửa trên máy này, lưu dạng băm
 const hash = async p => { const s = 'ctpv:' + p; if (globalThis.crypto?.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return 'x' + h; };

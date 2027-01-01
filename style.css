@@ -87,3 +87,5 @@ button:disabled{opacity:.45;cursor:default}
 /* công thành */
 .opts.two2{display:grid;grid-template-columns:1fr 1fr}.opts.two2 .btn{min-height:52px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side{min-height:108px;padding:10px 14px;border:1px solid var(--line);background-color:#3a2218;background-size:auto 260%;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;image-rendering:pixelated;text-shadow:0 1px 3px #000}.side b{font:800 26px/1 Alegreya,Georgia,serif;color:var(--gold)}.side small{font-weight:700}.side span{font-size:13px;line-height:1.35;margin-top:3px}.side.on{outline:2px solid var(--gold);outline-offset:-2px}
 .short .res.wide .tbl small{display:none}.short .res.wide .tbl td{padding:3px 6px}
+/* ba kênh âm thanh bật tắt riêng */
+.am{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;min-height:40px}.am label{display:flex;gap:10px;align-items:center}.am input[type=range]:disabled{opacity:.35}

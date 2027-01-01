@@ -5,6 +5,7 @@ Game kiếm hiệp pixel 2D nhìn ngang, chơi trên trình duyệt điện tho�
 - **5 môn phái:** Thiên Vương (hệ Kim, họa kích), Đường Môn (hệ Mộc, ám khí và nỏ), Nga Mi (hệ Thủy, kiếm), Cái Bang (hệ Hỏa, bổng), Võ Đang (hệ Thổ, kiếm và chưởng). Thiên Vương và Võ Đang chọn được nam hoặc nữ. Mỗi phái có combo 3 đòn, 4 chiêu và đòn đánh trên ngựa. Ai cũng khởi đầu từ tân thủ.
 - **5 vùng đất:** Ba Lăng Huyện, Phế Trấn, Thạch Động Thiên Phật, Cổ Tháp Ốc Đảo, Trường Bạch Sơn. Nền nhiều lớp có mây, tuyết, khói, nước chuyển động.
 - **Công Thành Tống – Kim:** 6 đấu 6 kèm lính, 8 phút. Kim phá hai cổng rồi hạ soái kỳ, có xe húc; Tống giữ thành, có tháp canh.
+- **Âm thanh:** nhạc riêng từng bản đồ, tiếng đòn riêng từng binh khí, giọng hô chiêu tiếng Việt nam và nữ. Nhạc, Tiếng đòn, Giọng nói bật tắt riêng trong Cài đặt. Cách thay giọng: [docs/giong-noi.md](docs/giong-noi.md).
 - **Trấn Ba Lăng:** đi lại tự do, nói chuyện với người trong trấn để mở túi đồ, nhiệm vụ, tỷ võ, chiến trường, bang phái.
 - **Bãi luyện:** sáu bãi cho cấp 1-30, bot luyện cùng, mời hai người vào đội, đủ cấp tự sang bãi kế, có công tắc PK.
 - **Bang phái và bot trò chuyện:** sáu bang chính, tà, trung lập; 24 bot có tên và tính cách riêng.

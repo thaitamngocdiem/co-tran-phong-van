@@ -64,6 +64,11 @@
    "files": "fonts/be-vietnam-pro-*",
    "source": "Be Vietnam Pro (gói @fontsource)",
    "license": "SIL OFL 1.1"
+  },
+  {
+   "files": "voice/*.mp3",
+   "source": "Tạo bằng Piper, bộ giọng VIVOS (ailab.hcmus.edu.vn/vivos), tools/giong.py",
+   "license": "CC BY-NC-SA 4.0, chỉ phi thương mại"
   }
  ]
 }
