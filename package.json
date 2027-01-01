@@ -1,6 +1,6 @@
 {
   "name": "co-tran-phong-van",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Game kiếm hiệp pixel màn hình ngang",
@@ -8,7 +8,8 @@
     "start": "node tools/serve.mjs",
     "test": "node --test tests/unit.test.mjs",
     "e2e": "node tests/e2e.mjs",
-    "bake": "node tools/bake/run.mjs"
+    "bake": "node tools/bake/run.mjs",
+    "sheets": "python3 tools/sheets.py && python3 tools/gearicons.py"
   },
   "devDependencies": {
     "@fontsource/alegreya": "^6.0.2",

@@ -1,11 +1,54 @@
 {
-  "note": "Nguồn gốc hình ảnh. Không dùng hình cắt từ game khác.",
-  "assets": [
-    { "files": "sprites/*.png", "source": "Dựng khối bằng code trong tools/bake, xuất pixel", "license": "Thuộc dự án" },
-    { "files": "tiles/*.png", "source": "Sinh bằng thuật toán trong tools/tiles.py", "license": "Thuộc dự án" },
-    { "files": ["bg/town_far.png", "bg/town_mid.png", "bg/cave_far.png", "bg/cave_mid.png", "bg/oasis_far.png", "bg/oasis_mid.png"], "source": "Tạo bằng AI qua Figma ngày 2026-12-31, xử lý bằng tools/bg.py", "license": "Theo điều khoản Figma AI của chủ tài khoản" },
-    { "files": ["bg/hall_far.png"], "source": "Tạo bằng AI qua Canva ngày 2026-12-31, xử lý bằng tools/bg.py", "license": "Theo điều khoản Canva AI của chủ tài khoản" },
-    { "files": "fonts/alegreya-*", "source": "Alegreya, Huerta Tipografica (gói @fontsource)", "license": "SIL OFL 1.1" },
-    { "files": "fonts/be-vietnam-pro-*", "source": "Be Vietnam Pro (gói @fontsource)", "license": "SIL OFL 1.1" }
-  ]
+ "note": "Nguồn gốc hình ảnh. Không dùng hình cắt từ game khác.",
+ "assets": [
+  {
+   "files": "sprites/*.png của quái, boss và fx.png",
+   "source": "Dựng khối bằng code trong tools/bake, xuất pixel",
+   "license": "Thuộc dự án"
+  },
+  {
+   "files": "sprites/{thienvuong,duongmon,ngami,ride_*}_ao*.png, *_vk5.png",
+   "source": "Sprite sheet do chủ dự án tự tạo bằng AI (bản gốc ở tools/sheets-goc), cắt khung, đổi chất liệu áo và tách vũ khí bằng tools/sheets.py",
+   "license": "Theo điều khoản dịch vụ AI của chủ dự án"
+  },
+  {
+   "files": "sprites/*_vk1-4.png, vukhi.png, phitieu.png, trangbi.png",
+   "source": "Vẽ bằng code trong tools/weapons.py và tools/gearicons.py; vũ khí được thay bằng ảnh tools/sheets-goc/vukhi_<phái>.png khi có",
+   "license": "Thuộc dự án"
+  },
+  {
+   "files": "tiles/*.png",
+   "source": "Sinh bằng thuật toán trong tools/tiles.py",
+   "license": "Thuộc dự án"
+  },
+  {
+   "files": [
+    "bg/town_far.png",
+    "bg/town_mid.png",
+    "bg/cave_far.png",
+    "bg/cave_mid.png",
+    "bg/oasis_far.png",
+    "bg/oasis_mid.png"
+   ],
+   "source": "Tạo bằng AI qua Figma ngày 2026-12-31, xử lý bằng tools/bg.py",
+   "license": "Theo điều khoản Figma AI của chủ tài khoản"
+  },
+  {
+   "files": [
+    "bg/hall_far.png"
+   ],
+   "source": "Tạo bằng AI qua Canva ngày 2026-12-31, xử lý bằng tools/bg.py",
+   "license": "Theo điều khoản Canva AI của chủ tài khoản"
+  },
+  {
+   "files": "fonts/alegreya-*",
+   "source": "Alegreya, Huerta Tipografica (gói @fontsource)",
+   "license": "SIL OFL 1.1"
+  },
+  {
+   "files": "fonts/be-vietnam-pro-*",
+   "source": "Be Vietnam Pro (gói @fontsource)",
+   "license": "SIL OFL 1.1"
+  }
+ ]
 }

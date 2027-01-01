@@ -1,21 +1,36 @@
 // Lưu tiến trình trên máy, có phiên bản. Admin dùng ô riêng để không đụng tiến trình thật.
+// v1: gear {weapon, armor, horse} theo cấp. v2: món đồ thật, túi, nhiệm vụ, tháp, cây kỹ năng.
 import { DATA } from '../data/registry.js';
 import { expNeed } from '../combat/stats.js';
+import { make, cleanItem, tierFor, SLOTS, MAXPLUS } from './inventory.js';
+import { freshQuests, cleanQuests } from './quests.js';
 const K = { main: 'ctpv.save', admin: 'ctpv.save.admin', cfg: 'ctpv.cfg', over: 'ctpv.over', pin: 'ctpv.pin' }; export const MAXLV = 30;
 const mem = {}; const rd = k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, wr = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } };
-const num = (v, d, a, b) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d;
-export const fresh = () => ({ v: 1, name: 'Đại Hiệp', sect: 'thienvuong', silver: 0, chars: {}, stars: {}, duel: [0, 0], war: [0, 0], seen: { tip: false } });
-const freshChar = () => ({ lv: 1, exp: 0, pts: 0, sk: { s1: 1, s2: 1, s3: 1, s4: 1 }, gear: { weapon: 0, armor: 0, horse: 0 } });
+const num = (v, d, a, b) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d, int = (v, d, a, b) => Math.floor(num(v, d, a, b));
+export const START_SILVER = 100;
+export const fresh = () => ({ v: 2, name: 'Đại Hiệp', sect: 'thienvuong', silver: START_SILVER, intro: false, bag: [], chars: {}, stars: {}, duel: [0, 0], war: [0, 0], tower: { best: 0 }, quest: freshQuests(), seen: { tip: false } });
+const freshChar = sect => ({ lv: 1, exp: 0, pts: 0, sk: { s1: 1, s2: 1, s3: 1, s4: 1 }, tal: {}, open: false, horse: 0, eq: { vukhi: make('vukhi', 1, 'trang', sect), ao: make('ao', 1), mu: null, giay: null, ngoc: null } });
 export function clean(j) { // chấp nhận dữ liệu cũ/hỏng mà không làm treo game
-  const s = fresh(); if (!j || typeof j !== 'object') return s; if (typeof j.name === 'string') s.name = j.name.replace(/[<>\u0000-\u001f]/g, '').slice(0, 16) || s.name; if (j.sect in DATA.sects) s.sect = j.sect; s.silver = Math.floor(num(j.silver, 0, 0, 1e9));
-  for (const k in DATA.sects) if (j.chars?.[k]) { const c = j.chars[k], d = freshChar(); d.lv = Math.floor(num(c.lv, 1, 1, 99)); d.exp = Math.floor(num(c.exp, 0, 0, 1e9)); d.pts = Math.floor(num(c.pts, 0, 0, 999)); for (const q in d.sk) d.sk[q] = Math.floor(num(c.sk?.[q], 1, 1, 10)); for (const q in d.gear) d.gear[q] = Math.floor(num(c.gear?.[q], 0, 0, 20)); s.chars[k] = d; }
-  for (const k in DATA.stages) if (j.stars?.[k]) s.stars[k] = Math.floor(num(j.stars[k], 0, 0, 3)); for (const k of ['duel', 'war']) if (Array.isArray(j[k])) s[k] = [0, 1].map(i => Math.floor(num(j[k][i], 0, 0, 1e6))); if (j.seen && typeof j.seen === 'object') s.seen = { tip: !!j.seen.tip }; return s;
+  const s = fresh(); if (!j || typeof j !== 'object') return s; const old = !(+j.v >= 2);
+  if (typeof j.name === 'string') s.name = j.name.replace(/[<>\u0000-\u001f]/g, '').slice(0, 16) || s.name; if (j.sect in DATA.sects) s.sect = j.sect; s.silver = int(j.silver, START_SILVER, 0, 1e9);
+  for (const k in DATA.sects) if (j.chars?.[k]) {
+    const c = j.chars[k], d = freshChar(k); d.lv = int(c.lv, 1, 1, 99); d.exp = int(c.exp, 0, 0, 1e9); d.pts = int(c.pts, 0, 0, 999); for (const q in d.sk) d.sk[q] = int(c.sk?.[q], 1, 1, 10);
+    if (old) { const t = tierFor(d.lv), g = c.gear || {}; d.eq.vukhi = { ...make('vukhi', t, 'trang', k), p: int(g.weapon, 0, 0, MAXPLUS) }; d.eq.ao = { ...make('ao', t), p: int(g.armor, 0, 0, MAXPLUS) }; d.horse = int(g.horse, 0, 0, 20); d.open = true; } // người chơi cũ: giữ cấp nâng, không khoá lại chiêu
+    else { for (const q of SLOTS) { const it = cleanItem(c.eq?.[q]); if (it && it.s === q && (q !== 'vukhi' || it.c === k)) d.eq[q] = it; } d.horse = int(c.horse, 0, 0, 20); d.open = !!c.open; for (const q in c.tal || {}) if (/^s[1-4][01]$/.test(q) && (c.tal[q] === 0 || c.tal[q] === 1)) d.tal[q] = c.tal[q]; }
+    s.chars[k] = d;
+  }
+  for (const k in DATA.stages) if (j.stars?.[k]) s.stars[k] = int(j.stars[k], 0, 0, 3); for (const k of ['duel', 'war']) if (Array.isArray(j[k])) s[k] = [0, 1].map(i => int(j[k][i], 0, 0, 1e6)); if (j.seen && typeof j.seen === 'object') s.seen = { tip: !!j.seen.tip };
+  if (Array.isArray(j.bag)) { const ids = new Set(); for (const q of j.bag.slice(0, 300)) { const it = cleanItem(q); if (it && !ids.has(it.u)) { ids.add(it.u); s.bag.push(it); } } } s.tower.best = int(j.tower?.best, 0, 0, 9999); s.quest = cleanQuests(j.quest);
+  s.intro = old ? Object.values(s.stars).some(n => n > 0) || Object.values(s.chars).some(c => c.lv > 1 || c.exp > 0) || s.duel[0] + s.duel[1] + s.war[0] + s.war[1] > 0 : !!j.intro; return s;
 }
 let slot = 'main'; export let save = fresh(); export const slotName = () => slot;
-export function load(which = 'main') { slot = which; let j = null; try { j = JSON.parse(rd(K[which]) || 'null'); } catch { j = null; } save = clean(j); return save; }
+export function load(which = 'main') { slot = which; let j = null; try { j = JSON.parse(rd(K[which]) || 'null'); } catch { j = null; } save = clean(j); if (which === 'admin') save.intro = true; return save; }
 export const store = () => wr(K[slot], JSON.stringify(save));
 export function wipe() { save = fresh(); store(); }
-export function char(sect = save.sect) { return save.chars[sect] ||= freshChar(); }
+export function char(sect = save.sect) { return save.chars[sect] ||= freshChar(sect); }
+export const openLv = k => ({ s2: DATA.rules.openS2, s3: DATA.rules.openS3, s4: DATA.rules.openS4 })[k] || 1;
+export const opened = (c, k) => c.open || c.lv >= openLv(k);
+export const locks = c => Object.fromEntries(['s1', 's2', 's3', 's4'].filter(k => !opened(c, k)).map(k => [k, openLv(k)]));
 export function gainExp(v, sect = save.sect) { const c = char(sect); let up = 0; c.exp += v; while (c.lv < MAXLV && c.exp >= expNeed(c.lv)) { c.exp -= expNeed(c.lv); c.lv++; c.pts++; up++; } if (c.lv >= MAXLV) c.exp = 0; return up; }
 export const cfg = { sfx: .8, music: .45, shake: 1, flash: 1, lowres: false, size: 1, ...(() => { try { return JSON.parse(rd(K.cfg) || '{}'); } catch { return {}; } })() }; export const storeCfg = () => wr(K.cfg, JSON.stringify(cfg));
 export const loadOver = () => { try { return JSON.parse(rd(K.over) || 'null'); } catch { return null; } }; export const storeOver = o => wr(K.over, JSON.stringify(o));

@@ -32,7 +32,7 @@ export function makeBot(level = 'caothu') {
     const goal = a.goal, far = tg ? Math.abs(tg.x - a.x) + Math.abs(tg.y - a.y) : 1e9;
     // mục tiêu trận (cờ, cửa ra, bình máu)
     const pot = a.hp < a.maxHp * .7 && w.drops.find(d => d.kind === 'binh' && Math.abs(d.x - a.x) < 260 && d.t > .4); if (pot && far > 90) { M.note = 'nhặt máu'; steer(w, a, pot.x, pot.y, c, 4); return; }
-    if (goal && (!tg || far > (goal.leash ?? 230))) { M.note = goal.note || 'tới mục tiêu'; const d = Math.abs(goal.x - a.x); steer(w, a, goal.x, goal.y ?? w.groundAt(goal.x), c, goal.r ?? 20); if (d > 420 && !a.riding && a.ground && !a.mountT && far > 420) c.mount = true; if (a.riding && d < 70 && a.ground) c.mount = true; return; }
+    if (goal && (!tg || far > (goal.leash ?? 230))) { M.note = goal.note || 'tới mục tiêu'; const d = Math.abs(goal.x - a.x); steer(w, a, goal.x, goal.y ?? w.groundAt(goal.x), c, goal.r ?? 20); if (d > 420 && !a.riding && a.ground && !a.mountT && far > 420 && !(a.cd.mount > 0)) c.mount = true; if (a.riding && d < 70 && a.ground) c.mount = true; return; }
     if (!tg) { M.note = 'chờ'; if (w.idleX != null) steer(w, a, w.idleX, a.y, c, 40); return; }
     const dx = tg.x - a.x, ax = Math.abs(dx), dy = tg.y - a.y, dir = Math.sign(dx) || 1; a.aim = tg.x; M.stunned = tg.stunT > 0 || tg.st.choang > 0 || tg.st.bang > 0;
     if (M.think <= 0) { M.think = P.think * (.85 + w.rnd() * .3); decide(w, a, tg, M, P, S, L, ax, dy); }
@@ -45,7 +45,7 @@ export function makeBot(level = 'caothu') {
   };
   brain.M = M; brain.level = level; return brain;
 }
-const reach = (a, S) => a.sect === 'duongmon' ? 270 : S.moves.a1.box[2] - 6;
+const reach = (a, S) => (a.sect === 'duongmon' ? 270 : S.moves.a1.box[2] - 6) * (a.riding ? DATA.rules.rideReach : 1);
 function pick(w, a, M) { let b = null, bs = 1e9; for (const t of w.actors) { if (t.team === a.team || t.dead || t.stealth > 0) continue; let s = Math.abs(t.x - a.x) + Math.abs(t.y - a.y) * 1.3 + 90 * (t.hp / t.maxHp); if (t.kind === 'decoy') s *= .5; if (t === M.tg) s *= .8; if (t.inv > .5) s += 120; if (s < bs) { bs = s; b = t; } } M.tg = b; return b; }
 function decide(w, a, tg, M, P, S, L, ax, dy) {
   const hp = a.hp / a.maxHp, crowd = w.actors.filter(t => t.team !== a.team && !t.dead && Math.abs(t.x - a.x) < 130 && Math.abs(t.y - a.y) < 90).length, lvl = Math.abs(dy) < 60 ? 1 : .15, dur = tg.hp > a.maxHp * .12 ? 1 : .4, R = k => w.ready(a, k), open = M.stunned || tg.act ? 1 : .72, inR = r => cl((r - ax) / 30 + .5);

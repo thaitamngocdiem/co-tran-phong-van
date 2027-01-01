@@ -1,6 +1,8 @@
 // Số liệu gốc của game. Đọc qua registry.js (có lớp ghi đè của Admin), đừng import thẳng file này.
 // Khoảng cách: pixel ảo (màn hình cao 360). Thời gian: giây. Tỉ lệ: 1 = 100%.
 
+import { items, talents, tower, quests } from './progress.js';
+
 export const ELEMENTS = {
   kim: { name: 'Kim', color: '#ffe14d', beats: 'moc' }, moc: { name: 'Mộc', color: '#6fdc7a', beats: 'tho' },
   tho: { name: 'Thổ', color: '#d9cdb6', beats: 'thuy' }, thuy: { name: 'Thủy', color: '#5fb8ff', beats: 'hoa' }, hoa: { name: 'Hỏa', color: '#ff6a3a', beats: 'kim' },
@@ -8,10 +10,10 @@ export const ELEMENTS = {
 
 const rules = {
   gravity: 1400, fallMul: 1.45, maxFall: 640, jumpV: 560, jump2V: 500, jumpCut: 0.45, coyote: 0.1, buffer: 0.15, accel: 1900, airControl: 0.65,
-  dashSpeed: 470, dashTime: 0.22, dashCd: 1.1, dashInv: 0.2, rideMul: 1.9, mountTime: 0.35,
+  dashSpeed: 470, dashTime: 0.22, dashCd: 1.1, dashInv: 0.2, rideMul: 1.9, mountTime: 0.35, rideAtk: 0.8, rideReach: 1.35, rideFall: 4, openS2: 3, openS3: 5, openS4: 8,
   defK: 220, variance: 0.1, elemBonus: 0.25, pvpDamage: 0.62, pvpHp: 1.6, critCap: 0.8,
   rageHit: 4, rageHurt: 3, rageKill: 8, stunGuard: 2.6, comboWindow: 0.45,
-  levelGrow: 0.07, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
+  levelGrow: 0.07, mobGrow: 0.03, mobAtk: 0.022, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
 };
 
 // Chiêu: box = [sau, dưới, trước, trên] tính từ chân; hits = thời điểm gây sát thương
@@ -30,7 +32,7 @@ const sects = {
     },
   },
   duongmon: {
-    name: 'Đường Môn', elem: 'moc', weapon: 'Ám khí', style: 'Tầm xa, độc, đặt bẫy', desc: 'Giữ khoảng cách, rải độc và biến mất trước khi bị chạm tới.',
+    name: 'Đường Môn', elem: 'moc', weapon: 'Ám khí và nỏ', style: 'Tầm xa, độc, đặt bẫy', desc: 'Giữ khoảng cách, rải độc và biến mất trước khi bị chạm tới.',
     hp: 5300, atk: 440, def: 55, crit: 0.2, critDmg: 1.95, acc: 0.96, eva: 0.08, speed: 172,
     moves: {
       a1: { name: 'Phi tiêu', mul: 0.66, dur: 0.32, hits: [0.12], shots: 1, shotV: 520, shotLife: 0.62, kb: 30, stun: 0.18, step: 0 },
@@ -123,4 +125,4 @@ const stages = {
 const war = { points: 1000, time: 300, capTime: 3, capRadius: 74, tick: 5, killPoints: 15, respawn: 6, flags: [[900, 'Tây Kỳ'], [1700, 'Trung Kỳ'], [2500, 'Đông Kỳ']], teamA: 'Bắc Quân', teamB: 'Nam Quân',
   layouts: { town: layout(131, 3400, { start: 520, end: 560 }), cave: layout(151, 3400, { start: 520, end: 560 }), oasis: layout(173, 3400, { start: 520, end: 560 }) } };
 
-export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war };
+export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests };

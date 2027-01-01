@@ -2,9 +2,11 @@
 
 Game kiếm hiệp pixel 2D nhìn ngang, chơi trên trình duyệt điện thoại (ưu tiên) và PC.
 
-- **3 môn phái:** Thiên Vương (họa kích), Đường Môn (ám khí), Nga Mi (kiếm). Mỗi phái có combo 3 đòn và 4 chiêu.
+- **3 môn phái:** Thiên Vương (họa kích), Đường Môn (ám khí và nỏ), Nga Mi (kiếm). Mỗi phái có combo 3 đòn, 4 chiêu và đòn đánh trên ngựa. Ai cũng khởi đầu từ tân thủ.
 - **3 vùng đất:** Phế Trấn, Thạch Động Thiên Phật, Cổ Tháp Ốc Đảo.
-- **3 chế độ:** Đi ải (12 màn, 3 boss), Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
+- **4 chế độ:** Đi ải (12 màn, 3 boss), Tháp thử thách vô tận, Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
+- **Trang bị:** 5 ô, 5 bậc, 4 phẩm chất. Áo và vũ khí đổi hình nhân vật. Cường hóa tới +10, thay món mới thì cấp cường hóa đi theo.
+- **Hành trình:** 15 nhiệm vụ chính, 3 nhiệm vụ mỗi ngày, chiêu mở dần ở cấp 1, 3, 5, 8, cây kỹ năng 16 lựa chọn mỗi phái.
 - **Admin:** sửa số liệu, thả quái, chỉnh bản đồ, chỉnh bot ngay khi đang chơi.
 
 ## Chạy thử
@@ -33,7 +35,23 @@ Trên iPhone: mở link bằng Safari, chọn Chia sẻ → Thêm vào MH chính
 | Tuyệt kỹ (đầy nộ) | Nút trên cùng | P |
 | Lướt né | Nút hai mũi tên ngang | L hoặc Shift |
 | Lên, xuống ngựa | Nút đầu ngựa | H |
+| Đánh trên ngựa | Nút lớn | J hoặc chuột trái |
 | Tự đánh | Nút Auto | T |
+
+Trên ngựa: tầm đánh rộng hơn, sát thương 80%, đòn nhẹ không hất ngã. Dùng chiêu hoặc lướt thì xuống ngựa. Trúng đòn nặng hay bị choáng thì ngã ngựa, 4 giây sau mới lên lại được.
+
+Tỷ võ và chiến trường dùng chỉ số ngang nhau: không tính cấp, trang bị, cây kỹ năng.
+
+## Thay ảnh nhân vật và vũ khí
+
+Ảnh gốc nằm ở `tools/sheets-goc` (không đưa lên trang game). Bỏ ảnh mới vào đúng tên rồi chạy `npm run sheets` (cần Python với Pillow và numpy):
+
+| Ảnh | Tên file |
+|---|---|
+| Năm vũ khí của một phái | `vukhi_thienvuong.png`, `vukhi_duongmon.png`, `vukhi_ngami.png` |
+| Nga Mi cưỡi ngựa cầm kiếm | `ride_ngami.png` (phải khai báo lại vị trí kiếm trong `tools/sheets.py`) |
+
+Câu lệnh tạo ảnh: `docs/cau-lenh-nano-banana.md`. Xem nhanh kết quả: `python3 tools/sheetboard.py .shots/bang.png`.
 
 ## Admin
 
@@ -49,18 +67,20 @@ PIN chỉ ngăn người tò mò. Game không có máy chủ nên người biế
 src/data     số liệu gốc, registry (gốc + ghi đè)
 src/combat   mô phỏng trận đấu, không phụ thuộc trình duyệt
 src/ai       quái, boss, bot
-src/modes    đi ải, tỷ võ, chiến trường
+src/core     lưu, túi đồ, nhiệm vụ, tải hình, phím bấm
+src/modes    đi ải, tháp, tỷ võ, chiến trường, hướng dẫn
 src/render   vẽ cảnh và hiệu ứng
 src/ui       HUD và menu        src/admin   bảng Admin
-tools/bake   xưởng dựng sprite  tools/*.py  xử lý nền và mặt đất
+tools/bake   xưởng dựng quái    tools/*.py  nhân vật, vũ khí, nền và mặt đất
 ```
 
 ```bash
 npm test                        # test logic
 npm install && npm run e2e      # chơi thử bằng thao tác thật, cần Playwright
 node tests/balance.mjs 200      # cân bằng phái
-node tests/progress.mjs ngami   # Auto chơi cả 12 màn
-npm run bake thienvuong         # dựng lại sprite
+node tests/progress.mjs ngami   # Auto đi từ tân thủ tới boss cuối rồi leo tháp
+npm run bake mangxa             # dựng lại quái
+npm run sheets                  # dựng lại ba phái từ sheet gốc
 ```
 
 `.claude/skills` chép từ [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0, bản `1963ef1`), chỉ dùng khi phát triển. Nguồn gốc hình và chữ ghi ở `assets/asset-manifest.json`.
