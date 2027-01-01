@@ -7,13 +7,18 @@
    "license": "Thuộc dự án"
   },
   {
-   "files": "sprites/{thienvuong,duongmon,ngami,ride_*}_ao*.png, *_vk5.png",
+   "files": "sprites/{thienvuong,duongmon,ngami,caibang,ride_*}_ao*.png",
    "source": "Sprite sheet do chủ dự án tự tạo bằng AI (bản gốc ở tools/sheets-goc), cắt khung, đổi chất liệu áo và tách vũ khí bằng tools/sheets.py",
    "license": "Theo điều khoản dịch vụ AI của chủ dự án"
   },
   {
-   "files": "sprites/*_vk1-4.png, vukhi.png, phitieu.png, trangbi.png",
-   "source": "Vẽ bằng code trong tools/weapons.py và tools/gearicons.py; vũ khí được thay bằng ảnh tools/sheets-goc/vukhi_<phái>.png khi có",
+   "files": "sprites/*_vk1-5.png, vukhi.png, phitieu.png, hàng cuối của trangbi.png",
+   "source": "Ảnh vũ khí năm bậc và áo Cái Bang do chủ dự án tự tạo bằng AI (tools/sheets-goc/vukhi_*.png, ao_caibang.png), cắt bằng tools/weapons.py và tools/gearicons.py",
+   "license": "Theo điều khoản dịch vụ AI của chủ dự án"
+  },
+  {
+   "files": "sprites/trangbi.png (áo, mũ, giày, ngọc dùng chung)",
+   "source": "Vẽ bằng code trong tools/gearicons.py",
    "license": "Thuộc dự án"
   },
   {

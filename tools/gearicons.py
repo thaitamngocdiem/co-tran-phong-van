@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Biểu tượng trang bị: assets/sprites/vukhi.png (3 phái x 5 bậc), phitieu.png, trangbi.png (áo, mũ, giày, ngọc x 5 bậc). Chạy: python3 tools/gearicons.py"""
+"""Biểu tượng trang bị: assets/sprites/vukhi.png (4 phái x 5 bậc), phitieu.png, trangbi.png (áo, mũ, giày, ngọc x 5 bậc, hàng cuối: áo Cái Bang). Chạy: python3 tools/gearicons.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from weapons import *
+from sheetlib import SRC, matte
+SECTS = ('thienvuong', 'duongmon', 'ngami', 'caibang') # cùng thứ tự với DATA.sects
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/sprites/'); B = 40
 def solid(q): a = np.asarray(q).copy(); a[..., 3] = np.where(a[..., 3] > 100, 255, 0); return Image.fromarray(a)
 def weapons():
-    o = Image.new('RGBA', (B * 5, B * 3)); ph = Image.new('RGBA', (26 * 5, 26))
-    for r, s in enumerate(('thienvuong', 'duongmon', 'ngami')):
+    o = Image.new('RGBA', (B * 5, B * 4)); ph = Image.new('RGBA', (26 * 5, 26))
+    for r, s in enumerate(SECTS):
         T = tiers(s)
         for t in range(5):
             q = Image.fromarray(T['chinh'][t])
-            if s == 'thienvuong': q = q.crop((0, 0, q.width, 86 * q.height // 170))
+            if s in ('thienvuong', 'caibang'): q = q.crop((0, 0, q.width, 84 * q.height // 170))
             q = q.rotate(-45, expand=True, resample=Image.Resampling.BICUBIC); q = q.crop(q.getbbox()); k = min(36 / q.width, 36 / q.height); q = solid(q.resize((max(1, round(q.width * k)), max(1, round(q.height * k))), Image.Resampling.BOX)); o.paste(q, (t * B + (B - q.width) // 2, r * B + (B - q.height) // 2), q)
-            if s == 'duongmon': p = Image.fromarray(T['phu'][t]).rotate(-90, expand=True); k = 24 / p.width; p = solid(p.resize((24, max(1, round(p.height * k))), Image.Resampling.BOX)); ph.paste(p, (t * 26 + 1, (26 - p.height) // 2), p)
+            if s == 'duongmon': p = Image.fromarray(T['phu'][t]); p = p.crop((0, 0, p.width, min(p.height, 40))).rotate(-90, expand=True); k = 24 / p.width; p = solid(p.resize((24, max(1, round(p.height * k))), Image.Resampling.BOX)); ph.paste(p, (t * 26 + 1, (26 - p.height) // 2), p)
     o.save(OUT + 'vukhi.png'); ph.save(OUT + 'phitieu.png')
 # mỗi bậc: [viền, tối, vừa, sáng, điểm nhấn tối, điểm nhấn sáng]
 PAL = [['#1c1410', '#54412e', '#8a7050', '#b99b70', '#3e3129', '#66533f'], ['#1e120b', '#5c3820', '#93603a', '#c08c58', '#6a4a22', '#d0a050'], ['#14181e', '#48525e', '#8492a0', '#d2dce4', '#5e1f1e', '#b04038'], ['#10121a', '#2c3244', '#56607c', '#98a6c2', '#8a6420', '#f0c860'], ['#0e1230', '#22408c', '#4878d0', '#a8d4ff', '#a87818', '#ffe488']]
@@ -39,5 +41,9 @@ def draw(kind, t):
         R(AD, 19, 32, 21, 39); P(AL if t else AD, (17.6, 33), (22.4, 33), (23, 39.5), (17, 39.5))
     im = im.resize((B, B), Image.Resampling.BOX); a = np.asarray(im).copy(); m = a[..., 3] > 110; a[m, 3] = 255; a[~m] = 0; e = np.zeros_like(m); e[1:] |= m[:-1]; e[:-1] |= m[1:]; e[:, 1:] |= m[:, :-1]; e[:, :-1] |= m[:, 1:]; e &= ~m; a[e] = [*bytes.fromhex(O[1:]), 255]; return Image.fromarray(a)
 def gear():
-    o = Image.new('RGBA', (B * 5, B * 4)); [o.paste(draw(k, t), (t * B, r * B)) for r, k in enumerate(('ao', 'mu', 'giay', 'ngoc')) for t in range(5)]; o.save(OUT + 'trangbi.png')
+    o = Image.new('RGBA', (B * 5, B * 5)); [o.paste(draw(k, t), (t * B, r * B)) for r, k in enumerate(('ao', 'mu', 'giay', 'ngoc')) for t in range(5)]
+    im = np.asarray(Image.open(SRC + '/ao_caibang.png').convert('RGB')); fg = matte(im) & ~((im.min(2) > 150) & (im.max(2) > 215)); X = [(38, 325), (363, 654), (692, 976), (1020, 1306)] # bốn bộ áo; bậc 3 và 4 dùng chung, bậc 4 viền vàng
+    for t, i in enumerate((0, 1, 2, 2, 3)):
+        x0, x1 = X[i]; m = fg[:, x0:x1]; ys = np.where(m.sum(1) > 6)[0]; q = Image.fromarray(np.dstack([im[ys[0]:ys[-1], x0:x1], m[ys[0]:ys[-1]] * np.uint8(255)])); k = min(38 / q.width, 38 / q.height); q = solid(q.resize((round(q.width * k), round(q.height * k)), Image.Resampling.BOX)); o.paste(q, (t * B + (B - q.width) // 2, 4 * B + (B - q.height) // 2), q)
+    o.save(OUT + 'trangbi.png')
 if __name__ == '__main__': weapons(); gear(); print('xong')

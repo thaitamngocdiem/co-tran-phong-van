@@ -8,7 +8,10 @@ ROWS = {
     'thienvuong': [(0, 166, 8), (168, 316, 8), (318, 466, 8), (466, 612, 8), (612, 756, 8)],
     'duongmon': [(0, 133, 8), (133, 255, 8), (255, 381, 7), (381, 511, 10), (511, 638, 8), (638, 756, 8)],
     'ngami': [(0, 130, 8), (130, 252, 8), (252, 384, 8), (384, 505, 9), (505, 638, 8), (638, 756, 7)],
-    'ride_thienvuong': [(40, 300, 8), (355, 575, 8)], 'ride_duongmon': [(40, 300, 8), (355, 575, 8)], 'ride_ngami': [(40, 300, 8), (355, 575, 8)],
+    'ride_thienvuong': [(40, 300, 8), (355, 575, 8)], 'ride_duongmon': [(40, 300, 8), (355, 575, 8)],
+    # Nga Mi: hàng 1 là tám khung đi bộ cầm kiếm (ô thứ chín trống), hàng 2 đứng, hàng 3 phi
+    'ride_ngami': [(0, 130, 9), (126, 276, 9), (382, 540, 9)],
+    'caibang': [(0, 172, 8), (172, 312, 8), (312, 460, 8), (460, 622, 8), (622, 756, 8)], 'ride_caibang': [(40, 300, 8), (355, 575, 8)],
 }
 def label(m, conn8=True):
     """thành phần liên thông (không cần scipy)"""
@@ -57,7 +60,7 @@ def frames(name):
 def unstar(name, f):
     """gỡ dấu sao mờ (lớp trắng phủ đều): màu gốc = (màu - a*255) / (1 - a)"""
     k = (f['r'], f['c']); H, W = f['a'].shape; yy, xx = np.mgrid[0:H, 0:W]; rgb = f['rgb'].astype(np.float32); lum = rgb @ np.array([.3, .59, .11], np.float32)
-    if name.startswith('ride_') and k == (2, 8):
+    if name.startswith('ride_') and name != 'ride_ngami' and k == (2, 8):
         q = (np.abs(xx - 65.5) ** .66 + np.abs(yy - 165) ** .66) ** (1 / .66); m = (q < 25.5) & f['a']; a = .34
         if name == 'ride_duongmon': m &= lum > 84
     elif name == 'thienvuong' and k == (5, 8): m = f['a'] & (xx > 28) & (xx < 51) & (yy > 14) & (yy < 33) & (lum > 62) & (lum < 150) & (rgb.max(2) - rgb.min(2) < 26); a = .33

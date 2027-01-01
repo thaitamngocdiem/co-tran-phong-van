@@ -48,8 +48,8 @@ Tỷ võ và chiến trường dùng chỉ số ngang nhau: không tính cấp, 
 
 | Ảnh | Tên file |
 |---|---|
-| Năm vũ khí của một phái | `vukhi_thienvuong.png`, `vukhi_duongmon.png`, `vukhi_ngami.png` |
-| Nga Mi cưỡi ngựa cầm kiếm | `ride_ngami.png` (phải khai báo lại vị trí kiếm trong `tools/sheets.py`) |
+| Năm vũ khí của một phái | `vukhi_<phái>.png` |
+| Sheet đi bộ, sheet cưỡi ngựa | `<phái>.png`, `ride_<phái>.png` (đổi bố cục thì khai báo lại `ROWS`, `LINE` trong `tools/`) |
 
 Câu lệnh tạo ảnh: `docs/cau-lenh-nano-banana.md`. Xem nhanh kết quả: `python3 tools/sheetboard.py .shots/bang.png`.
 

@@ -63,11 +63,26 @@ def no(t):
     if t >= 4: p.bar(cx - 3.4, 20, cx + 3.4, 24, ['#f0cc6a', '#b98a30']); p.poly([(cx, 36), (cx - 2.4, 39), (cx, 42), (cx + 2.4, 39)], '#5ff0a0' if t == 5 else '#3fae7a')
     return p.done()
 
-def _cut(path, rows):
-    """cắt ảnh Nano Banana: mỗi hàng 5 vật xếp đều"""
-    im = np.asarray(Image.open(path).convert('RGB')); fg = matte(im); H = im.shape[0] // rows; out = []
+def _unglow(rgb, fg, bolt=False, solid=True):
+    """quầng sáng vẽ trên nền trắng: loang từ nền qua vùng sáng tới khi gặp nét viền tối, trong vùng đó đổi độ trắng thành độ trong"""
+    lo = rgb.min(2).astype(int); lum = rgb @ np.array([.3, .59, .11]); light = (lum > 128) | ~fg; lab, _ = label(light, False); ids = set(np.unique(lab[~fg])) - {0}; G = np.isin(lab, list(ids)) & fg
+    a = np.where(fg, 255., 0.); q = np.clip((250 - lo) / 120, 0, 1); strong = G & (q > .62); core = strong.copy()
+    for _ in range(3): c = core.copy(); c[1:] |= core[:-1]; c[:-1] |= core[1:]; c[:, 1:] |= core[:, :-1]; c[:, :-1] |= core[:, 1:]; core = c
+    a[G] = np.where(strong[G], 255, np.where(core[G] & (lo[G] > 225) & bolt, 255, q[G] * 150)) # lõi trắng của tia sét nằm sát viền đậm thì giữ
+    if not solid: return np.dstack([out_(rgb, a, G, strong, q), a]).astype(np.uint8)
+    hl, hz = label(a < 200, False); edge = set(np.unique(np.concatenate([hl[0], hl[-1], hl[:, 0], hl[:, -1]])))
+    for i in range(1, len(hz)): # lỗ kín trong lưỡi sáng: trả lại màu gốc
+        if i not in edge and hz[i] < 900: m = (hl == i) & fg; a[m] = 255; G[m] = False
+    return np.dstack([out_(rgb, a, G, strong, q), a]).astype(np.uint8)
+def out_(rgb, a, G, strong, q): out = rgb.astype(np.float32).copy(); k = np.maximum(q, .35)[..., None]; d = np.clip((out - (1 - k) * 255) / k, 0, 255); out[G & strong] = d[G & strong]; return out
+
+def _cut(path, rows, bolt=False, blade=False):
+    """cắt ảnh Nano Banana: mỗi hàng 5 vật xếp đều; hàng tách ở dòng trống nhất gần giữa (tua dài có thể quá nửa ảnh)"""
+    im = np.asarray(Image.open(path).convert('RGB')); fg = matte(im); H = im.shape[0]; cs = fg.sum(1); cut = [0]
+    for r in range(1, rows): m = H * r // rows; k = np.arange(m - 20, min(H, m + H // 4)); cut.append(int(k[np.argmin(cs[k] + abs(k - m) * .001)]))
+    cut.append(H); out = []
     for r in range(rows):
-        band = fg[r * H:(r + 1) * H]; col = band.sum(0) > 1; runs = []; s = None
+        y0, y1 = cut[r], cut[r + 1]; band = fg[y0:y1]; col = band.sum(0) > 1; runs = []; s = None
         for x, v in enumerate(list(col) + [False]):
             if v and s is None: s = x
             if not v and s is not None: runs.append([s, x]); s = None
@@ -75,24 +90,36 @@ def _cut(path, rows):
         while len(runs) > 5: i = min(range(len(runs) - 1), key=lambda i: runs[i + 1][0] - runs[i][1]); runs[i][1] = runs.pop(i + 1)[1]
         assert len(runs) == 5, f'{path}: hàng {r + 1} tìm thấy {len(runs)} vật, cần 5'
         for x0, x1 in runs:
-            ys = np.where(band[:, x0:x1].any(1))[0]; y0, y1 = ys[0], ys[-1] + 1; out.append(np.dstack([im[r * H + y0:r * H + y1, x0:x1], (band[y0:y1, x0:x1] * 255).astype(np.uint8)]))
+            q = np.dstack([im[y0:y1, x0:x1], band[:, x0:x1] * np.uint8(255)]) if x1 <= runs[3][1] else _unglow(im[y0:y1, x0:x1], band[:, x0:x1], bolt, bolt or blade)
+            if x1 > runs[3][1] and blade: # lưỡi kiếm sáng không có viền tối: lấp kín giữa hai mép
+                m = q[..., 3] > 200
+                for y in range(int(.02 * len(m)), int(.52 * len(m))):
+                    z = np.where(m[y])[0]
+                    if len(z) > 3: z0, z1 = z[0], z[-1]; q[y, z0:z1 + 1, :3] = im[y0 + y, x0 + z0:x0 + z1 + 1]; q[y, z0:z1 + 1, 3] = 255
+            ys = np.where((q[..., 3] > 200).sum(1) > 1)[0]; xs = np.where((q[..., 3] > 200).sum(0) > 1)[0]; out.append(q[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1])
     return out
 
 def _fit(q, w, h): # thu nhỏ có nhân alpha trước để mép không bị ám trắng
     a = np.asarray(q, np.float32).copy(); a[..., :3] *= a[..., 3:] / 255; r = np.stack([np.asarray(Image.fromarray(a[..., i]).resize((max(1, w), max(1, h)), Image.Resampling.BOX)) for i in range(4)], -1); r[..., :3] = r[..., :3] / np.maximum(r[..., 3:], 1) * 255; return np.clip(r, 0, 255).astype(np.uint8)
-def _norm(q, h): return _fit(q, round(q.shape[1] * h / q.shape[0]), h)
-def _norm_sword(q, h):
-    """chắn tay (hàng rộng nhất ở nửa dưới) phải nằm đúng 58/86 chiều cao, vì đó là điểm gắn vào tay"""
-    w = (q[..., 3] > 128).sum(1); H = len(w); g = int(H * .45 + np.argmax(w[int(H * .45):int(H * .9)])); k = round(h * 58 / 86); W = round(q.shape[1] * h / H); return np.vstack([_fit(q[:g], W, k), _fit(q[g:], W, h - k)])
+def _centre(q):
+    """trục thẳng đứng của vật (thân, không tính tua và quầng) về giữa ảnh"""
+    m = q[..., 3] > 200; w = m.sum(1); H = len(w); rows = [y for y in range(int(H * .05), int(H * .95)) if w[y]]; dark = (q[..., :3].max(2) < 120) | m; cx = np.median([np.where(m[y])[0].mean() for y in rows if w[y] <= np.percentile(w[w > 0], 45)]); W = q.shape[1]; d = int(round(2 * cx - W)); pad = ((0, 0), (0, d) if d > 0 else (-d, 0), (0, 0)); return np.pad(q, pad)
+def _scaled(L, unit, px): k = px / unit; return [_fit(q, round(q.shape[1] * k), round(q.shape[0] * k)) for q in map(_centre, L)]
+def _guard(q): # chắn tay: hàng rộng nhất ở khoảng 50-85% chiều dài lưỡi
+    w = (q[..., 3] > 200).sum(1); a, b = int(360), int(min(len(w), 430)); return a + int(np.argmax(w[a:b]))
+
 def tiers(sect):
-    """-> {'chinh': [5 ảnh], 'phu': [5 ảnh hoặc None]}; chính: kích / nỏ / kiếm, phụ: phi tiêu"""
+    """-> chinh: [5 ảnh] (kích / nỏ / kiếm / bổng), phu: [5 dao] hoặc None, moc: [(hàng neo, chiều dài neo tới mũi)] cho chinh, moc2 cho phu.
+    Năm bậc trong một ảnh vẽ cùng tỉ lệ nên thu nhỏ chung một hệ số: tua dài không làm lưỡi lùn đi."""
     f = f'{SRC}/vukhi_{sect}.png'
     if os.path.exists(f):
-        c = _cut(f, 2 if sect == 'duongmon' else 1)
-        if sect == 'duongmon': return {'phu': [_norm(q, phitieu(1).shape[0]) for q in c[:5]], 'chinh': [_norm(np.rot90(q), no(1).shape[0]) for q in c[5:]], 'goc': 'ảnh'}
-        return {'chinh': [_norm(q, kich(1).shape[0]) if sect == 'thienvuong' else _norm_sword(q, kiem(1).shape[0]) for q in c], 'phu': None, 'goc': 'ảnh'}
+        c = _cut(f, 2 if sect == 'duongmon' else 1, sect == 'thienvuong', sect == 'ngami')
+        if sect == 'duongmon':
+            ring = c[0].shape[0]; phu = _scaled(c[:5], ring, 40); no_ = [np.rot90(q) for q in c[5:]]; ch = [_fit(q, round(q.shape[1] * 62 / q.shape[0]), 62) for q in no_]; return {'phu': phu, 'chinh': ch, 'moc': [(62, 62)] * 5, 'moc2': [(40, 40)] * 5, 'goc': 'ảnh'}
+        if sect == 'ngami': g = [_guard(q) for q in c]; k = 57 / g[0]; return {'chinh': _scaled(c, g[0], 57), 'phu': None, 'moc': [(round(x * k) + 1, round(x * k)) for x in g], 'goc': 'ảnh'}
+        H = 170; ch = [(lambda q: _fit(q, round(q.shape[1] * H / q.shape[0]), H))(_centre(q)) for q in c]; return {'chinh': ch, 'phu': None, 'moc': [(H, H)] * 5, 'goc': 'ảnh'}
     R = range(1, 6)
-    return {'thienvuong': lambda: {'chinh': [kich(t) for t in R], 'phu': None}, 'ngami': lambda: {'chinh': [kiem(t) for t in R], 'phu': None}, 'duongmon': lambda: {'chinh': [no(t) for t in R], 'phu': [phitieu(t) for t in R]}}[sect]()
+    return {'thienvuong': lambda: {'chinh': [kich(t) for t in R], 'phu': None, 'moc': [(170, 170)] * 5}, 'ngami': lambda: {'chinh': [kiem(t) for t in R], 'phu': None, 'moc': [(58, 57)] * 5}, 'duongmon': lambda: {'chinh': [no(t) for t in R], 'phu': [phitieu(t) for t in R], 'moc': [(62, 62)] * 5, 'moc2': [(40, 40)] * 5}}[sect]()
 
 if __name__ == '__main__':
     o = Image.new('RGB', (1500, 560), (118, 104, 94)); x = 10

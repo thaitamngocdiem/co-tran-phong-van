@@ -15,22 +15,26 @@ LINE = {
     'ride_thienvuong': {'1.1': (53, 209, 53, 16)},
     # kiếm: (chắn tay) -> (mũi)
     'ngami': {'1.3': (75, 92, 120, 116), '1.4': (79, 92, 121, 116), '1.5': (79, 91, 123, 116), '2.1': (39, 84, 87, 105), '2.2': (36, 83, 84, 108), '2.4': (49, 83, 100, 102), '2.5': (38, 83, 86, 109), '2.6': (47, 84, 96, 109), '2.8': (35, 83, 84, 110),
-              '3.3': (39, 42, 3, 5), '3.4': (35, 42, 3, 4), '4.1': (83, 66, 134, 65), '4.2': (79, 60, 114, 23), '4.3': (78, 69, 121, 44), '4.6': (77, 91, 117, 114), '4.7': (50, 73, 93, 89), '4.8': (90, 66, 139, 50), '4.9': (84, 86, 130, 105), '5.7': (34, 44, 3, 6), '5.8': (34, 43, 5, 4), '6.2': (68, 60, 104, 20), '6.3': (32, 69, 3, 40), '3.8': (62, 74, 12, 88), '5.1': (21, 87, -12, 124)},
-    # '3.8' và '5.1' vốn không vẽ kiếm: gắn thêm vào tay, không xoá gì
+              '3.3': (39, 42, 3, 5), '3.4': (35, 42, 3, 4), '4.1': (83, 66, 134, 65), '4.2': (79, 60, 114, 23), '4.3': (78, 69, 121, 44), '4.6': (77, 91, 117, 114), '4.7': (50, 73, 93, 89), '4.8': (90, 66, 139, 50), '4.9': (84, 86, 130, 105), '5.7': (34, 44, 3, 6), '5.8': (34, 43, 5, 4), '6.2': (68, 60, 104, 20), '6.3': (32, 69, 3, 40), '3.8': (62, 74, 12, 88), '9.1': (105, 69, 105, 20)},
+    # '3.8' vốn không vẽ kiếm: gắn thêm vào tay, không xoá gì. '9.1' là khung giơ kiếm lấy từ sheet cưỡi ngựa
     # nỏ: (báng) -> (mũi tên)
     'duongmon': {'1.7': (43, 72, 91, 102), '1.8': (41, 74, 92, 103), '4.3': (54, 59, 113, 61), '4.4': (64, 71, 104, 84)},
-    # sheet ngựa của Nga Mi vẽ thương: toạ độ cán thương để xoá
-    'ride_ngami': {'1.1': (53, 209, 53, 16), '1.3': (22, 158, 172, 116), '1.4': (14, 167, 185, 101), '1.5': (9, 150, 184, 155), '1.6': (11, 151, 190, 154), '1.7': (26, 170, 167, 46), '1.8': (34, 167, 170, 39), '2.1': (25, 97, 183, 134), '2.2': (23, 96, 181, 136), '2.3': (23, 97, 180, 134), '2.4': (24, 95, 182, 136), '2.5': (36, 128, 187, 43), '2.6': (34, 131, 184, 42), '2.7': (24, 94, 185, 135), '2.8': (24, 94, 183, 134)},
+    # Nga Mi trên ngựa: (chắn tay) -> (mũi kiếm); đuôi cán xanh sau tay là vết thương cũ, xoá luôn
+    'ride_ngami': {'2.4': (68, 75, 126, 54), '2.5': (65, 75, 126, 54), '2.6': (62, 80, 128, 87), '2.7': (62, 79, 126, 87), '2.8': (64, 71, 134, 17), '2.9': (64, 65, 127, 17), '3.1': (62, 84, 126, 107), '3.2': (61, 84, 121, 105), '3.3': (61, 84, 124, 102), '3.4': (61, 84, 126, 102), '3.8': (58, 84, 123, 101), '3.9': (58, 84, 124, 101)},
+    'ride_duongmon': {'1.5': (58, 121, 119, 127)},
 }
-LMAX = {'thienvuong': 154, 'ride_thienvuong': {'1.5': 176, '1.6': 178, '1.7': 184, '1.8': 185, '2.5': 174, '2.6': 174, '1.4': 184}, 'ride_ngami': {'1.5': 176, '1.6': 176, '1.7': 186, '1.8': 186, '2.5': 174, '2.6': 174}}
+LMAX = {'thienvuong': 154, 'ride_thienvuong': {'1.5': 176, '1.6': 178, '1.7': 184, '1.8': 185, '2.5': 174, '2.6': 174, '1.4': 184}}
+GIU_VU_KHI_TRONG_SHEET = False # True: bậc 5 dùng lại vũ khí vẽ sẵn trong sheet thay cho ảnh năm bậc
+# dao trong tay Đường Môn: (tay x, y, mũi x, y[, cỡ])
+DAO = {'duongmon': {'4.8': [(17, 52, 1, 34), (81, 88, 92, 110)], '5.7': [(22, 80, 2, 97), (79, 67, 101, 86)], '5.8': [(28, 63, 0, 65), (62, 62, 45, 44)]},
+       'ride_duongmon': {'1.1': [(63, 153, 92, 168)], '1.2': [(62, 153, 90, 168)], '1.7': [(42, 97, 30, 72, .72), (43, 96, 40, 68, .72), (44, 97, 52, 71, .72)], '1.8': [(58, 151, 84, 166)], '2.1': [(70, 104, 96, 119)], '2.2': [(62, 105, 88, 121)], '2.6': [(84, 96, 104, 80)], '2.7': [(78, 104, 110, 107)], '2.8': [(78, 107, 106, 117)]}}
+XOA = {'1.7': (26, 70, 52, 94), '1.8': (97, 124, 113, 141), '2.6': (66, 98, 82, 113)} # mảnh dao thừa trên sheet ngựa Đường Môn
 
 def ends(name, f):
     """hai đầu vũ khí, đo tự động theo màu cán rồi mới tới bảng tay"""
     k = f"{f['r']}.{f['c']}"
-    if name == 'ride_ngami' and k == '1.2': return None # khung này hai tay cầm cương, không có thương
-    if name == 'ride_ngami': return refine(f, *[np.array(q, float) for q in (LINE[name][k][:2], LINE[name][k][2:])])
     if k in LINE.get(name, {}): x0, y0, x1, y1 = LINE[name][k]; return np.array([x0, y0], float), np.array([x1, y1], float)
-    par = {'thienvuong': ((200, 228), .42, .36, .98), 'ride_thienvuong': ((205, 228), .42, .38, .8), 'ride_ngami': ((188, 212), .5, .3, .66)}.get(name)
+    par = {'thienvuong': ((200, 228), .42, .36, .98), 'ride_thienvuong': ((205, 228), .42, .38, .8)}.get(name)
     if not par: return None
     q = shaft_line(f, *par)
     if not q or q[2] < 30: return None
@@ -38,15 +42,6 @@ def ends(name, f):
     b = c + u * s[-1]; L = LMAX.get(name); L = (L if isinstance(L, int) else (L or {}).get(k, 166)); a = c + u * s[0]
     if np.hypot(*(b - a)) > L: a = b - u * L
     return a, b
-
-def refine(f, c, t):
-    """dời nhẹ đường thẳng cho khớp cán thương của khung này"""
-    h, s, v = hsv(f['rgb']); m = f['a'] & (h > 185) & (h < 215) & (s > .45) & (v > .25) & (v < .72); H, W = m.shape; u = (t - c) / np.hypot(*(t - c)); n = np.array([-u[1], u[0]]); L = np.hypot(*(t - c)); best = (-1, c, t); ts = np.arange(6, L * .68)
-    for d0 in np.arange(-9, 9.1, 1):
-        for d1 in np.arange(-9, 9.1, 1):
-            A, B = c + n * d0, t + n * d1; P = A + np.outer(ts / L, B - A); x, y = np.round(P).astype(int).T; ok = (x >= 0) & (y >= 0) & (x < W) & (y < H); q = m[y[ok], x[ok]].mean() - (abs(d0) + abs(d1)) * .004
-            if q > best[0]: best = (q, A, B)
-    return best[1], best[2]
 
 def masks(rgb):
     h, s, v = hsv(rgb); skin = (h > 8) & (h < 32) & (s > .16) & (s < .58) & (v > .62)
@@ -83,9 +78,9 @@ def split(name, f):
     """-> (màu người đã tô bù, mặt nạ người, lớp vũ khí gốc RGBA, (gốc, mũi) hoặc None, mặt nạ che)"""
     rgb, a = f['rgb'], f['a'].copy(); k = f"{f['r']}.{f['c']}"; h, s, v, skin = masks(rgb); H, Wd = a.shape; yy, xx = np.mgrid[0:H, 0:Wd]; W = np.zeros_like(a); E = ends(name, f); hide = np.zeros_like(a)
     sect = name.replace('ride_', ''); ride = name.startswith('ride_')
-    if E and not (name == 'ngami' and k in ('3.8', '5.1')):
+    if E and not (name == 'ngami' and k == '3.8'):
         c, tip = E; u = (tip - c) / np.hypot(*(tip - c)); L = np.hypot(*(tip - c)); al = (xx - c[0]) * u[0] + (yy - c[1]) * u[1]; e = (xx - c[0]) * -u[1] + (yy - c[1]) * u[0]; ae = abs(e)
-        if sect == 'thienvuong' or name == 'ride_ngami':
+        if sect == 'thienvuong':
             silver = (s < .24) & (v > .5); gold = (h > 31) & (h < 56) & (s > .32) & (v > .42); blue = (h > 185) & (h < 232) & (s > .3) & (v > .34); ice = (h > 178) & (h < 226) & (v > .72) & (s > .08); red = ((h > 340) | (h < 14)) & (s > .5) & (v > .3)
             on = (blue | gold | silver | ice) & (ae < 3.2); vis = np.array([on[(al >= t - 2.5) & (al <= t + 2.5) & (ae < 2.6)].mean() if ((al >= t - 2.5) & (al <= t + 2.5) & (ae < 2.6)).any() else 1 for t in range(int(L) + 2)]); vis = vis > .34; vis[max(0, int(L) - 74):] = True; vis[:6] = True
             seen = np.zeros_like(a); i = np.clip(np.round(al).astype(int), 0, len(vis) - 1); ins = (al >= -7) & (al <= L + 3); seen[ins] = vis[i[ins]]
@@ -96,23 +91,42 @@ def split(name, f):
             W |= col; W |= dil(col, 2) & head & a & (v < .42) & ~skin & ((ae < 20) if not ride else (ae < 15))
             glow = (h > 185) & (h < 228) & (v > .62) & (s > .16) & a & ~skin
             if name == 'thienvuong' and f['r'] in (1, 4): W |= glow & ((ae < 42) if f['r'] == 1 else True) & ((al > L * .4) if f['r'] == 1 else True)
-            if name == 'ride_ngami':
-                W = ins & (ae < 4.6) & ~skin & a; W |= (al > L - 50) & (al < L + 5) & (ae < 15) & a & (h > 165) & (h < 212) & (v > .5) & (s > .1); W |= dil(W & (al > L - 50), 1) & a & (v < .45)
-                lb, zb = label(a); big = lb == int(np.argmax(zb)); W |= a & ~big & (al > L - 60) & (ae < 26)
             if name == 'thienvuong' and f['r'] == 1: # tia sét phủ lên vai và tóc
                 ls, zs = label(skin); face = ls == int(np.argmax(zs)); W |= (v > .55) & (ae < 31) & (al > L * .43) & a & ~face & (yy < 78)
             hide = (skin | (~seen & ins)) & (ae < 10) & a & (al < L - hl + 8)
         elif sect == 'ngami':
-            blade = (al > -3) & (al < L + 3) & (ae < 5.2); guard = (abs(al) < 5) & (ae < 9); grip = (al < 0) & (al > -15) & (ae < 3.4); W |= (blade | guard | grip) & a & ~skin; hide = skin & (al < 4) & (ae < 9) & a
+            blade = (al > -3) & (al < L + 3) & (ae < 5.2); guard = (abs(al) < 5) & (ae < 9); grip = (al < 0) & (al > -15) & (ae < 3.4); W |= (blade | guard | grip) & a & ~skin
+            if ride: W |= (al < 2) & (al > -36) & (ae < 3.4) & a & ~skin & (h > 188) & (h < 232) & (s > .3); W |= dil(W & (al < 0), 1) & a & (v < .3) & (ae < 5) # đuôi cán thương cũ
+            hide = skin & (al < 4) & (ae < 9) & a
         elif sect == 'duongmon' and not ride: # nỏ: xoá phần nằm ngoài thân
             W |= (al > L * .42) & (al < L + 4) & (ae < 20) & a & ~skin & ((xx > 66) if k != '4.3' else (xx > 70)); W |= (al > -2) & (al < L) & (ae < 5) & a & ~skin & (s < .3) & (v > .3); hide = skin & (ae < 9) & (al < L * .5) & a
+        elif name == 'ride_duongmon': # nỏ trên ngựa
+            W |= (al > L * .3) & (al < L + 4) & (ae < 15) & a & ~skin & ((v > .5) | (h > 8) & (h < 60) & (s > .2) & (v > .22)); hide = skin & (ae < 9) & (al < L * .5) & a
         orig = np.dstack([rgb, (W * 255).astype(np.uint8)])
-        body, ba = inpaint(rgb, a, W, (-u[1], u[0]), 12 if name != 'ride_ngami' else 24)
+        body, ba = inpaint(rgb, a, W, (-u[1], u[0]), 12)
+    elif k in DAO.get(name, {}): # dao cầm tay: xoá lưỡi cũ quanh đường tay -> mũi
+        gr = (h > 95) & (h < 170) & (s > .25) & (v > .46); pale = (s < .32) & (v > .44); metal = gr | pale
+        for x0, y0, x1, y1, *_ in DAO[name][k]:
+            u = np.array([x1 - x0, y1 - y0], float); L = np.hypot(*u); u /= L; al = (xx - x0) * u[0] + (yy - y0) * u[1]; ae = abs((xx - x0) * -u[1] + (yy - y0) * u[0]); z = (al > 1) & (al < L + 5) & (ae < 8.5); W |= z & metal & a & ~skin
+        if not ride and k == '4.8': W |= metal & a & ~skin & (((xx < 22) & (yy > 36) & (yy < 66)) | ((xx > 77) & (yy > 70) & (yy < 100)))
+        if ride and k in XOA: q = XOA[k]; W |= metal & a & ~skin & (xx >= q[0]) & (xx < q[2]) & (yy >= q[1]) & (yy < q[3])
+        W |= dil(W, 1) & a & (v < .34) & ~skin; orig = np.dstack([rgb, (W * 255).astype(np.uint8)]); body, ba = inpaint(rgb, a, W, (-u[1], u[0]), 12)
     else: orig = np.zeros((H, Wd, 4), np.uint8); body, ba = rgb.copy(), a
     if not ride: # lỗ trắng kín giữa người và vũ khí
         lo = rgb.min(2); lw, zw = label((lo > {'thienvuong': 240, 'duongmon': 236, 'ngami': 246}[sect]) & a & ~W)
         for i in range(1, len(zw)):
             if zw[i] >= 9: ba = ba & (lw != i); orig[(lw == i)] = 0
+    if name == 'ride_duongmon': # mảnh nền trắng kẹt giữa tay và thân
+        lw, zw = label((rgb.min(2) > 205) & a & (yy < 150) & (xx < 125))
+        for i in range(1, len(zw)):
+            if zw[i] >= 5: ba = ba & (lw != i)
+    if W.any(): # lỗ nhỏ kín còn sót sau khi gỡ vũ khí: lấy màu điểm người gần nhất
+        lw, zw = label(~ba, False); edge = set(np.unique(np.concatenate([lw[0], lw[-1], lw[:, 0], lw[:, -1]])))
+        for i in range(1, len(zw)):
+            if i in edge or zw[i] > 90 or not (W & (lw == i)).any(): continue
+            by, bx = np.where(ba & dil(lw == i, 3))
+            for y, x in np.argwhere(lw == i): j = np.argmin((by - y) ** 2 + (bx - x) ** 2); body[y, x] = body[by[j], bx[j]]
+            ba = ba | (lw == i)
     # vệt nước, khói, tia rời
     fx = np.zeros_like(a)
     if sect == 'ngami' and not ride:
@@ -121,6 +135,9 @@ def split(name, f):
         if k == '4.6': fx |= (xx > 86) & ~W
         if k == '5.7': fx |= (yy > 106) & ice & ((xx < 44) | (xx > 76))
         if k == '3.8': fx |= (s < .12) & (v > .7) & (xx < 62)
+    if name == 'ride_ngami':
+        arc = (h > 168) & (h < 202) & (v > .74) & (s < .55) & (s > .08)
+        if k == '3.4': fx |= arc & (xx < 59) & (yy > 56) & (yy < 90)
     if sect == 'duongmon' and not ride:
         gr = (h > 70) & (h < 160) & (v > .66) & (s > .08); lite = (s < .2) & (v > .8)
         if k == '3.7': fx |= (gr | lite) & (xx < 90) | (yy > 114)
@@ -154,7 +171,7 @@ def dress(name, rgb, look):
         else: put(red, ['#1c0d0c', '#472321', '#6e3a33', '#8f5647', '#b07c62'], .05, .6); put(navy, ['#14161e', '#2b3040', '#454d62', '#68728a', '#949eb2'], .06, .55); put(silver, IRON, .2, 1); put(gold, ['#2a1a10', '#5e4226', '#8d6a3c', '#b08c58', '#ceb082'], .15, .95)
     elif sect == 'ngami':
         cy = (h > 160) & (h < 235) & (s > .13) & (v > .2); gr = (h > 120) & (h <= 160) & (s > .2); pale = (s <= .13) & (v > .6)
-        if look == 1: put(cy, HEMP, .1, .78); put(gr, LEATHER, .1, .7); put(pale & ~(ride & (np.indices(s.shape)[0] > 130)), ['#3a2f26', '#6e5c48', '#a08a6c', '#c9b594', '#e6d8ba'], .3, 1)
+        if look == 1: put(cy, HEMP, .1, .78); put(gr, LEATHER, .1, .7); yy, xx = np.indices(s.shape); put(pale & (~np.bool_(ride) | ((yy < 98) & (xx < 92) & (xx > 40))), ['#3a2f26', '#6e5c48', '#a08a6c', '#c9b594', '#e6d8ba'], .3, 1)
         else: put(cy, ['#171c22', '#34424e', '#597080', '#869cab', '#b6c6ce'], .1, .9); put(gr, ['#14201c', '#2e463c', '#4c6c5c', '#749484', '#a4beb0'], .1, .8)
     else:
         gr = (h > 95) & (h < 200) & (s > .14) & (v > .14); blue = (h >= 200) & (h < 250) & (s > .12) & (v > .16)
@@ -162,15 +179,6 @@ def dress(name, rgb, look):
         if look == 1: put(gr, ROUGH, .04, .4); put(blue, HEMP, .05, .4)
         else: put(gr, ['#10160f', '#283424', '#46543c', '#687856', '#919e78'], .06, .52); put(blue, ['#15171b', '#2e3238', '#4c525a', '#70767e', '#989ea4'], .08, .5)
     return out
-
-def steel(rgb, a, t, box=None):
-    """dao, vuốt nhỏ trong tay Đường Môn: đổi kim loại theo bậc"""
-    h, s, v, skin = masks(rgb); m = a & (((s < .2) & (v > .36)) | ((h > 95) & (h < 160) & (v > .55) & (s > .3))) & ~skin
-    if box: q = np.zeros_like(m); q[box[1]:box[3], box[0]:box[2]] = 1; m &= q
-    R = {1: ['#1c1a19', '#4a4643', '#76706a', '#a09890'], 2: ['#2a1a0c', '#7a5628', '#b88e50', '#ecd09a'], 3: ['#1b2028', '#67727f', '#aab5c2', '#f4f8fc'], 4: ['#10261c', '#3c7a5e', '#8cc8ac', '#f0fff8'], 5: ['#0c3a22', '#22a464', '#76eeae', '#eafff4']}[t]; lum = (rgb @ np.array([.3, .59, .11])) / 255; out = np.zeros((*a.shape, 4), np.uint8); out[m, :3] = ramp((lum[m] - .12) / .85, R); out[m, 3] = 255; return out
-# khung Đường Môn có kim loại cầm tay: hộp (x0, y0, x1, y1)
-BLADES = {'4.8': [(0, 36, 22, 66), (78, 72, 95, 98)], '5.7': [(0, 76, 24, 100), (74, 62, 103, 90)], '5.8': [(0, 50, 32, 70), (40, 42, 66, 66)], '5.6': [(70, 36, 103, 62), (74, 78, 103, 104)], '2.8': [(86, 58, 108, 92)]}
-RBLADES = {(1, 1): (60, 70, 110, 130)}
 
 # ---------- thu nhỏ, xoay, lật ----------
 def warp(rgba, sc, rot, flip, ax, ay, size, org, lift=0, breath=0, waist=0):
@@ -185,9 +193,9 @@ def warp(rgba, sc, rot, flip, ax, ay, size, org, lift=0, breath=0, waist=0):
     if breath: y = int(org[1] - waist); out[1:y + 1] = out[:y].copy()
     return out
 
-def harden(f, edge=True, soft=False):
+def harden(f, edge=True, soft=.2):
     al = f[..., 3]; m = al > 118; rgb = f[..., :3] / np.maximum(al, 1)[..., None] * 255; out = np.zeros((*m.shape, 4), np.uint8); out[m, :3] = np.clip(rgb[m], 0, 255); out[m, 3] = 255
-    if edge: e = np.zeros_like(m); e[1:] |= ~m[:-1]; e[:-1] |= ~m[1:]; e[:, 1:] |= ~m[:, :-1]; e[:, :-1] |= ~m[:, 1:]; e &= m; L = out[..., :3] @ np.array([.3, .59, .11]); k = np.where(L > 46, np.maximum(.2, 46 / np.maximum(L, 1)), 1); out[e, :3] = (out[e, :3] * k[e][:, None]).astype(np.uint8)
+    if edge: e = np.zeros_like(m); e[1:] |= ~m[:-1]; e[:-1] |= ~m[1:]; e[:, 1:] |= ~m[:, :-1]; e[:, :-1] |= ~m[:, 1:]; e &= m; L = out[..., :3] @ np.array([.3, .59, .11]); k = np.where(L > 46, np.maximum(soft, 46 / np.maximum(L, 1)), 1); out[e, :3] = (out[e, :3] * k[e][:, None]).astype(np.uint8)
     return out
 
 # ---------- bảng động tác ---------- "khung", F = lật, @độ = xoay, ~ = nhịp thở, ^n = nhấc n px, b = đổi khung khi áo thấp
@@ -197,19 +205,19 @@ ANIM = {
     'duongmon': {'idle': '1.7 1.7 1.7 1.7~ 1.7~ 1.7~', 'run': '2.1 2.1^1 2.2^2 2.2^1 2.3 2.3^1 2.4^2 2.4^1', 'dash': '3.7 2.1@8', 'jump': '3.2 3.2', 'fall': '3.5 3.5^1', 'flip': '3.3 3.3@60 3.3@120 3.4 3.3@240 3.3@300', 'hurt': '6.1 6.2', 'tumble': '6.4', 'down': '6.6',
         'a1': '4.8 4.1 4.1 4.1 5.7', 'a2': '1.7 4.3 4.3@-3 4.3 1.7', 'a3': '4.8 5.8 4.6 4.6 4.6 5.7', 's1': '5.8 quat quat 4.7^3 4.7^4 4.6', 's2': '5.1 5.2 5.2 5.1', 's3': '5.8 5.8 5.8 5.8', 's4a': '4.7^4 3.3^5 F4.7^6 F3.3^6 4.6^5 F4.6^4', 's4b': '4.6 4.6 5.7 5.7'},
     'ngami': {'idle': '1.4 1.4 1.4 1.4~ 1.4~ 1.4~', 'run': '2.1 2.4^1 2.6^2 2.6^1 2.5 2.2^1 2.6^2 2.6^1', 'dash': '3.8 3.8^1', 'jump': '3.4 3.4@4', 'fall': '3.3 3.3^1', 'flip': '3.3 3.3@60 3.3@120 3.3@180 3.3@240 3.3@300', 'hurt': '6.2 6.3', 'tumble': '6.4', 'down': '6.6',
-        'a1': '4.2 4.3 4.6 4.9 4.9', 'a2': '4.9 4.8 4.2 4.2 4.2', 'a3': '4.7 4.7@-4 4.1@4 4.1@4 4.1 4.8', 's1': '4.2@-10 4.2 4.3 4.1 4.1 4.8', 's2': '4.1@10 4.1@11 4.1@10', 's3': '5.1 5.1 5.1^1 5.1^2 5.1^2 5.1^1', 's4a': '5.7 5.7^2 5.7^4 5.7^5 5.7^6 5.7^6', 's4b': '5.7^4 4.6 4.9 4.9'},
+        'a1': '4.2 4.3 4.6 4.9 4.9', 'a2': '4.9 4.8 4.2 4.2 4.2', 'a3': '4.7 4.7@-4 4.1@4 4.1@4 4.1 4.8', 's1': '4.2@-10 4.2 4.3 4.1 4.1 4.8', 's2': '4.1@10 4.1@11 4.1@10', 's3': '9.1 9.1 9.1^1 9.1^2 9.1^2 9.1^1', 's4a': '5.7 5.7^2 5.7^4 5.7^5 5.7^6 5.7^6', 's4b': '5.7^4 4.6 4.9 4.9'},
 }
 RIDE = {'thienvuong': {'idle': '1.1 1.1 1.1~ 1.1~', 'run': '2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8', 'atk': '1.7 1.5 1.6 1.6 1.4', 'hit': '1.8 1.8'},
-        'duongmon': {'idle': '1.1 1.2 1.1~ 1.2~', 'run': '2.1 2.2 2.6 2.7 2.1 2.2 2.6 2.8', 'atk': '1.7 1.5 1.5 1.5 1.3', 'hit': '1.8 1.8'},
-        'ngami': {'idle': '1.2 1.2 1.2~ 1.2~', 'run': '2.1 2.2 2.3 2.4 2.7 2.8', 'atk': '1.7 1.7 1.3 1.3 1.3', 'hit': '1.8 1.8'}}
-SC = {'thienvuong': .595, 'duongmon': .655, 'ngami': .655, 'ride': .625}
+        'duongmon': {'idle': '1.1 1.2 1.1~ 1.2~', 'run': '2.1 2.2 2.6 2.7 2.1 2.2 2.6 2.8', 'atk': '1.7 1.5 1.5 1.5 1.1', 'hit': '1.8 1.8'},
+        'ngami': {'idle': '2.5 2.5 2.5~ 2.5~', 'run': '3.1 3.2 3.3 3.4 3.8 3.9', 'atk': '2.8 2.9 2.7 2.6 2.6', 'hit': '2.5 2.5'}}
+SC = {'thienvuong': .595, 'duongmon': .655, 'ngami': .655, 'ride': .625, 'ride_ngami': .86}
 HEADDX = {'thienvuong': {1: 7, 2: 4, 3: 8, 4: 3, 5: 3}, 'ngami': {1: 1, 2: 8, 3: 6, 4: -2, 5: 0, 6: 0}, 'duongmon': {1: 3, 2: 14, 3: 5, 4: 0, 5: 2, 6: 0}}
-NGUA_KIEM = {} # điền khi có sheet Nga Mi cưỡi ngựa cầm kiếm
 
 def anchor(name, f, ba):
     """điểm chân: x theo đầu (ổn định giữa các khung), y = đáy chân"""
     ys, xs = np.where(ba); y1 = np.percentile(ys, 99.8); k = f"{f['r']}.{f['c']}"
-    if name.startswith('ride_'): W = 1493 / 8; return (f['c'] - .5) * W - f['x0'] + (2 if name != 'ride_x' else 0), (280 if f['r'] == 1 else 555) - f['y0']
+    if name == 'ride_ngami': return (f['c'] - .5) * 1344 / 9 - f['x0'] + 1, {2: 264, 3: 528}[f['r']] - f['y0']
+    if name.startswith('ride_'): W = 1493 / 8; return (f['c'] - .5) * W - f['x0'] + 2, (280 if f['r'] == 1 else 555) - f['y0']
     if k in ('5.5', '5.6') and name == 'thienvuong' or k in ('6.4', '6.5', '6.6', '6.7') and name != 'thienvuong': return (xs.min() + xs.max()) / 2, y1
     y0 = ys.min(); top = ys < y0 + (y1 - y0) * .42; h, s, v, sk = masks(f['rgb'])
     hair = ba & (((v < .34) if name != 'duongmon' else ((h > 110) & (h < 175) & (s > .2)))); hy, hx_ = np.where(hair & (np.indices(ba.shape)[0] < y0 + (y1 - y0) * .5)); sk2 = np.where(ba & sk & (np.indices(ba.shape)[0] < y0 + (y1 - y0) * .55))[1]
@@ -220,7 +228,8 @@ def bake(sect):
     for name, acts, size, org in ((sect, ANIM[sect], (210, 170), (105, 128)), ('ride_' + sect, RIDE[sect], (220, 190), (110, 160))):
         ride = name.startswith('ride_'); F = {f"{f['r']}.{f['c']}": f for f in frames(name)}
         if name == 'duongmon': F['quat'] = {**F['4.6'], 'quat': True}
-        sc = SC['ride'] if ride else SC[sect]; cache = {}; layers = {f'ao{i}': [] for i in (1, 2, 3)} | {f'vk{i}': [] for i in range(1, 6)}
+        if name == 'ngami': g = next(f for f in frames('ride_ngami') if (f['r'], f['c']) == (1, 1)); F['9.1'] = {**g, 'r': 9, 'c': 1, 'k': 120 / 113}
+        sc = SC.get(name, SC['ride']) if ride else SC[sect]; cache = {}; layers = {f'ao{i}': [] for i in (1, 2, 3)} | {f'vk{i}': [] for i in range(1, 6)}
         for an, seq in acts.items():
             for n, tok in enumerate(seq.split()):
                 flip = tok[0] == 'F'; tok = tok.lstrip('F'); breath = '~' in tok; tok = tok.replace('~', ''); lift = 0
@@ -233,57 +242,46 @@ def bake(sect):
                 for look in (1, 2, 3):
                     f, body, ba, orig, E, hide = cache[tok if look == 3 else low]; ax, ay = anchor(name, f, ba)
                     col = dress(name, body, look); al = ba.copy()
-                    if ride and sect == 'ngami' and look < 3: h, s, v, _ = masks(f['rgb']); ns = (v > .28) & (h > 160) & (h < 222) & (s > .1); thin = al & ns & ~dil(~dil(~al, 3), 4) & (np.indices(al.shape)[0] > al.shape[0] - 70); al &= ~thin; lb, zb = label(al); al &= np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 150]) # bỏ dải nước mảnh quanh vó
-                    im = np.dstack([col, al * 255.]); layers[f'ao{look}'].append((an, n, harden(warp(im, sc, rot, flip, ax, ay, size, org, lift, breath, 30 if not ride else 66))))
+                    if ride and sect == 'ngami' and look < 3: h, s, v, _ = masks(f['rgb']); ns = (v > .28) & (h > 160) & (h < 222) & (s > .1); thin = al & ns & ~dil(~dil(~al, 3), 4) & (np.indices(al.shape)[0] > al.shape[0] - 46); al &= ~thin; lb, zb = label(al); al &= np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 150]) # bỏ dải nước mảnh quanh vó
+                    im = np.dstack([col, al * 255.]); layers[f'ao{look}'].append((an, n, harden(warp(im, sc * f.get('k', 1), rot, flip, ax, ay, size, org, lift, breath, 30 if not ride else 66))))
                 f, body, ba, orig, E, hide = cache[tok]; ax, ay = anchor(name, f, ba)
-                for t in range(1, 6): layers[f'vk{t}'].append((an, n, harden(warp(weapon(sect, name, tok, f, T, t, orig, E, hide), sc, rot, flip, ax, ay, size, org, lift, breath, 30 if not ride else 66), edge=True)))
+                for t in range(1, 6): layers[f'vk{t}'].append((an, n, harden(warp(weapon(sect, name, tok, f, T, t, orig, E, hide), sc * f.get('k', 1), rot, flip, ax, ay, size, org, lift, breath, 30 if not ride else 66), soft=.5)))
         for key, fr in layers.items(): pack(f'{name}_{key}', fr, org)
 
 def weapon(sect, name, k, f, T, t, orig, E, hide):
-    H, W = f['a'].shape; P = PAD; out = np.zeros((H + 2 * P, W + 2 * P, 4), np.float32)
-    ride = name.startswith('ride_')
-    if sect == 'duongmon' and not ride and k in BLADES:
-        for b in BLADES[k]: q = steel(f['rgb'], f['a'], t, b); m = q[..., 3] > 0; out[P:P + H, P:P + W][m] = q[m]
-        return crop(out)
-    if sect == 'duongmon' and ride:
-        h, s, v, sk = masks(f['rgb']); g = f['a'] & (h > 95) & (h < 165) & (s > .28) & (v > .5) ; yy, xx = np.indices(g.shape); g &= (yy > 62) & (yy < 150) & (xx > 20) & (xx < 120); q = np.zeros((H, W, 4), np.uint8); lab, sz = label(g)
-        keep = np.isin(lab, [i for i in range(1, len(sz)) if sz[i] > 24]); st = steel(f['rgb'], keep | (dil(keep, 2) & f['a'] & (v > .75) & (s < .25)), t); m = st[..., 3] > 0; out[P:P + H, P:P + W][m] = st[m]; return crop(out)
-    if sect == 'duongmon' and f.get('quat'): # xoè quạt năm phi tiêu trong tay
-        for an in (-58, -29, 0, 29, 58):
-            sp = T['phu'][t - 1]; th = np.radians(an); place(out, sp, np.array([92 + np.cos(th) * 5, 72 + np.sin(th) * 5.]), np.array([np.cos(th), np.sin(th)]), 1.0)
-        return crop(out)
-    if E is None and not (sect == 'ngami' and ride): return crop(out)
-    if t == 5 and orig[..., 3].any() and T.get('goc') != 'ảnh5' and not (sect == 'ngami' and ride) and sect != 'duongmon': out[P:P + H, P:P + W] = orig; return crop(out)
-    sp = T['chinh'][t - 1]; sh, sw = sp.shape[:2]
-    if sect == 'ngami' and ride: c, tip = sword_on_horse(k, f, E); L0 = 57.
-    else: c, tip = E; L0 = {'thienvuong': sh, 'ngami': sh * 57 / 86, 'duongmon': sh}[sect]
-    u = (tip - c); L = np.hypot(*u); u = u / L; z = L / L0
-    if sect == 'ngami': z = max(z, .84)
-    # ảnh vũ khí: điểm neo (giữa, đáy) -> c, hướng lên -> u
-    ay = sh if sect != 'ngami' else sh * 58 / 86; im = sp.astype(np.float32).copy(); im[..., :3] *= im[..., 3:] / 255; wx = z if sect != 'thienvuong' else min(1.05, max(.86, z))
-    nx, ny = -u[1], u[0]; A = nx / wx; B = ny / wx; D = -u[0] / z; Ee = -u[1] / z; ox, oy = c[0] + P, c[1] + P; C = sw / 2 - (A * ox + B * oy); Ff = ay - (D * ox + Ee * oy)
-    lay = np.stack([np.asarray(Image.fromarray(im[..., i]).transform((W + 2 * P, H + 2 * P), Image.Transform.AFFINE, (A, B, C, D, Ee, Ff), Image.Resampling.BILINEAR)) for i in range(4)], -1)
-    al = lay[..., 3]; lay[..., :3] = lay[..., :3] / np.maximum(al, 1)[..., None] * 255; lay[..., 3] = np.where(al > 120, 255, 0); hd = np.zeros(al.shape, bool); hd[P:P + H, P:P + W] = hide; lay[hd, 3] = 0; return crop(lay)
-def place(out, sp, c, u, z):
-    sh, sw = sp.shape[:2]; im = sp.astype(np.float32).copy(); im[..., :3] *= im[..., 3:] / 255; H, W = out.shape[:2]; A, B, D, Ee = -u[1] / z, u[0] / z, -u[0] / z, -u[1] / z; ox, oy = c + PAD; C = sw / 2 - (A * ox + B * oy); F = sh - (D * ox + Ee * oy)
-    lay = np.stack([np.asarray(Image.fromarray(im[..., i]).transform((W, H), Image.Transform.AFFINE, (A, B, C, D, Ee, F), Image.Resampling.BILINEAR)) for i in range(4)], -1); m = lay[..., 3] > 120; out[m, :3] = (lay[m, :3].T / lay[m, 3] * 255).T; out[m, 3] = 255
-def crop(o): o = o[PAD:, PAD:].copy() if False else o; return Pad(o)
+    H, W = f['a'].shape; P = PAD; out = np.zeros((H + 2 * P, W + 2 * P, 4), np.float32); ride = name.startswith('ride_'); skin = masks(f['rgb'])[3] & f['a']; yy, xx = np.mgrid[0:H, 0:W]
+    if k in DAO.get(name, {}):
+        for x0, y0, x1, y1, *z in DAO[name][k]: c = np.array([x0, y0], float); u = np.array([x1 - x0, y1 - y0], float); blit(out, T['phu'][t - 1], 31, c, u / np.hypot(*u), z[0] if z else .92, hide=skin & (np.hypot(xx - x0, yy - y0) < 8))
+        return Pad(out)
+    if f.get('quat'): # xoè quạt năm phi tiêu trong tay
+        for an in (-58, -29, 0, 29, 58): th = np.radians(an); u = np.array([np.cos(th), np.sin(th)]); blit(out, T['phu'][t - 1], 40, np.array([92., 72.]) + u * 5, u, .9)
+        return Pad(out)
+    if E is None: return Pad(out)
+    c, tip = E; u = tip - c; L = np.hypot(*u); u = u / L
+    if t == 5 and orig[..., 3].any():
+        if GIU_VU_KHI_TRONG_SHEET and sect != 'duongmon': out[P:P + H, P:P + W] = orig; return Pad(out)
+        if sect != 'duongmon' and not ride: al = (xx - c[0]) * u[0] + (yy - c[1]) * u[1]; ae = abs((xx - c[0]) * -u[1] + (yy - c[1]) * u[0]); q = orig.astype(np.float32).copy(); q[(ae < 10) | ((al > L - 62) & (ae < 32)) | skin, 3] = 0; lb, zb = label(q[..., 3] > 0); q[~np.isin(lb, [i for i in range(1, len(zb)) if zb[i] >= 60]), 3] = 0; out[P:P + H, P:P + W] = q # chỉ giữ vệt chém, tia sét vẽ liền trong sheet
+    ay, L0 = T['moc'][t - 1]; z = L / L0
+    if sect == 'ngami': z = min(1.02, max(z, .84)) if not ride else .9
+    blit(out, trim(sect, T['chinh'][t - 1], ay, t, k), ay, c, u, z, min(1.2, max(1., z * 1.2)) if sect in ('thienvuong', 'caibang') else z, hide); return Pad(out)
+def trim(sect, sp, ay, t, k):
+    """bản cầm trên tay: bỏ tua và tia sáng nằm đè lên người, chỉ giữ sát thân vũ khí"""
+    q = sp.copy(); H, W = q.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; d = abs(xx - W / 2 + .5)
+    if sect == 'ngami' and k != '9.1': q[yy > ay + 20, 3] = 0
+    if sect == 'thienvuong': h, s, v = hsv(q[..., :3]); q[(yy > H * .365) & (d > (3.8 if t != 3 else 7)), 3] = 0
+    return q
+def blit(out, sp, ay, c, u, z, wx=None, hide=None):
+    """đặt ảnh vũ khí: hàng ay giữa ảnh -> điểm c, hướng lên -> u, phóng z dọc và wx ngang; không vẽ đè lên ngón tay (hide)"""
+    wx = wx or z; sh, sw = sp.shape[:2]; im = sp.astype(np.float32).copy(); im[..., :3] *= im[..., 3:] / 255; H, W = out.shape[:2]; nx, ny = -u[1], u[0]; A, B, D, Ee = nx / wx, ny / wx, -u[0] / z, -u[1] / z; ox, oy = c[0] + PAD, c[1] + PAD; C = sw / 2 - (A * ox + B * oy); F = ay - (D * ox + Ee * oy)
+    lay = np.stack([np.asarray(Image.fromarray(im[..., i]).transform((W, H), Image.Transform.AFFINE, (A, B, C, D, Ee, F), Image.Resampling.BILINEAR)) for i in range(4)], -1); m = lay[..., 3] > 120
+    if hide is not None: hd = np.zeros(m.shape, bool); hd[PAD:H - PAD, PAD:W - PAD] = hide; m &= ~hd
+    out[m, :3] = (lay[m, :3].T / lay[m, 3] * 255).T; out[m, 3] = 255
 class Pad(np.ndarray):
     def __new__(cls, a): return np.asarray(a, np.float32).view(cls)
 _w = warp
 def warp(rgba, sc, rot, flip, ax, ay, *r): # lớp vũ khí có lề PAD
     if isinstance(rgba, Pad): return _w(np.asarray(rgba), sc, rot, flip, ax + PAD, ay + PAD, *r)
     return _w(rgba, sc, rot, flip, ax, ay, *r)
-
-def sword_on_horse(k, f, E):
-    """tay phải trên ngựa: điểm chắn tay -> mũi kiếm; tay = mảng da nằm trên cán thương cũ"""
-    if k == '1.2': return np.array([86., 141.]), np.array([134., 118.])
-    c, t = E; u = (t - c) / np.hypot(*(t - c)); _, _, _, sk = masks(f['rgb']); lab, sz = label(sk & f['a']); best = None
-    for i in range(1, len(sz)):
-        if sz[i] < 14: continue
-        y, x = np.argwhere(lab == i).mean(0); al = (x - c[0]) * u[0] + (y - c[1]) * u[1]; e = abs((x - c[0]) * -u[1] + (y - c[1]) * u[0])
-        if 24 < al < 120 and e < 9 and (best is None or al < best): best = al
-    g = c + u * ((best or 62) + 5); return g, g + u * 54
 
 def pack(key, fr, org, maxw=1024):
     it = []
