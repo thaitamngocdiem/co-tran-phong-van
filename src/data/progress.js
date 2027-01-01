@@ -81,6 +81,8 @@ export const quests = {
     m13: q('Cờ bay trên chiến địa', 'Đánh một trận chiến trường.', ['war', '', 1], 320, 900, '', 'war'),
     m14: q('Chân cổ tháp', 'Vượt ải Chân cổ tháp.', ['stage', 'oasis3', 1], 520, 1600, 'vukhi4', 'stages'),
     m15: q('Người lính cuối cùng', 'Hạ Trấn Sa Tướng Quân.', ['stage', 'oasisB', 1], 1000, 3000, 'vukhi5', 'stages'),
+    m16: q('Lên núi tuyết', 'Vượt ải Cầu treo băng giá ở Trường Bạch Sơn.', ['stage', 'tb2', 1], 900, 3200, 'ao5', 'stages'),
+    m17: q('Đỉnh Trường Bạch', 'Hạ Tuyết Sơn Ma Tướng.', ['stage', 'tbB', 1], 1600, 5200, 'ngoc5', 'stages'),
   },
   daily: {
     d1: q('Dẹp loạn', 'Hạ 40 quái.', ['mob', '', 40], 120, 160, 'hom', 'stages'), d2: q('Xông pha', 'Vượt 3 ải bất kỳ.', ['clear', '', 3], 130, 180, 'hom', 'stages'), d3: q('So tài', 'Thắng 1 trận tỷ võ.', ['duel', '', 1], 140, 160, 'hom', 'duel'), d4: q('Tòng quân', 'Đánh 1 trận chiến trường.', ['war', '', 1], 160, 200, 'hom', 'war'),

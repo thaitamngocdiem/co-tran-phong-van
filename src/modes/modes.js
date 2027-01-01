@@ -1,5 +1,5 @@
 // Ba chế độ: đi ải, tỷ võ, chiến trường. Thuần logic, giao diện đọc qua mode.hud / sự kiện.
-import { DATA } from '../data/registry.js';
+import { DATA, mapKey } from '../data/registry.js';
 import { World, DT, rng } from '../combat/world.js';
 import { roll, tierAt, tierFor, aoOf, NU } from '../core/inventory.js';
 import { makeBot } from '../ai/bot.js';
@@ -31,14 +31,14 @@ export function campaign({ stageId, hero, seed = 1, first = false }) {
   };
   const win = m.win = () => { if (m.state === 'win') return; m.state = 'win'; const hp = me.hp / me.maxHp, stars = 1 + (hp >= .4 ? 1 : 0) + (m.time <= m.par ? 1 : 0), bonus = Math.round(220 * S.lv ** .8 * (S.boss ? 2 : 1)); m.exp += bonus; m.silver += Math.round(bonus * .28); for (const d of w.drops) { if (d.kind === 'do') m.loot.push(d.it); else if (d.kind === 'xu') m.silver += d.v; } w.drops = []; if (!S.boss && m.rnd() < DATA.items.drop.stage) m.loot.push(roll({ lv: S.lv, sect: hero.sect, rnd: m.rnd, luck: 1.4 })); m.result = { win: true, stars, time: m.time, par: m.par, hp, exp: m.exp, silver: m.silver }; w.emit('win', m.result); };
   m.lose = () => { m.state = 'lose'; m.result = { win: false }; w.emit('lose', {}); };
-  const final = Object.keys(DATA.stages).at(-1) === stageId;
+  const final = S.boss && S.lv >= 21; /* hai boss cuối đều có thể rơi thần binh */
   m.onKill = (_, t) => spoils(w, m, t, { sect: hero.sect, lv: S.lv, first, god: final ? DATA.items.drop.godBoss : 0 });
   m.onPick = (_, d) => { if (d.kind === 'xu') m.silver += d.v; else if (d.kind === 'do') m.loot.push(d.it); };
   return w;
 }
 
 export function duel({ mapId, teamA, teamB, level = 'caothu', best = 3, seed = 1, limit = 90 }) {
-  const w = new World({ layout: DATA.maps[mapId].duel, mapId, seed, pvp: true }), W = w.layout.w, m = { kind: 'duel', state: 'ready', t: 0, round: 1, score: [0, 0], need: Math.ceil(best / 2), limit, clock: limit, result: null, level };
+  mapId = mapKey(mapId); const w = new World({ layout: DATA.maps[mapId].duel, mapId, seed, pvp: true }), W = w.layout.w, m = { kind: 'duel', state: 'ready', t: 0, round: 1, score: [0, 0], need: Math.ceil(best / 2), limit, clock: limit, result: null, level };
   const put = (list, team) => list.map((h, i) => { const x = team ? W - 250 + i * 52 : 250 - i * 52; return w.hero(h.sect, { lv: 1, look: botLook(h.level || level, w.rnd(), h.sect), ...h, x, team, face: team ? -1 : 1, sx: x, brain: h.brain || (h.me ? null : makeBot(h.level || level)), power: h.me || h.even ? 1 : DATA.ai[h.level || level]?.power || 1 }); });
   m.A = put(teamA, 0); m.B = put(teamB, 1); m.me = m.A.find(a => a.me) || m.A[0]; w.mode = m; w.emit('round', { n: 1 });
   m.update = () => {
@@ -51,7 +51,7 @@ export function duel({ mapId, teamA, teamB, level = 'caothu', best = 3, seed = 1
 }
 
 export function battlefield({ mapId, hero, level = 'caothu', seed = 1, all = false }) {
-  const C = DATA.war, layout = C.layouts[mapId], w = new World({ layout, mapId, seed, pvp: true }), W = layout.w, m = { kind: 'war', state: 'fight', t: 0, clock: C.time, pts: [0, 0], result: null, level }; w.mode = m;
+  mapId = mapKey(mapId); const C = DATA.war, layout = C.layouts[mapId] || C.layouts.town, w = new World({ layout, mapId, seed, pvp: true }), W = layout.w, m = { kind: 'war', state: 'fight', t: 0, clock: C.time, pts: [0, 0], result: null, level }; w.mode = m;
   m.flags = C.flags.map(([x, name], i) => ({ x: x / 3400 * W, name, own: -1, p: 0, i })); for (const f of m.flags) f.y = w.groundAt(f.x);
   const names = [...BOT_NAMES], S = SECTS(); const home = t => t ? W - 170 : 170; let k = seed;
   for (let t = 0; t < 2; t++) for (let i = 0; i < 5; i++) { const me = !t && !i && !all, sect = me ? hero.sect : S[(i + k) % S.length], x = home(t) + (t ? 1 : -1) * (i * 26 - 40); const a = w.hero(sect, { lv: 1, name: me ? hero.name : names.splice(Math.floor(w.rnd() * names.length), 1)[0], team: t, x, free: true, face: t ? -1 : 1, me, gear: {}, skillLv: {}, look: me && hero.look || botLook(level, w.rnd(), sect), brain: me ? null : makeBot(level), power: me ? 1 : DATA.ai[level].power, caps: 0, role: i }); if (me) m.me = a; }

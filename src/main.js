@@ -1,5 +1,5 @@
 // Khởi động, vòng lặp 60 nhịp/giây cố định, nối mô phỏng - hình - tiếng - giao diện.
-import { DATA, loadShipped, loadLocal, onChange } from './data/registry.js';
+import { DATA, openMaps, loadShipped, loadLocal, onChange } from './data/registry.js';
 import { view, resize, onResize } from './core/viewport.js';
 import { loadAll, needLook } from './core/assets.js';
 import { save, load, store, char, gainExp, cfg, loadOver, locks, opened } from './core/save.js';
@@ -25,8 +25,8 @@ let acc = 0, prev = 0, endT = 0, settled = true, manualT = 0, frames = 0, msSum 
 const hero = () => { const c = char(); return { sect: save.sect, name: save.name, lv: c.lv, ...loadout(c), skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
 
-function mount(w, game) { G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; endT = 0; acc = 0; release(); }
-G.demo = () => { if (G.inGame) return; const k = Object.keys(DATA.maps)[Math.floor(Math.random() * 3)], w = battlefield({ mapId: k, all: true, seed: Math.random() * 1e6 | 0, level: 'caothu' }); for (let i = 0; i < 60 * 14; i++) { w.step(); w.events.length = 0; } for (const a of w.actors) if (a.look) needLook(a.sect, a.look); mount(w, false); G.demoT = 0; audio.setMood('menu'); };
+function mount(w, game) { G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; endT = 0; acc = 0; release(); }
+G.demo = () => { if (G.inGame) return; const ks = openMaps().map(q => q[0]), k = ks[Math.floor(Math.random() * ks.length)], w = battlefield({ mapId: k, all: true, seed: Math.random() * 1e6 | 0, level: 'caothu' }); for (let i = 0; i < 60 * 14; i++) { w.step(); w.events.length = 0; } for (const a of w.actors) if (a.look) needLook(a.sect, a.look); mount(w, false); G.demoT = 0; audio.setMood('menu'); };
 G.play = o => {
   settle(); G.last = o; scr.hide(); const h = hero(), seed = Math.random() * 1e6 | 0; let w;
   if (o.kind === 'campaign') w = campaign({ stageId: o.stageId, hero: h, seed, first: !(save.stars[o.stageId] > 0) });
@@ -52,7 +52,9 @@ function settle() {
   if (!had && mainDone(save)) news.push(`Xong nhiệm vụ: ${mainQuest(save).name}`); if (save.quest.d.filter(d => dailyDone(save, d)).length > days) news.push('Xong một nhiệm vụ hằng ngày'); store();
   const prev = G.last.carry?.sum || { exp: 0, silver: 0, floors: 0 }, sum = m.kind === 'tower' ? { exp: prev.exp + m.exp, silver: prev.silver + m.silver, floors: prev.floors + (m.result?.win ? 1 : 0) } : null; return { up, loot, news, sum };
 }
-G.leave = () => { settle(); G.inGame = false; G.paused = false; input.on = false; G.demo(); };
+/** Ngắm cảnh: ẩn HUD, nút và tên; cần chạy và các vùng bấm vẫn hoạt động */
+G.photoMode = on => { G.photo = on ?? !G.photo; if (G.scene) G.scene.hideNames = G.photo || !G.inGame; if (G.photo) scr.toast(view.touch ? 'Ngắm cảnh: nút vẫn bấm được dù đã ẩn. Chạm biểu tượng góc trên để hiện lại.' : 'Ngắm cảnh: bấm V để hiện lại.', 2600); };
+G.leave = () => { G.photo = false; settle(); G.inGame = false; G.paused = false; input.on = false; G.demo(); };
 G.unlock = audio.unlock; G.toggleAuto = () => { G.auto = !G.auto; if (G.world?.mode?.me) G.world.mode.me.goal = null; scr.toast(G.auto ? 'Bật tự đánh' : 'Tắt tự đánh', 900); };
 function onEvent(e) {
   const h = G.hud, w = G.world, me = w.mode.me; switch (e.e) {
@@ -65,7 +67,7 @@ function onEvent(e) {
 }
 function tick() {
   const w = G.world, me = w.mode?.me; if (G.inGame && me) {
-    if (consume('pause')) return G.pause(); if (consume('auto')) G.toggleAuto(); const man = Math.abs(stick.dx) > .22 || ['left', 'right', 'jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount'].some(k => held[k]); if (man) manualT = 1.2; else manualT -= DT;
+    if (consume('pause')) return G.pause(); if (consume('auto')) G.toggleAuto(); if (consume('photo')) G.photoMode(); const man = Math.abs(stick.dx) > .22 || ['left', 'right', 'jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount'].some(k => held[k]); if (man) manualT = 1.2; else manualT -= DT;
     if (G.auto && manualT <= 0) { me.brain = auto; clearPressed(); } else { me.brain = null; me.cmd = command(); me.aim = null; if (!me.cmd.mx) { let bd = 150; for (const t of w.actors) if (t.team !== me.team && !t.dead && !(t.stealth > 0) && Math.abs(t.y - me.y) < 90) { const d = Math.abs(t.x - me.x) - (Math.sign(t.x - me.x) === me.face ? 24 : 0); if (d < bd) { bd = d; me.aim = t.x; } } } } me.speedMul = G.cheat.speed;
   }
   w.step(); if (G.inGame && me) { me.speedMul = G.cheat.speed; }
@@ -78,7 +80,7 @@ function loop(now) {
   if (run) { acc += dt * sp; let n = 0; const cap = Math.max(5, Math.ceil(G.speed * 5)); while (acc >= DT && n++ < cap) { acc -= DT; tick(); if (G.paused) break; } if (n > cap) acc = 0; s.events(); s.update(dt * (s.slow > 0 ? .5 : 1)); s.follow(dt); G.hud.update(dt); }
   else if (G.stepOnce > 0) { G.stepOnce--; G.scene.t += DT; tick(); s.events(); s.update(DT); s.follow(DT); }
   if (endT > 0 && G.inGame && run) { endT -= dt; if (endT <= 0) { endT = 0; const r = w.mode.result, B = settle() || {}; input.on = false; release(); G.paused = true; if (w.mode.kind === 'tutorial') G.endTutorial(false); else if (w.mode.kind === 'tower' && r.win) towerUi.between(r, B, w); else scr.result({ ...r, bag: B }, w); } }
-  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
+  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
   frames++; msSum += performance.now() - t0; if (now - mT > 500) { G.meter = { fps: Math.round(frames * 1000 / (now - mT)), ms: (msSum / frames).toFixed(1) }; frames = 0; msSum = 0; mT = now; }
 }
 const near = (w, a) => { let d = 1e9; for (const t of w.actors) if (t.team !== a.team && !t.dead) d = Math.min(d, Math.abs(t.x - a.x)); return d + Math.random() * 60; };

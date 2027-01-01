@@ -13,7 +13,7 @@ export const offer = (rnd = Math.random, n = 3) => { const L = Object.keys(T().p
 export const headstart = (f, rnd = Math.random) => Array.from({ length: Math.floor((f - 1) / 5) * 2 }, () => offer(rnd, 1)[0]);
 
 export function tower({ hero, floor = 1, carry = {}, seed = 1 }) {
-  const maps = Object.keys(DATA.maps), bosses = Object.keys(DATA.bosses), block = Math.floor((floor - 1) / 5), mapId = maps[block % maps.length], isBoss = floor % 5 === 0, lv = floorLv(floor), perks = [...(carry.perks || [])];
+  const maps = Object.keys(DATA.maps).filter(k => Object.values(DATA.stages).some(s => s.map === k && !s.boss)), bosses = Object.keys(DATA.bosses), block = Math.floor((floor - 1) / 5), mapId = maps[block % maps.length], isBoss = floor % 5 === 0, lv = floorLv(floor), perks = [...(carry.perks || [])];
   const layout = isBoss ? Object.values(DATA.stages).find(s => s.boss && s.map === mapId)?.layout || DATA.maps[mapId].duel : DATA.maps[mapId].duel, w = new World({ layout, mapId, seed }), W = layout.w, rnd = rng(seed ^ 0x3c6ef372);
   const me = w.hero(hero.sect, { ...hero, mods: [...(hero.mods || []), ...perkMods(perks)], x: 190, team: 0, me: true }); me.hp = me.maxHp * Math.min(1, carry.hp ?? 1); me.rage = carry.rage || 0;
   const m = { kind: 'tower', floor, lv, isBoss, state: 'ready', t: 0, time: 0, me, perks, exp: 0, silver: 0, mobs: 0, bossN: 0, loot: [], alive: [], left: 0, result: null, rnd, sect: hero.sect }; w.mode = m; w.hall = isBoss && bosses[block % bosses.length] === 'kimcang';

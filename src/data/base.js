@@ -96,6 +96,9 @@ const monsters = {
   camve: { name: 'Cấm Vệ Quân', elem: 'tho', sprite: 'camve', type: 'melee', hp: 2700, atk: 310, def: 110, speed: 84, sight: 290, range: 86, wind: 0.44, rest: 1.05, w: 28, h: 66, mul: 1.05, kb: 150, exp: 54, silver: 17, weight: 1.5 },
   cungthu: { name: 'Cung Thủ', elem: 'moc', sprite: 'cungthu', type: 'ranged', hp: 1500, atk: 290, def: 30, speed: 92, sight: 390, range: 290, wind: 0.6, rest: 1.4, w: 26, h: 62, mul: 1, kb: 60, shotV: 390, exp: 52, silver: 15, weight: 0.9 },
   daokhach: { name: 'Đao Khách', elem: 'thuy', sprite: 'daokhach', type: 'rush', hp: 2300, atk: 340, def: 60, speed: 128, sight: 340, range: 140, wind: 0.36, rest: 1.05, w: 26, h: 64, mul: 1.1, kb: 150, exp: 62, silver: 19, weight: 1 },
+  tuyetlang: { name: 'Tuyết Lang', elem: 'thuy', sprite: 'tuyetlang', type: 'leap', hp: 1950, atk: 320, def: 50, speed: 164, sight: 360, range: 138, wind: 0.36, rest: 1.15, w: 46, h: 40, mul: 1.05, kb: 150, status: 'cham', statusT: 1.6, exp: 66, silver: 17, weight: 0.9 },
+  bangtang: { name: 'Băng Tăng', elem: 'thuy', sprite: 'bangtang', type: 'melee', hp: 4100, atk: 370, def: 160, speed: 62, sight: 280, range: 86, wind: 0.6, rest: 1.25, w: 32, h: 72, mul: 1.3, kb: 240, status: 'cham', statusT: 2, exp: 92, silver: 25, weight: 2.6 },
+  tuyetkhach: { name: 'Tuyết Sơn Khách', elem: 'kim', sprite: 'tuyetkhach', type: 'rush', hp: 2700, atk: 375, def: 78, speed: 136, sight: 360, range: 150, wind: 0.34, rest: 1, w: 26, h: 64, mul: 1.12, kb: 160, exp: 80, silver: 23, weight: 1.1 },
 };
 // Boss: danh sách chiêu, đòn nào cũng có thời gian báo trước (wind)
 const bosses = {
@@ -105,6 +108,8 @@ const bosses = {
     skills: { quet: { name: 'Hàng ma trượng', type: 'strike', wind: 0.55, mul: 1.25, reach: 130, h: 110, kb: 240, cd: 1.5 }, nhay: { name: 'Kim cang giáng', type: 'leap', wind: 0.8, mul: 1.6, radius: 110, kb: 260, cd: 6 }, hoa: { name: 'Nghiệp hỏa', type: 'rain', wind: 0.9, mul: 1.0, n: 5, radius: 34, status: 'bong', cd: 8 }, lao: { name: 'Thuẫn xung', type: 'charge', wind: 0.6, mul: 1.2, speed: 400, time: 0.6, kb: 300, cd: 7, phase: 2 } } },
   tuongquan: { name: 'Trấn Sa Tướng Quân', title: 'Người lính cuối cùng của cổ thành', elem: 'kim', sprite: 'tuongquan', hp: 64000, atk: 340, def: 150, speed: 96, w: 52, h: 118, weight: 9, exp: 1600, silver: 650, rage2: 1.3,
     skills: { chem: { name: 'Trảm mã', type: 'strike', wind: 0.45, mul: 1.2, reach: 140, h: 116, kb: 230, cd: 1.3 }, lao: { name: 'Nhất tuyến thiên', type: 'charge', wind: 0.55, mul: 1.4, speed: 540, time: 0.55, kb: 280, cd: 5 }, nhay: { name: 'Lạc nhạn', type: 'leap', wind: 0.7, mul: 1.6, radius: 105, kb: 260, cd: 7 }, goi: { name: 'Điểm binh', type: 'summon', wind: 0.8, who: 'camve', n: 2, cd: 18, phase: 2 }, sa: { name: 'Sa bạo', type: 'rain', wind: 0.85, mul: 0.9, n: 6, radius: 32, status: 'cham', cd: 9, phase: 2 } } },
+  tuyetvuong: { name: 'Tuyết Sơn Ma Tướng', title: 'Kẻ giữ đỉnh Trường Bạch', elem: 'thuy', sprite: 'tuyetvuong', hp: 76000, atk: 360, def: 165, speed: 98, w: 52, h: 118, weight: 9, exp: 2300, silver: 900, rage2: 1.3,
+    skills: { chem: { name: 'Hàn phong trảm', type: 'strike', wind: 0.45, mul: 1.2, reach: 142, h: 116, kb: 240, cd: 1.3 }, lao: { name: 'Tuyết băng', type: 'charge', wind: 0.55, mul: 1.35, speed: 550, time: 0.55, kb: 290, cd: 5 }, bang: { name: 'Băng trùy', type: 'rain', wind: 0.85, mul: 0.95, n: 6, radius: 34, status: 'cham', cd: 7 }, nhay: { name: 'Sơn băng', type: 'leap', wind: 0.7, mul: 1.65, radius: 112, kb: 270, cd: 8 }, goi: { name: 'Gọi bầy sói', type: 'summon', wind: 0.8, who: 'tuyetlang', n: 2, cd: 18, phase: 2 } } },
 };
 
 const ai = {
@@ -131,6 +136,9 @@ const maps = {
   town: { name: 'Phế Trấn', far: 'town_far', mid: 'town_mid', tile: 'town', light: '#6b5a50', dust: '#c9b79a', duel: arena([[180, -84, 160], [720, -84, 160], [450, -160, 160]]) },
   cave: { name: 'Thạch Động Thiên Phật', far: 'cave_far', mid: 'cave_mid', tile: 'cave', light: '#4a342b', dust: '#ff9a4a', duel: arena([[140, -84, 128], [792, -84, 128], [370, -112, 128], [562, -112, 128]]) },
   oasis: { name: 'Cổ Tháp Ốc Đảo', far: 'oasis_far', mid: 'oasis_mid', tile: 'oasis', light: '#c9a878', dust: '#f0dcb0', duel: arena([[430, -88, 200], [200, -164, 128], [732, -164, 128]]) },
+  balang: { name: 'Ba Lăng Huyện', far: 'balang_canh', mid: 'balang_vat', tile: 'balang', light: '#b8c89a', dust: '#ffd0e0', duel: arena([[170, -84, 160], [730, -84, 160], [450, -156, 160]]) },
+  truongbach: { name: 'Trường Bạch Sơn', far: 'truongbach_canh', mid: 'truongbach_vat', tile: 'truongbach', light: '#b0c4d4', dust: '#ffffff', duel: arena([[120, -84, 160], [450, -92, 160], [780, -84, 160], [290, -164, 128], [642, -164, 128]]) },
+  congthanh: { name: 'Biện Kinh', far: 'congthanh_canh', mid: 'congthanh_vat', tile: 'congthanh', light: '#6a5a4c', dust: '#ffb070', rieng: 'congthanh', duel: arena([[180, -84, 160], [720, -84, 160]]) },
 };
 const stage = (id, map, name, lv, w, seed, waves, boss) => ({ id, map, name, lv, boss: boss || '', layout: boss ? arena([[150, -88, 128], [820, -88, 128]], 1100) : layout(seed, w), waves });
 const S = (x, ...list) => ({ x, list });
@@ -147,8 +155,12 @@ const stages = {
   oasis2: stage('oasis2', 'oasis', 'Quán trọ ven hồ', 17, 3000, 83, [S(420, ['daokhach', 3]), S(980, ['camve', 3], ['cungthu', 1]), S(1600, ['cungthu', 3], ['camve', 1]), S(2240, ['daokhach', 3], ['cungthu', 2])]),
   oasis3: stage('oasis3', 'oasis', 'Chân cổ tháp', 19, 3100, 97, [S(420, ['camve', 3], ['cungthu', 1]), S(1020, ['daokhach', 3], ['camve', 1]), S(1680, ['camve', 3], ['cungthu', 2]), S(2340, ['daokhach', 4], ['cungthu', 2])]),
   oasisB: stage('oasisB', 'oasis', 'Điểm tướng đài', 21, 1100, 0, [], 'tuongquan'),
+  tb1: stage('tb1', 'truongbach', 'Chân núi tuyết', 23, 2800, 113, [S(420, ['tuyetlang', 3]), S(980, ['tuyetkhach', 2], ['tuyetlang', 1]), S(1620, ['tuyetlang', 3], ['tuyetkhach', 1])]),
+  tb2: stage('tb2', 'truongbach', 'Cầu treo băng giá', 25, 3000, 127, [S(420, ['bangtang', 1], ['tuyetlang', 2]), S(1000, ['tuyetkhach', 3]), S(1620, ['bangtang', 2], ['cungthu', 1]), S(2260, ['tuyetlang', 3], ['tuyetkhach', 2])]),
+  tb3: stage('tb3', 'truongbach', 'Trại tiền tiêu', 27, 3100, 139, [S(420, ['tuyetkhach', 3], ['cungthu', 1]), S(1020, ['bangtang', 2], ['tuyetkhach', 1]), S(1680, ['tuyetlang', 4], ['bangtang', 1]), S(2340, ['tuyetkhach', 3], ['bangtang', 2])]),
+  tbB: stage('tbB', 'truongbach', 'Đỉnh Trường Bạch', 29, 1100, 0, [], 'tuyetvuong'),
 };
 const war = { points: 1000, time: 300, capTime: 3, capRadius: 74, tick: 5, killPoints: 15, respawn: 6, flags: [[900, 'Tây Kỳ'], [1700, 'Trung Kỳ'], [2500, 'Đông Kỳ']], teamA: 'Bắc Quân', teamB: 'Nam Quân',
-  layouts: { town: layout(131, 3400, { start: 520, end: 560 }), cave: layout(151, 3400, { start: 520, end: 560 }), oasis: layout(173, 3400, { start: 520, end: 560 }) } };
+  layouts: { town: layout(131, 3400, { start: 520, end: 560 }), cave: layout(151, 3400, { start: 520, end: 560 }), oasis: layout(173, 3400, { start: 520, end: 560 }), balang: layout(191, 3400, { start: 520, end: 560 }), truongbach: layout(211, 3400, { start: 520, end: 560 }) } };
 
 export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests };

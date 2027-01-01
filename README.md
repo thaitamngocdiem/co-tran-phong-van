@@ -3,10 +3,11 @@
 Game kiếm hiệp pixel 2D nhìn ngang, chơi trên trình duyệt điện thoại (ưu tiên) và PC.
 
 - **5 môn phái:** Thiên Vương (hệ Kim, họa kích), Đường Môn (hệ Mộc, ám khí và nỏ), Nga Mi (hệ Thủy, kiếm), Cái Bang (hệ Hỏa, bổng), Võ Đang (hệ Thổ, kiếm và chưởng). Thiên Vương và Võ Đang chọn được nam hoặc nữ. Mỗi phái có combo 3 đòn, 4 chiêu và đòn đánh trên ngựa. Ai cũng khởi đầu từ tân thủ.
-- **3 vùng đất:** Phế Trấn, Thạch Động Thiên Phật, Cổ Tháp Ốc Đảo.
-- **4 chế độ:** Đi ải (12 màn, 3 boss), Tháp thử thách vô tận, Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
+- **5 vùng đất:** Ba Lăng Huyện, Phế Trấn, Thạch Động Thiên Phật, Cổ Tháp Ốc Đảo, Trường Bạch Sơn. Nền nhiều lớp có mây, tuyết, khói, nước chuyển động.
+- **Ngắm cảnh:** nút máy ảnh (phím V) ẩn hết nút và thanh máu, vẫn chạy nhảy được.
+- **4 chế độ:** Đi ải (16 màn, 4 boss), Tháp thử thách vô tận, Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
 - **Trang bị:** 5 ô, 5 bậc, 4 phẩm chất. Áo và vũ khí đổi hình nhân vật. Cường hóa tới +10, thay món mới thì cấp cường hóa đi theo.
-- **Hành trình:** 15 nhiệm vụ chính, 3 nhiệm vụ mỗi ngày, chiêu mở dần ở cấp 1, 3, 5, 8, cây kỹ năng 16 lựa chọn mỗi phái.
+- **Hành trình:** 17 nhiệm vụ chính, 3 nhiệm vụ mỗi ngày, chiêu mở dần ở cấp 1, 3, 5, 8, cây kỹ năng 16 lựa chọn mỗi phái.
 - **Admin:** sửa số liệu, thả quái, chỉnh bản đồ, chỉnh bot ngay khi đang chơi.
 
 ## Chạy thử
@@ -37,6 +38,7 @@ Trên iPhone: mở link bằng Safari, chọn Chia sẻ → Thêm vào MH chính
 | Lên, xuống ngựa | Nút đầu ngựa | H |
 | Đánh trên ngựa | Nút lớn | J hoặc chuột trái |
 | Tự đánh | Nút Auto | T |
+| Ngắm cảnh | Nút máy ảnh | V |
 
 Trên ngựa: tầm đánh rộng hơn, sát thương 80%, đòn nhẹ không hất ngã. Dùng chiêu hoặc lướt thì xuống ngựa. Trúng đòn nặng hay bị choáng thì ngã ngựa, 4 giây sau mới lên lại được.
 
@@ -80,6 +82,7 @@ npm install && npm run e2e      # chơi thử bằng thao tác thật, cần Pla
 node tests/balance.mjs 200      # cân bằng phái
 node tests/progress.mjs ngami   # Auto đi từ tân thủ tới boss cuối rồi leo tháp
 npm run bake mangxa             # dựng lại quái
+python3 tools/canh.py balang    # tách lớp tranh cảnh trong tools/bg-goc
 npm run sheets                  # dựng lại nhân vật từ sheet gốc
 npm run bake fx_caibang         # dựng lại hiệu ứng chiêu của một phái (fx = đòn cơ bản, trạng thái)
 python3 tools/fxview.py fx_caibang .shots/fx.png   # xem từng khung hiệu ứng

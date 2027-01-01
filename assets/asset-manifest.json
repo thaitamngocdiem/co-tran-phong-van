@@ -32,6 +32,11 @@
    "license": "Thuộc dự án"
   },
   {
+   "files": "bg/{balang,truongbach,congthanh}_{canh,troi,vat}.webp",
+   "source": "Tranh cảnh do chủ dự án tự tạo bằng AI (tools/bg-goc), tách lớp bằng tools/canh.py",
+   "license": "Theo điều khoản dịch vụ AI của chủ dự án"
+  },
+  {
    "files": [
     "bg/town_far.png",
     "bg/town_mid.png",

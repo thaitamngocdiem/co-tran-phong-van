@@ -32,7 +32,12 @@ export function fieldOf(path) {
   const k = path.split('.').pop(); if (path.startsWith('items.subs.')) return [FIELD[k]?.[0] + ' (dòng phụ, tỉ lệ)', 0, 1, 0.005]; if (path === 'items.drop.boss') return ['Boss rơi đồ (tỉ lệ)', 0, 1, 0.05]; if (path === 'tower.exp' || path === 'tower.silver') return [FIELD[k][0] + ' mỗi tầng', 0, 99999, 1];
   const m = /^([xp])_(.+)$/.exec(k); if (m) { const f = FIELD[m[2]] || [m[2]]; return m[1] === 'x' ? [f[0] + ' (nhân)', 0, 10, 0.05] : [f[0] + ' (cộng thêm)', -100, 100, f[3] || 0.05]; } return FIELD[k];
 }
-export const LOCKED = new Set(['stat', 'go', 'elem', 'sprite', 'type', 'fx', 'status', 'who', 'id', 'map', 'far', 'mid', 'tile', 'light', 'dust', 'boss']);
+export const LOCKED = new Set(['stat', 'go', 'elem', 'sprite', 'type', 'fx', 'status', 'who', 'id', 'map', 'far', 'mid', 'tile', 'light', 'dust', 'boss', 'rieng']);
+/** tên bản đồ gọi cách nào cũng về đúng khoá: Mạc Cao Quật là động Thiên Phật, Biện Kinh là bản đồ Công Thành. Không nhận ra thì về Phế Trấn */
+const BIDANH = { balanghuyen: 'balang', ba: 'balang', baling: 'balang', truongbachson: 'truongbach', changbai: 'truongbach', bienkinh: 'congthanh', tongkim: 'congthanh', congthanhtongkim: 'congthanh', maccaoquat: 'cave', thachdong: 'cave', dunhuang: 'cave', phetran: 'town', cotran: 'town', ocdao: 'oasis', cothap: 'oasis' };
+export function mapKey(k) { if (k in DATA.maps) return k; const q = String(k || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z]/g, ''); return q in DATA.maps ? q : BIDANH[q] || 'town'; }
+/** bản đồ chọn được ở tỷ võ, chiến trường (bỏ bản đồ dành riêng cho một chế độ) */
+export const openMaps = () => Object.entries(DATA.maps).filter(([, m]) => !m.rieng);
 const BANNED = new Set(['__proto__', 'constructor', 'prototype']);
 export function get(path, root = DATA) { let o = root; for (const k of path.split('.')) { if (o == null || BANNED.has(k) || !Object.hasOwn(o, k)) return undefined; o = o[k]; } return o; }
 function put(path, v) { const ks = path.split('.'), last = ks.pop(), o = ks.length ? get(ks.join('.')) : DATA; if (o && typeof o === 'object') o[last] = v; }

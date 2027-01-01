@@ -41,13 +41,16 @@ SETS = {
     'town':  dict(body=['#0e0706', '#1d1210', '#2e2220', '#40322d', '#54433b', '#6a564b', '#80695a', '#977d6a'], top=['#1a0f0c', '#3a2a22', '#5c4a3c', '#7d6750', '#9a8265', '#b59c79', '#cbb48f'], grass=['#5a4a30', '#8a7446', '#b09a62']),
     'cave':  dict(body=['#0a0504', '#170d0b', '#251814', '#35241e', '#472f27', '#5b3d31', '#70503f', '#86634d'], top=['#120907', '#2c1d18', '#46322a', '#62483b', '#7c5d4b', '#97755d', '#ae8a6e'], grass=['#3a3a2a', '#5a5a3c', '#7a784e']),
     'oasis': dict(body=['#140b06', '#2a1b11', '#40301f', '#59432c', '#735839', '#8d6f49', '#a6865b', '#bd9d70'], top=['#22140b', '#4a3520', '#755a36', '#9c7d4e', '#bd9c66', '#d6b980', '#e8d19c'], grass=['#46502c', '#6a7440', '#94995a']),
+    'balang': dict(body=['#15100a', '#2a2014', '#40321f', '#5a472c', '#745d3a', '#8e744a', '#a88c5c', '#c0a672'], top=['#16220e', '#2c4419', '#476a26', '#638c34', '#82ab48', '#a5c864', '#c8e088'], grass=['#4a7a2a', '#74a63c', '#a8d05c']),
+    'truongbach': dict(body=['#0b0f16', '#172029', '#26323e', '#384856', '#4e6070', '#677b8b', '#8499a8', '#a5b8c4'], top=['#4a6076', '#7e98b0', '#a9c0d4', '#c6d8e6', '#dce9f2', '#eef6fb', '#ffffff'], grass=['#6a6258', '#8a8478', '#b4b0a8']),
+    'congthanh': dict(body=['#0a0908', '#171412', '#25201c', '#363029', '#494137', '#5e5446', '#756957', '#8c7f6a'], top=['#15110d', '#2c251d', '#443a2c', '#5e5040', '#786752', '#927f66', '#ab987c'], grass=['#4a4428', '#66603a', '#867c50']),
     'hall':  dict(body=['#080403', '#140a08', '#22120e', '#321c15', '#45281d', '#5a3626', '#704832', '#875b40'], top=['#160a07', '#33190f', '#552c1c', '#77432a', '#96603c', '#b57e52', '#cf9d6c'], grass=['#4a2a1a', '#6a4028', '#8a5a3a']),
 }
 META = {}
 def save(a, name, colors=40): Image.fromarray(a, 'RGBA' if a.shape[2] == 4 else 'RGB').save(f'{OUT}/{name}.png', optimize=True)
 
 for si, (name, S) in enumerate(SETS.items()):
-    rng = np.random.default_rng(71 + si); W, H = 512, 256
+    si = {'town': 0, 'cave': 1, 'oasis': 2, 'hall': 3}.get(name, 10 + si); rng = np.random.default_rng(71 + si); W, H = 512, 256
     L, edge = rock(W, H, rng); save(ramp(L * .92 + .03, [hx(c) for c in S['body']]), name + '_body')
     # lớp mặt: mép trên gồ ghề, mép dưới chảy xuống
     ch = 34; L2, e2 = rock(W, 64, np.random.default_rng(5 + si), cells=34, ax=.9, ay=2.3, crack=1.2); L2 = np.vstack([L2])[:ch]
@@ -94,12 +97,33 @@ def blob(w, h, cols, seed, cut=.55, squash=1):
     r = np.random.default_rng(seed); X, Y = np.meshgrid(np.linspace(-1, 1, w), np.linspace(-1, 1, h)); ang = np.arctan2(Y, X); R = 1 - .16 * np.sin(ang * 3 + seed) - .1 * np.sin(ang * 5 + seed * 2)
     d = np.hypot(X, Y * squash) / R; m = (d < .93) & (Y < cut); nz = np.sqrt(np.clip(1 - d ** 2, 0, 1)); v = np.clip(.18 + nz * .3 - X * .32 - Y * .42 + (noise(w, h, 6, 5, r) - .5) * .35, 0.02, 1); c = ramp(v, cols)
     a = np.dstack([c, (m * 255).astype(np.uint8)]); e = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[e, :3] = cols[0]; return a
-for name in ('town', 'cave', 'oasis'):
+for name in ('town', 'cave', 'oasis', 'balang', 'truongbach', 'congthanh'):
     C = [hx(c) for c in SETS[name]['top']]
     for k, (w, h) in enumerate([(26, 18), (40, 26), (18, 12)]): put(f'da_{name}{k}', blob(w, h, C, 3 + k * 5))
 sk = np.array([list(r) for r in ['......KKKKKK........', '....KKwwwwwwKK......', '...KwWWWWWWWwwK.....', '..KwWWWWWWWWWwwK....', '..KWWWWWWWWWWWwK....', '.KwWWWWWWWWWWWwsK...', '.KWWWKKKWWWKKKWsK...', '.KWWKKKKWWKKKKWsK...', '.KwWKKKKWWKKKKwsK...', '..KwwKKwKKwKKwsK....', '..KKwwwwKKwwwwKK....', '....KwWwWwWwwK......', '....KwKwKwKwsK......', '....KKKKKKKKKK......']]); a = np.zeros((*sk.shape, 4), np.uint8)
 for ch, c in dict(K='#1a0f0c', w='#b7a98e', W='#d8ccb2', s='#8a7a62').items(): a[sk == ch] = (*hx(c), 255)
 put('so', a)
+# Ba Lăng: bụi hoa; Trường Bạch: ụ tuyết, cành khô; Công Thành: cọc nhọn, mũi tên cắm
+for k in range(3):
+    r = np.random.default_rng(300 + k); w, h = 38, 20; a = tiles[[n for n, _ in tiles].index(f'co_balang{k}')][1].copy(); a = np.pad(a, ((0, 0), (2, 2), (0, 0)))
+    for i in range(9): x, y = r.integers(5, w - 5), r.integers(3, 13); c = [(255, 190, 214), (255, 240, 170), (255, 255, 255), (244, 140, 176)][r.integers(4)]; a[y - 1:y + 2, x] = (*c, 255); a[y, x - 1:x + 2] = (*c, 255); a[y, x] = (240, 190, 70, 255)
+    put(f'hoa{k}', a)
+for k, (w, h) in enumerate([(44, 14), (30, 10)]): put(f'tuyet{k}', blob(w, h * 2, [hx(c) for c in ['#8ea6bc', '#b4c8d8', '#d0dfea', '#e6f0f6', '#f8fcff', '#ffffff']], 21 + k * 4, cut=0., squash=1.))
+for k in range(2):
+    r = np.random.default_rng(410 + k); w, h = 40, 30; a = np.zeros((h, w, 4), np.uint8)
+    def go(x, y, an, L, d):
+        for t in range(int(L)): X, Y = int(x + np.cos(an) * t), int(y - np.sin(an) * t); (0 <= X < w and 0 <= Y < h) and a.__setitem__((Y, X), (*hx('#4a3c34' if t % 3 else '#6a5a4e'), 255))
+        if d: [go(x + np.cos(an) * L * q, y - np.sin(an) * L * q, an + s * r.uniform(.4, .9), L * .6, d - 1) for q, s in ((.5, 1), (.75, -1), (1, r.choice([-1, 1])))]
+    go(w / 2, h - 1, 1.5 + r.normal(0, .1), 13, 2); put(f'canhkho{k}', a)
+w, h = 46, 30; a = np.zeros((h, w, 4), np.uint8)
+for i in range(4):
+    x0 = 4 + i * 11
+    for t in range(28): X, Y = int(x0 + t * .32), h - 1 - t; ww = 4 if t < 22 else max(1, (28 - t) // 2 + 1); a[max(0, Y), X:X + ww] = (*hx('#5a4230'), 255); a[max(0, Y), X] = (*hx('#8a6a4a'), 255); a[max(0, Y), min(w - 1, X + ww - 1)] = (*hx('#1c120c'), 255)
+a[17:20, 2:44] = (*hx('#3e2c20'), 255); a[17, 2:44] = (*hx('#7a5c40'), 255); put('coc', a)
+w, h = 16, 24; a = np.zeros((h, w, 4), np.uint8)
+for t in range(22): X, Y = int(3 + t * .45), h - 1 - t; a[Y, X] = (*hx('#8a6a48'), 255)
+for t in range(5): a[1 + t, 11 + t % 2:15] = (*hx('#b43a2c'), 255)
+put('ten', a)
 for n, c in (('chum', ['#170c08', '#3a2116', '#5e3825', '#844f33', '#a86a45', '#c98a5e']),):
     w, h = 24, 30; Y, X = np.mgrid[0:h, 0:w]; yn = Y / h; r = np.where(yn < .12, 6, np.where(yn < .2, 4.8, 5 + 6.4 * np.sin(np.clip((yn - .18) / .82, 0, 1) * 2.55 + .25))); d = (X - w / 2 + .5) / np.maximum(r, 1); m = np.abs(d) < 1; v = .72 - np.abs(d + .35) * .5 + (noise(w, h, 6, 8, rng) - .5) * .2; v[(Y == 10) | (Y == 13)] -= .2; a = np.dstack([ramp(np.clip(v, .05, 1), [hx(q) for q in c]), (m * 255).astype(np.uint8)]); a[m & (np.abs(d) > .86), :3] = hx(c[0]); put(n, a)
 W = sum(a.shape[1] + 1 for _, a in tiles); H = max(a.shape[0] for _, a in tiles); at = np.zeros((H, W, 4), np.uint8); x = 0
