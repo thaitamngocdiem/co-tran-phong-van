@@ -25,6 +25,7 @@ export function makeBot(level = 'caothu') {
   const M = { think: 0, seen: null, seenT: 0, act: null, last: '', note: '', side: 1, sideT: 0, hold: 0 };
   const brain = (w, a) => {
     const P = typeof level === 'string' ? DATA.ai[level] : level, c = a.cmd = { mx: 0 }; if (a.dead) return; M.think -= DT; M.sideT -= DT;
+    if (a.order) { const o = a.order, d = Math.abs(o.x - a.x); M.note = d > 16 ? 'theo lệnh' : 'giữ chỗ'; if (d > 14) { steer(w, a, o.x, o.y ?? w.groundAt(o.x), c, 12); if (d > 420 && !a.riding && a.ground && !a.mountT && !(a.cd.mount > 0)) c.mount = true; } return; } /* Admin điều đi */
     // né đòn: chỉ phản ứng sau thời gian phản xạ, mỗi mối nguy tung xúc xắc đúng một lần
     const th = threat(w, a); if (th) { if (M.seen !== th.id) { M.seen = th.id; M.seenT = 0; M.roll = w.rnd() < P.dodge; } M.seenT += DT; if (M.roll && M.seenT >= Math.min(P.react, Math.max(.05, th.t))) { M.note = 'né'; M.roll = false; const away = Math.sign(a.x - th.x) || a.face, wall = a.x + away * 110 < w.gateL + 20 || a.x + away * 110 > w.gateR - 20; if (th.shot && a.ground && w.rnd() < .6) { c.jump = true; c.jumpHeld = true; } else if (!(a.cd.dash > 0)) { c.mx = wall ? -away : away; c.dash = true; } else { c.jump = true; c.jumpHeld = true; c.mx = away; } M.flee = .22; M.fdir = c.mx || away; return; } } else M.seen = null;
     if (M.flee > 0) { M.flee -= DT; c.mx = M.fdir; c.jumpHeld = true; return; }
@@ -46,7 +47,7 @@ export function makeBot(level = 'caothu') {
   brain.M = M; brain.level = level; return brain;
 }
 const reach = (a, S) => (a.sect === 'duongmon' ? 270 : S.moves.a1.box[2] - 6) * (a.riding ? DATA.rules.rideReach : 1);
-function pick(w, a, M) { let b = null, bs = 1e9; for (const t of w.actors) { if (t.team === a.team || t.dead || t.stealth > 0) continue; let s = Math.abs(t.x - a.x) + Math.abs(t.y - a.y) * 1.3 + 90 * (t.hp / t.maxHp); if (t.kind === 'decoy') s *= .5; if (t === M.tg) s *= .8; if (t.inv > .5) s += 120; if (s < bs) { bs = s; b = t; } } M.tg = b; return b; }
+function pick(w, a, M) { let b = null, bs = 1e9; for (const t of w.actors) { if (t.team === a.team || t.dead || t.stealth > 0 || (a.koPk && t.kind === 'hero') || (a.koFarm && (t.kind === 'mob' || t.kind === 'boss'))) continue; let s = Math.abs(t.x - a.x) + Math.abs(t.y - a.y) * 1.3 + 90 * (t.hp / t.maxHp); if (t.kind === 'decoy') s *= .5; if (t === M.tg) s *= .8; if (t.inv > .5) s += 120; if (s < bs) { bs = s; b = t; } } M.tg = b; return b; }
 function decide(w, a, tg, M, P, S, L, ax, dy) {
   const hp = a.hp / a.maxHp, crowd = w.actors.filter(t => t.team !== a.team && !t.dead && Math.abs(t.x - a.x) < 130 && Math.abs(t.y - a.y) < 90).length, lvl = Math.abs(dy) < 60 ? 1 : .15, dur = tg.hp > a.maxHp * .12 ? 1 : .4, R = k => w.ready(a, k), open = M.stunned || tg.act ? 1 : .72, inR = r => cl((r - ax) / 30 + .5);
   const O = [['atk', comp(cl(P.aggro + (M.stunned ? .3 : 0)) * inR(reach(a, S)) * lvl * .86, 3)]], add = (k, v) => { if (R(k)) O.push([k, v * (.35 + .65 * P.skill) * (w.rnd() < P.skill ? 1 : .2)]); };

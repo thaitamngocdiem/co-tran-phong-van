@@ -1,14 +1,15 @@
 // Lưu tiến trình trên máy, có phiên bản. Admin dùng ô riêng để không đụng tiến trình thật.
-// v1: gear {weapon, armor, horse} theo cấp. v2: món đồ thật, túi, nhiệm vụ, tháp, cây kỹ năng.
+// v1: gear {weapon, armor, horse} theo cấp. v2: món đồ thật, túi, nhiệm vụ, tháp, cây kỹ năng. v3: bãi luyện, bang phái, thành tích công thành.
 import { DATA } from '../data/registry.js';
 import { expNeed } from '../combat/stats.js';
 import { make, cleanItem, tierFor, SLOTS, MAXPLUS, NU } from './inventory.js';
 import { freshQuests, cleanQuests } from './quests.js';
+import { BANG } from '../data/giangho.js';
 const K = { main: 'ctpv.save', admin: 'ctpv.save.admin', cfg: 'ctpv.cfg', over: 'ctpv.over', pin: 'ctpv.pin' }; export const MAXLV = 30;
 const mem = {}; const rd = k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, wr = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } };
 const num = (v, d, a, b) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d, int = (v, d, a, b) => Math.floor(num(v, d, a, b));
 export const START_SILVER = 100;
-export const fresh = () => ({ v: 2, name: 'Đại Hiệp', sect: 'thienvuong', silver: START_SILVER, intro: false, bag: [], chars: {}, stars: {}, duel: [0, 0], war: [0, 0], tower: { best: 0 }, quest: freshQuests(), seen: { tip: false } });
+export const fresh = () => ({ v: 3, name: 'Đại Hiệp', sect: 'thienvuong', silver: START_SILVER, intro: false, bag: [], chars: {}, stars: {}, duel: [0, 0], war: [0, 0], thanh: [0, 0], tower: { best: 0 }, farm: { bai: '', tuDong: true, pk: false }, bang: '', quest: freshQuests(), seen: { tip: false } });
 const freshChar = sect => ({ lv: 1, exp: 0, pts: 0, sk: { s1: 1, s2: 1, s3: 1, s4: 1 }, tal: {}, open: false, nu: false, horse: 0, eq: { vukhi: make('vukhi', 1, 'trang', sect), ao: make('ao', 1), mu: null, giay: null, ngoc: null } });
 export function clean(j) { // chấp nhận dữ liệu cũ/hỏng mà không làm treo game
   const s = fresh(); if (!j || typeof j !== 'object') return s; const old = !(+j.v >= 2);
@@ -19,7 +20,8 @@ export function clean(j) { // chấp nhận dữ liệu cũ/hỏng mà không l�
     else { for (const q of SLOTS) { const it = cleanItem(c.eq?.[q]); if (it && it.s === q && (q !== 'vukhi' || it.c === k)) d.eq[q] = it; } d.horse = int(c.horse, 0, 0, 20); d.open = !!c.open; d.nu = !!c.nu && NU.has(k); for (const q in c.tal || {}) if (/^s[1-4][01]$/.test(q) && (c.tal[q] === 0 || c.tal[q] === 1)) d.tal[q] = c.tal[q]; }
     s.chars[k] = d;
   }
-  for (const k in DATA.stages) if (j.stars?.[k]) s.stars[k] = int(j.stars[k], 0, 0, 3); for (const k of ['duel', 'war']) if (Array.isArray(j[k])) s[k] = [0, 1].map(i => int(j[k][i], 0, 0, 1e6)); if (j.seen && typeof j.seen === 'object') s.seen = { tip: !!j.seen.tip };
+  for (const k in DATA.stages) if (j.stars?.[k]) s.stars[k] = int(j.stars[k], 0, 0, 3); if (j.farm && typeof j.farm === 'object') s.farm = { bai: j.farm.bai in DATA.farm.zones ? j.farm.bai : '', tuDong: j.farm.tuDong !== false, pk: !!j.farm.pk }; if (typeof j.bang === 'string' && Object.hasOwn(BANG, j.bang)) s.bang = j.bang;
+  for (const k of ['duel', 'war', 'thanh']) if (Array.isArray(j[k])) s[k] = [0, 1].map(i => int(j[k][i], 0, 0, 1e6)); if (j.seen && typeof j.seen === 'object') s.seen = { tip: !!j.seen.tip };
   if (Array.isArray(j.bag)) { const ids = new Set(); for (const q of j.bag.slice(0, 300)) { const it = cleanItem(q); if (it && !ids.has(it.u)) { ids.add(it.u); s.bag.push(it); } } } s.tower.best = int(j.tower?.best, 0, 0, 9999); s.quest = cleanQuests(j.quest);
   s.intro = old ? Object.values(s.stars).some(n => n > 0) || Object.values(s.chars).some(c => c.lv > 1 || c.exp > 0) || s.duel[0] + s.duel[1] + s.war[0] + s.war[1] > 0 : !!j.intro; return s;
 }

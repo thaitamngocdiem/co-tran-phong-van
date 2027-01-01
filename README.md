@@ -4,6 +4,9 @@ Game kiếm hiệp pixel 2D nhìn ngang, chơi trên trình duyệt điện tho�
 
 - **5 môn phái:** Thiên Vương (hệ Kim, họa kích), Đường Môn (hệ Mộc, ám khí và nỏ), Nga Mi (hệ Thủy, kiếm), Cái Bang (hệ Hỏa, bổng), Võ Đang (hệ Thổ, kiếm và chưởng). Thiên Vương và Võ Đang chọn được nam hoặc nữ. Mỗi phái có combo 3 đòn, 4 chiêu và đòn đánh trên ngựa. Ai cũng khởi đầu từ tân thủ.
 - **5 vùng đất:** Ba Lăng Huyện, Phế Trấn, Thạch Động Thiên Phật, Cổ Tháp Ốc Đảo, Trường Bạch Sơn. Nền nhiều lớp có mây, tuyết, khói, nước chuyển động.
+- **Trấn Ba Lăng:** đi lại tự do, nói chuyện với người trong trấn để mở túi đồ, nhiệm vụ, tỷ võ, chiến trường, bang phái.
+- **Bãi luyện:** sáu bãi cho cấp 1-30, bot luyện cùng, mời hai người vào đội, đủ cấp tự sang bãi kế, có công tắc PK.
+- **Bang phái và bot trò chuyện:** sáu bang chính, tà, trung lập; 24 bot có tên và tính cách riêng.
 - **Ngắm cảnh:** nút máy ảnh (phím V) ẩn hết nút và thanh máu, vẫn chạy nhảy được.
 - **4 chế độ:** Đi ải (16 màn, 4 boss), Tháp thử thách vô tận, Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
 - **Trang bị:** 5 ô, 5 bậc, 4 phẩm chất. Áo và vũ khí đổi hình nhân vật. Cường hóa tới +10, thay món mới thì cấp cường hóa đi theo.
@@ -39,6 +42,8 @@ Trên iPhone: mở link bằng Safari, chọn Chia sẻ → Thêm vào MH chính
 | Đánh trên ngựa | Nút lớn | J hoặc chuột trái |
 | Tự đánh | Nút Auto | T |
 | Ngắm cảnh | Nút máy ảnh | V |
+| Bãi luyện, mời đội (trong trấn, ngoài bãi) | Nút ba gạch | M |
+| Nói nhanh | Nút bong bóng | N |
 
 Trên ngựa: tầm đánh rộng hơn, sát thương 80%, đòn nhẹ không hất ngã. Dùng chiêu hoặc lướt thì xuống ngựa. Trúng đòn nặng hay bị choáng thì ngã ngựa, 4 giây sau mới lên lại được.
 

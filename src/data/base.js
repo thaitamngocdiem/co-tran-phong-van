@@ -163,4 +163,16 @@ const stages = {
 const war = { points: 1000, time: 300, capTime: 3, capRadius: 74, tick: 5, killPoints: 15, respawn: 6, flags: [[900, 'Tây Kỳ'], [1700, 'Trung Kỳ'], [2500, 'Đông Kỳ']], teamA: 'Bắc Quân', teamB: 'Nam Quân',
   layouts: { town: layout(131, 3400, { start: 520, end: 560 }), cave: layout(151, 3400, { start: 520, end: 560 }), oasis: layout(173, 3400, { start: 520, end: 560 }), balang: layout(191, 3400, { start: 520, end: 560 }), truongbach: layout(211, 3400, { start: 520, end: 560 }) } };
 
-export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests };
+// Bãi luyện và trấn: waves chỉ dùng mục đầu làm tỉ lệ các loại quái trong đàn
+const bai = (name, map, lv, den, seed, boss, ...list) => ({ name, map, lv, den, boss, layout: layout(seed, 2600), waves: [S(300, ...list)] });
+const farm = { dan: 11, hoi: 3.5, thuong: 0.75, boss: 200, bossHp: 0.35, bossSuc: 0.8, bot: 4, suc: 0.7, moiMax: 2, cho: 5, respawn: 4, hoiMau: 0.03, luu: 30, chatBot: 25, chatKenh: 6,
+  zones: {
+    b1: bai('Bờ ruộng Ba Lăng', 'balang', 1, 5, 223, 'mangvuong', ['mangxa', 3], ['bocap', 2], ['thophi', 1]),
+    b2: bai('Ngoại ô Phế Trấn', 'town', 5, 10, 227, 'mangvuong', ['thophi', 3], ['bocap', 1], ['mangxa', 2]),
+    b3: bai('Hang nến Thiên Phật', 'cave', 10, 15, 229, 'kimcang', ['nganlang', 3], ['bonloi', 2], ['thachtang', 1]),
+    b4: bai('Cồn cát Ốc Đảo', 'oasis', 15, 20, 233, 'tuongquan', ['daokhach', 2], ['camve', 2], ['cungthu', 1]),
+    b5: bai('Sườn tuyết Trường Bạch', 'truongbach', 20, 25, 239, 'tuyetvuong', ['tuyetlang', 3], ['tuyetkhach', 2]),
+    b6: bai('Khe băng Trường Bạch', 'truongbach', 25, 30, 241, 'tuyetvuong', ['bangtang', 2], ['tuyetkhach', 2], ['tuyetlang', 2]),
+  },
+  town: { bot: 6, layout: { w: 2460, ground: [[0, 520, 0], [520, 1120, -16], [1120, 1720, -32], [1720, 2020, -16], [2020, 2460, 0]], plats: [[740, -104, 160], [1360, -120, 160], [1650, -196, 128], [1960, -100, 160]] } } };
+export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests, farm };

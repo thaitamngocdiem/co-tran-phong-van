@@ -4,7 +4,8 @@ import { view, resize, onResize } from './core/viewport.js';
 import { loadAll, needLook } from './core/assets.js';
 import { save, load, store, char, gainExp, cfg, loadOver, locks, opened } from './core/save.js';
 import { loadout, look, give } from './core/inventory.js';
-import { track, rollDay, mainDone, dailyDone, mainQuest } from './core/quests.js';
+import { expNeed } from './combat/stats.js';
+import { track, rollDay, mainDone, dailyDone, mainQuest, waiting } from './core/quests.js';
 import { command, consume, release, layoutButtons, ui as input, clearPressed, held, stick } from './core/input.js';
 import * as audio from './core/audio.js';
 import { Scene } from './render/scene.js';
@@ -17,32 +18,51 @@ import './ui/quests.js';
 import { campaign, duel, battlefield, BOT_NAMES } from './modes/modes.js';
 import { tower, milestone, checkpoint } from './modes/tower.js';
 import { tutorial } from './modes/tutorial.js';
+import { farm, baiKey, baiCho } from './modes/farm.js';
+import { tran } from './modes/tran.js';
+import * as gh from './ui/giangho.js';
 import { makeBot } from './ai/bot.js';
 import { DT } from './combat/world.js';
 
 export const G = { world: null, scene: null, hud: null, inGame: false, paused: false, auto: false, speed: 1, stepOnce: 0, showBox: false, showAI: false, fps: false, cheat: { god: false, nocd: false, onehit: false, unlock: false, speed: 1 }, last: null, adminOpen: false, meter: { fps: 60, ms: 0 } };
-let acc = 0, prev = 0, endT = 0, settled = true, manualT = 0, frames = 0, msSum = 0, mT = 0; const auto = makeBot('caothu');
+let saveT = 0, bankT = 0, acc = 0, prev = 0, endT = 0, settled = true, manualT = 0, frames = 0, msSum = 0, mT = 0; const auto = makeBot('caothu');
 const hero = () => { const c = char(); return { sect: save.sect, name: save.name, lv: c.lv, ...loadout(c), skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
 
-function mount(w, game) { G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; endT = 0; acc = 0; release(); }
+function mount(w, game) { G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; input.mode = game ? w.mode.kind : ''; endT = 0; acc = 0; release(); }
 G.demo = () => { if (G.inGame) return; const ks = openMaps().map(q => q[0]), k = ks[Math.floor(Math.random() * ks.length)], w = battlefield({ mapId: k, all: true, seed: Math.random() * 1e6 | 0, level: 'caothu' }); for (let i = 0; i < 60 * 14; i++) { w.step(); w.events.length = 0; } for (const a of w.actors) if (a.look) needLook(a.sect, a.look); mount(w, false); G.demoT = 0; audio.setMood('menu'); };
 G.play = o => {
   settle(); G.last = o; scr.hide(); const h = hero(), seed = Math.random() * 1e6 | 0; let w;
   if (o.kind === 'campaign') w = campaign({ stageId: o.stageId, hero: h, seed, first: !(save.stars[o.stageId] > 0) });
   else if (o.kind === 'tower') w = tower({ hero: h, floor: o.floor, carry: o.carry, seed });
   else if (o.kind === 'tutorial') w = tutorial({ hero: h, seed });
+  else if (o.kind === 'farm') { const k = baiKey(o.bai); save.farm.bai = k; store(); w = farm({ bai: k, hero: h, doi: o.doi || [], bang: save.bang, pk: save.farm.pk, tuDong: save.farm.tuDong, seed, tiep: o.tiep }); saveT = 0; }
+  else if (o.kind === 'tran') { w = tran({ hero: h, bang: save.bang, seed, x: o.x }); w.mode.cho = waiting(save); G.back = ''; }
   else if (o.kind === 'duel') { const S = Object.keys(DATA.sects), rs = () => o.foe === 'any' ? S[Math.random() * S.length | 0] : o.foe, n = others(6), A = [{ sect: h.sect, name: h.name, look: h.look, me: true }], B = []; for (let i = 0; i < o.size; i++) { if (i) A.push({ sect: S[(S.indexOf(h.sect) + i) % S.length], name: n.pop() }); B.push({ sect: i && o.foe === 'any' ? S[i % S.length] : rs(), name: n.pop() }); } w = duel({ mapId: o.map, teamA: A, teamB: B, level: o.level, seed }); }
   else w = battlefield({ mapId: o.map, hero: { sect: h.sect, name: h.name, look: h.look }, level: o.level, seed });
-  const wait = w.actors.filter(a => a.look).map(a => needLook(a.sect, a.look)); mount(w, true); G.hold = performance.now() + 5000; Promise.all(wait).then(() => { if (G.world === w) G.hold = 0; }); /* chờ hình nhân vật, tối đa 5 giây */ settled = false; G.paused = false; audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' ? 'field' : w.mode.boss ? 'boss' : 'fight');
+  const wait = w.actors.filter(a => a.look).map(a => needLook(a.sect, a.look)); mount(w, true); G.hold = performance.now() + 5000; Promise.all(wait).then(() => { if (G.world === w) G.hold = 0; }); /* chờ hình nhân vật, tối đa 5 giây */ settled = false; G.paused = false; audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' || o.kind === 'farm' ? 'field' : o.kind === 'tran' ? 'menu' : w.mode.boss ? 'boss' : 'fight');
+  if (o.kind === 'farm') G.hud.say(w.mode.B.name, '#f7dc92', `Quái cấp ${w.mode.B.lv}-${w.mode.B.den}`, 2.2); if (o.kind === 'tran') G.hud.say('Ba Lăng Huyện', '#f7dc92', 'Lại gần người trong trấn để nói chuyện', 2.6);
   if (o.kind === 'campaign' && !w.mode.S.boss) G.hud.say(w.mode.S.name, '#f7dc92', DATA.maps[w.mode.S.map].name, 2.2); if (o.kind === 'campaign' && w.mode.S.boss) { G.scene.focus = w.mode.boss; G.scene.snap(); audio.play('gong'); }
   if (!save.seen.tip && o.kind === 'campaign') { save.seen.tip = true; store(); setTimeout(() => G.inGame && scr.toast(view.touch ? 'Kéo bên trái để chạy, nút lớn để đánh. Nút Auto cho nhân vật tự đánh.' : 'A D chạy, Space nhảy, J đánh, U I O P chiêu, L lướt. Phím T để tự đánh.', 5200), 2300); }
 };
+/** trấn và bãi: mở màn khác thì trận chờ phía sau, quay lại là chơi tiếp */
+G.stay = () => G.inGame && ['tran', 'farm'].includes(G.world.mode.kind); G.inTown = () => G.inGame && G.world.mode.kind === 'tran';
+G.vaoBai = k => { const m = G.world?.mode, tu = G.inTown(); let doi = [], tiep = null; if (G.inGame && m.kind === 'farm') { bank(); doi = m.doi.map(a => a.name); tiep = { sum: m.sum, tong: m.tong }; } if (tu) G.back = 'tran'; G.play({ kind: 'farm', bai: k, doi, tiep }); G.last = { kind: 'farm', bai: k, doi }; };
+/** áp đồ, cấp, phái vừa đổi trong màn Nhân vật hoặc Túi đồ vào nhân vật đang đứng trong trấn, ngoài bãi */
+G.refreshMe = () => { if (!G.stay()) return; const w = G.world, me = w.mode.me, h = hero(), p = me.hp / me.maxHp; if (me.sect !== h.sect) { me.act = null; me.cd = {}; me.clones = []; me.noi = 0; me.riding = false; } Object.assign(me, { sect: h.sect, id: h.sect, elem: DATA.sects[h.sect].elem, name: h.name, lv: h.lv, gear: h.gear, look: h.look, mods: [...h.mods, ...me.mods.filter(q => q.until)], skillLv: h.skillLv, tal: h.tal, locked: w.mode.peace ? null : h.locked, bang: save.bang }); needLook(h.sect, h.look); w.stepActor(me); me.hp = me.maxHp * p; w.mode.cho = waiting(save); };
+/** cất kinh nghiệm, bạc, đồ nhặt được ở bãi vào bản lưu ngay khi đang chơi */
+function bank() {
+  const w = G.world, m = w.mode, sect = m.me.sect, c = char(sect), S = m.sum; if (!m.exp && !m.silver && !m.loot.length && !m.mobs && !m.bossN) return; rollDay(save); const was = ['s1', 's2', 's3', 's4'].filter(k => opened(c, k)), had = mainDone(save);
+  const up = gainExp(m.exp, sect); save.silver += m.silver; S.exp += m.exp; S.silver += m.silver; for (const it of m.loot) S.loot.push(give(save, it)); track(save, 'mob', m.mobs); track(save, 'boss', m.bossN); S.mobs += m.mobs; S.bossN += m.bossN; S.news ||= []; m.exp = m.silver = m.mobs = m.bossN = 0; m.loot = [];
+  if (!had && mainDone(save)) S.news.push(`Xong nhiệm vụ: ${mainQuest(save).name}`);
+  if (up) { S.up += up; const me = m.me; me.lv = c.lv; me.locked = G.cheat.unlock ? null : locks(c); w.stepActor(me); me.hp = me.maxHp; for (const k of ['s2', 's3', 's4']) if (!was.includes(k) && opened(c, k)) { S.news.push(`Mở chiêu mới: ${DATA.sects[sect].moves[k].name}`); scr.toast(`Mở chiêu mới: ${DATA.sects[sect].moves[k].name}`, 2600); } w.emit('lencap', { x: me.x, y: me.y, a: me }); G.hud.say(`Lên cấp ${c.lv}`, '#a8f0b0', `+${up} điểm chiêu`, 1.6); audio.play('up'); m.onLevel(); store(); }
+}
+G.roiBai = () => { const m = G.world.mode; bank(); store(); settled = true; G.paused = true; input.on = false; gh.roiBai(m, G.back ? 'Về trấn' : 'Về sảnh'); };
 G.again = () => G.last.kind === 'tower' ? towerUi.tower() : G.play(G.last);
-G.endTutorial = skipped => { save.intro = true; store(); G.leave(); welcome(skipped); }; G.pause = () => { if (!G.inGame || scr.S.name) return; G.paused = true; release(); scr.pauseScreen(); }; G.resume = () => { G.paused = false; scr.hide(); clearPressed(); };
+G.endTutorial = skipped => { save.intro = true; store(); G.leave(); welcome(skipped); }; G.pause = () => { if (!G.inGame || scr.S.name) return; G.paused = true; release(); scr.pauseScreen(); }; G.resume = () => { if (G.stay()) G.refreshMe(); G.paused = false; scr.hide(); clearPressed(); };
 // kết sổ đúng một lần mỗi trận: kinh nghiệm, bạc, đồ, sao, nhiệm vụ
 function settle() {
-  if (settled || !G.world) return null; settled = true; const m = G.world.mode, sect = m.me.sect, news = [], had = mainDone(save), days = save.quest.d.filter(d => dailyDone(save, d)).length, loot = []; let up = 0; rollDay(save);
+  if (settled || !G.world) return null; settled = true; if (G.world.mode.kind === 'farm') { bank(); store(); return null; } if (G.world.mode.kind === 'tran') return null; const m = G.world.mode, sect = m.me.sect, news = [], had = mainDone(save), days = save.quest.d.filter(d => dailyDone(save, d)).length, loot = []; let up = 0; rollDay(save);
   if (m.loot) {
     const c = char(sect), was = ['s1', 's2', 's3', 's4'].filter(k => opened(c, k)), tw = c.lv >= DATA.tower.unlock; up = gainExp(m.exp, sect); save.silver += m.silver; for (const it of m.loot) loot.push(give(save, it)); track(save, 'mob', m.mobs); track(save, 'boss', m.bossN);
     for (const k of ['s2', 's3', 's4']) if (!was.includes(k) && opened(c, k)) news.push(`Mở chiêu mới: ${DATA.sects[sect].moves[k].name}`); if (!tw && c.lv >= DATA.tower.unlock) news.push('Mở Tháp thử thách ở sảnh');
@@ -54,8 +74,11 @@ function settle() {
 }
 /** Ngắm cảnh: ẩn HUD, nút và tên; cần chạy và các vùng bấm vẫn hoạt động */
 G.photoMode = on => { G.photo = on ?? !G.photo; if (G.scene) G.scene.hideNames = G.photo || !G.inGame; if (G.photo) scr.toast(view.touch ? 'Ngắm cảnh: nút vẫn bấm được dù đã ẩn. Chạm biểu tượng góc trên để hiện lại.' : 'Ngắm cảnh: bấm V để hiện lại.', 2600); };
-G.leave = () => { G.photo = false; settle(); G.inGame = false; G.paused = false; input.on = false; G.demo(); };
+G.leave = () => { G.photo = false; settle(); G.back = ''; G.inGame = false; G.paused = false; input.on = false; G.demo(); };
 G.unlock = audio.unlock; G.toggleAuto = () => { G.auto = !G.auto; if (G.world?.mode?.me) G.world.mode.me.goal = null; scr.toast(G.auto ? 'Bật tự đánh' : 'Tắt tự đánh', 900); };
+/** mở một màn từ trong trấn hoặc bãi, trận đứng chờ phía sau */
+G.mo = k => { if (!scr.NAV[k]) return; G.paused = true; release(); if (w0()?.kind === 'farm') { bank(); store(); } scr.S.sel.sect = null; scr.NAV[k](); };
+const w0 = () => G.world?.mode;
 function onEvent(e) {
   const h = G.hud, w = G.world, me = w.mode.me; switch (e.e) {
     case 'wave': h.say(e.i === e.n ? 'Đợt cuối' : `Đợt ${e.i}`, '#ffd9a0', '', 1.2); audio.setMood('fight'); break; case 'clear': audio.setMood('field'); break; case 'round': h.say(`Hiệp ${e.n}`, '#f7dc92', '', 1.7); audio.play('gong'); break; case 'fight': h.say('Giao chiến!', '#ff9a6a', '', 1); audio.play('gong'); break;
@@ -63,12 +86,13 @@ function onEvent(e) {
     case 'floor': h.say(`Tầng ${e.n}`, '#f7dc92', e.boss || `Quái cấp ${w.mode.lv}`, 1.5); audio.play('gong'); break; case 'step': if (e.i) audio.play('up'); break;
     case 'flag': h.feed.push({ s: `${e.t ? DATA.war.teamB : DATA.war.teamA} chiếm ${e.f.name}`, c: e.t ? '#ff8a76' : '#8fc4ff', t: 0 }); break; case 'win': audio.play('up'); if (!endT) endT = 1.5; break; case 'lose': audio.play('lost'); if (!endT) endT = 1.2; break;
     case 'die': if (e.t.kind === 'boss') { h.say('Đã hạ ' + e.t.name, '#f7dc92', '', 2.2); audio.setMood('field'); } break; case 'phase': h.say(e.a.name + ' nổi giận', '#ff8a6a', '', 1.5); break;
+    case 'npc': G.mo(e.N.man); break; case 'trum': h.say(e.a.name + ' xuất hiện', '#ffb08a', e.a.x > me.x ? 'Ở phía bên phải' : 'Ở phía bên trái', 2); audio.play('gong'); break; case 'ducap': if (w.mode.tuDong) gh.hoiBai(e.N); else scr.toast(`Đủ cấp sang ${e.N.name}. Mở Bãi luyện để đổi.`, 3200); break; case 'doibai': G.next = e.k; break;
   }
 }
 function tick() {
   const w = G.world, me = w.mode?.me; if (G.inGame && me) {
-    if (consume('pause')) return G.pause(); if (consume('auto')) G.toggleAuto(); if (consume('photo')) G.photoMode(); const man = Math.abs(stick.dx) > .22 || ['left', 'right', 'jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount'].some(k => held[k]); if (man) manualT = 1.2; else manualT -= DT;
-    if (G.auto && manualT <= 0) { me.brain = auto; clearPressed(); } else { me.brain = null; me.cmd = command(); me.aim = null; if (!me.cmd.mx) { let bd = 150; for (const t of w.actors) if (t.team !== me.team && !t.dead && !(t.stealth > 0) && Math.abs(t.y - me.y) < 90) { const d = Math.abs(t.x - me.x) - (Math.sign(t.x - me.x) === me.face ? 24 : 0); if (d < bd) { bd = d; me.aim = t.x; } } } } me.speedMul = G.cheat.speed;
+    if (consume('pause')) return G.pause(); if (consume('auto')) G.toggleAuto(); if (consume('photo')) G.photoMode(); if (consume('bang')) return G.mo('bai'); if (consume('noi')) { G.paused = true; release(); return gh.noi(); } const man = Math.abs(stick.dx) > .22 || ['left', 'right', 'jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount'].some(k => held[k]); if (man) manualT = 1.2; else manualT -= DT;
+    if (G.auto && manualT <= 0 && !w.mode.peace) { me.brain = auto; clearPressed(); } else { me.brain = null; me.cmd = command(); me.aim = null; if (!me.cmd.mx) { let bd = 150; for (const t of w.actors) if (t.team !== me.team && !t.dead && !(t.stealth > 0) && Math.abs(t.y - me.y) < 90) { const d = Math.abs(t.x - me.x) - (Math.sign(t.x - me.x) === me.face ? 24 : 0); if (d < bd) { bd = d; me.aim = t.x; } } } } me.speedMul = G.cheat.speed;
   }
   w.step(); if (G.inGame && me) { me.speedMul = G.cheat.speed; }
 }
@@ -80,13 +104,14 @@ function loop(now) {
   if (run) { acc += dt * sp; let n = 0; const cap = Math.max(5, Math.ceil(G.speed * 5)); while (acc >= DT && n++ < cap) { acc -= DT; tick(); if (G.paused) break; } if (n > cap) acc = 0; s.events(); s.update(dt * (s.slow > 0 ? .5 : 1)); s.follow(dt); G.hud.update(dt); }
   else if (G.stepOnce > 0) { G.stepOnce--; G.scene.t += DT; tick(); s.events(); s.update(DT); s.follow(DT); }
   if (endT > 0 && G.inGame && run) { endT -= dt; if (endT <= 0) { endT = 0; const r = w.mode.result, B = settle() || {}; input.on = false; release(); G.paused = true; if (w.mode.kind === 'tutorial') G.endTutorial(false); else if (w.mode.kind === 'tower' && r.win) towerUi.between(r, B, w); else scr.result({ ...r, bag: B }, w); } }
-  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
+  if (G.inGame && run && w.mode.kind === 'farm') { const m = w.mode; gh.demBai(m.ask); if ((bankT -= dt) <= 0) { bankT = .5; bank(); } if ((saveT += dt) >= DATA.farm.luu) { saveT = 0; store(); } if (G.next) { const k = G.next; G.next = null; return G.vaoBai(k); } }
+  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ xp: w.mode.kind === 'farm' ? char(w.mode.me.sect).exp / expNeed(char(w.mode.me.sect).lv) : 0, photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
   frames++; msSum += performance.now() - t0; if (now - mT > 500) { G.meter = { fps: Math.round(frames * 1000 / (now - mT)), ms: (msSum / frames).toFixed(1) }; frames = 0; msSum = 0; mT = now; }
 }
 const near = (w, a) => { let d = 1e9; for (const t of w.actors) if (t.team !== a.team && !t.dead) d = Math.min(d, Math.abs(t.x - a.x)); return d + Math.random() * 60; };
 G.admin = async () => { const m = await import('./admin/panel.js'); m.toggle(G); };
-addEventListener('keydown', e => { if (e.code === 'F2') { e.preventDefault(); G.admin(); } if (e.code === 'Escape' && G.inGame && scr.S.name === 'pause') { e.preventDefault(); G.resume(); clearPressed(); } });
-document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); if (document.hidden) G.pause(); }); addEventListener('pointerdown', audio.unlock, { passive: true }); addEventListener('keydown', audio.unlock);
+addEventListener('keydown', e => { if (e.code === 'F2') { e.preventDefault(); G.admin(); } if (e.code === 'Escape' && G.inGame && (scr.S.name === 'pause' || G.stay() && scr.S.name && scr.S.name !== 'result')) { e.preventDefault(); G.resume(); clearPressed(); } });
+document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); if (document.hidden) { if (G.inGame && G.world.mode.kind === 'farm') { bank(); store(); } G.pause(); } }); addEventListener('pagehide', () => { if (G.inGame && G.world.mode.kind === 'farm') { bank(); store(); } }); addEventListener('pointerdown', audio.unlock, { passive: true }); addEventListener('keydown', audio.unlock);
 onChange(() => { for (const a of G.world?.actors || []) { const T = a.kind === 'boss' ? DATA.bosses : a.kind === 'mob' ? DATA.monsters : null; if (T?.[a.id]) a.name = T[a.id].name; } });
 
 async function boot() {

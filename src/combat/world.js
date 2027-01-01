@@ -70,8 +70,8 @@ export class World {
     else if (a.comboT <= 0) a.combo = 0;
     if (a.mountT > 0) { a.mountT -= DT; if (a.mountT <= 0) { a.riding = true; this.emit('ride', { x: a.x, y: a.y }); } this.physics(a, 0); return; }
     if (this.peek(a, 'dash') && !(a.cd.dash > 0) && this.take(a, 'dash')) return this.startDash(a);
-    for (const k of ['s4', 's3', 's2', 's1']) if (this.peek(a, k) && this.ready(a, k) && this.take(a, k)) { a.riding = false; return this.startMove(a, k); }
-    if ((c.atkHeld || this.peek(a, 'atk')) && S.moves.a1) { this.take(a, 'atk'); if (a.riding) return this.startMove(a, 'ra'); a.combo = a.combo % 3 + 1; return this.startMove(a, 'a' + a.combo); }
+    if (this.mode?.peace) { /* trong trấn không rút binh khí */ } else for (const k of ['s4', 's3', 's2', 's1']) if (this.peek(a, k) && this.ready(a, k) && this.take(a, k)) { a.riding = false; return this.startMove(a, k); }
+    if ((c.atkHeld || this.peek(a, 'atk')) && S.moves.a1 && !this.mode?.peace) { this.take(a, 'atk'); if (a.riding) return this.startMove(a, 'ra'); a.combo = a.combo % 3 + 1; return this.startMove(a, 'a' + a.combo); }
     if (a.act) return;
     if (this.peek(a, 'mount') && a.ground && this.take(a, 'mount')) { if (a.riding) { a.riding = false; this.emit('ride', { x: a.x, y: a.y, off: 1 }); } else if (a.cd.mount > 0) { if (a.me) this.emit('text', { x: a.x, y: a.y - a.h, s: 'Ngựa chưa quay lại', c: '#e8d2a8' }); } else a.mountT = this.R.mountTime; }
     // nhảy: trễ mép, nhớ phím, nhảy lần hai
@@ -213,7 +213,7 @@ export class World {
     if (!sure && !o.zone && this.rnd() > chance) { if (!o.ghost) this.emit('miss', { x: t.x, y: t.y - t.h }); return true; }
     const stunned = t.stunT > 0 || t.st.choang > 0; if (!o.ghost) t.hitN = stunned ? t.hitN + 1 : Math.max(0, t.hitN); if (!stunned && t.calm > .4) t.hitN = 0;
     let el = 1; if (!this.pvp) { const b = R.elemBonus * (src.kind === 'boss' || t.kind === 'boss' ? .5 : 1); if (ELEMENTS[src.elem]?.beats === t.elem) el += b; else if (ELEMENTS[t.elem]?.beats === src.elem) el -= b; }
-    const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; let scale = this.pvp ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) : 1; if (this.cheat.onehit && src.me) scale = 1e4;
+    const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; const pk = this.pvp || src.kind === 'hero' && t.kind === 'hero'; let scale = pk ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) / (this.pvp ? 1 : R.pvpHp) : 1; /* ngoài bãi máu không nhân như tỷ võ nên chia lại sát thương */ if (this.cheat.onehit && src.me) scale = 1e4;
     const heat = src.kind === 'hero' && t.st.bong > 0 ? 1 + (DATA.sects[src.sect].burn || 0) : 1, r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul * heat, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale: scale * ward, rnd: this.rnd }); if (sure) src.sure = 0;
     const gi = t.mods.length ? Math.min(.8, bonus(t, 'giam')) : 0; if (gi) r.dmg = Math.max(1, Math.round(r.dmg * (1 - gi)));
     this.hurt(t, r.dmg, src); t.flash = .1;
@@ -227,7 +227,7 @@ export class World {
       if (t.riding) this.unseat(t);
       const k = 1 / Math.sqrt(t.weight || 1); t.stunT = Math.max(t.stunT, o.stun * k); t.act = null; t.want = 0; t.wind = 0; t.mountT = 0; if (t.kind !== 'hero') t.ai = null;
       t.vx = o.dir * (o.kb || 0) * k; if (o.lift) { t.vy = -o.lift * k; t.ground = false; t.plat = null; t.tumble = o.lift > 190; } t.stop = Math.max(t.stop, o.heavy || r.crit ? .08 : .04); t.face = -o.dir || t.face;
-      if (this.pvp) { t.juggle += o.stun; if (t.juggle > 2.1) { t.juggle = 0; t.guard = 1.5; t.stunT = 0; t.inv = Math.max(t.inv, .35); this.emit('text', { x: t.x, y: t.y - t.h, s: 'Hóa giải', c: '#bfe3ff' }); } }
+      if (pk) { t.juggle += o.stun; if (t.juggle > 2.1) { t.juggle = 0; t.guard = 1.5; t.stunT = 0; t.inv = Math.max(t.inv, .35); this.emit('text', { x: t.x, y: t.y - t.h, s: 'Hóa giải', c: '#bfe3ff' }); } }
     }
     if (o.status) this.afflict(src, t, o.status, o.statusT, o.dot, o.stack); if (o.slowT) this.afflict(src, t, 'cham', o.slowT);
     if (t.kind === 'mob') t.alert = src; return true;
@@ -236,7 +236,7 @@ export class World {
   addRage(a, v) { a.rage = Math.min(100, a.rage + v * (1 + bonus(a, 'rage'))); }
   hurt(t, dmg, src) {
     if (t.shield > 0) { const s = Math.min(t.shield, dmg); t.shield -= s; dmg -= s; }
-    t.hp -= dmg; if (src) src.dealt += dmg; if (t.hp <= 0) this.kill(t, src);
+    t.hp -= dmg; t.dauLuc = this.time; if (src) { src.dealt += dmg; src.dauLuc = this.time; if (src.me) t.meLuc = this.time; } if (t.hp <= 0) this.kill(t, src);
   }
   afflict(src, t, k, T, dot, stack) {
     if (k === 'choang' || k === 'bang') {
