@@ -133,7 +133,7 @@ export class World {
     if (float) this.physics(a, null, true); else if (m.ride && a.riding) this.physics(a, clamp(a.cmd.mx || 0, -1, 1) * stat(a, 'speed') * .9); else this.physics(a, null);
     if (c.t >= c.dur && a.act === c) { a.act = null; if (c.k[0] === 'a') a.comboT = this.R.comboWindow; else a.combo = 0; }
   }
-  burstDecoy(d) { d.dead = true; d.deadT = 9; for (const t of this.foes(d)) if (Math.abs(t.x - d.x) < 74 && Math.abs(t.y - d.y) < 80) this.applyHit(d.owner, t, { mul: d.boom, kb: 160, lift: 160, stun: .4, status: 'doc', statusT: 3, dir: Math.sign(t.x - d.x) || 1 }); this.emit('burst', { x: d.x, y: d.y, elem: 'moc' }); }
+  burstDecoy(d) { d.dead = true; d.deadT = 9; for (const t of this.foes(d)) if (Math.abs(t.x - d.x) < 74 && Math.abs(t.y - d.y) < 80) this.applyHit(d.owner, t, { mul: d.boom, kb: 160, lift: 160, stun: .4, status: 'doc', statusT: 3, dir: Math.sign(t.x - d.x) || 1 }); this.emit('burst', { x: d.x, y: d.y, elem: 'moc', a: d }); }
   clampX(a, x) { const l = a.team === 1 || a.free ? 0 : this.gateL, r = a.team === 1 || a.free ? this.layout.w : this.gateR; return clamp(x, l + 14, r - 14); }
 
   /* ---- vật lý ---- want: vận tốc mong muốn; null = giữ đà */
@@ -171,7 +171,7 @@ export class World {
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i]; s.t += DT; s.life -= DT; s.px = s.x; s.py = s.y; if (s.g) s.vy += s.g * DT; s.x += s.vx * DT; s.y += s.vy * DT; let kill = s.life <= 0 || s.x < -40 || s.x > this.layout.w + 40;
       if (!s.noGround && !s.pierce && s.y > this.groundAt(s.x)) { kill = true; this.emit('spark', { x: s.x, y: s.y }); }
-      if (!kill) for (const t of this.actors) { if (t.team === s.team || t.dead || s.seen.has(t.uid)) continue; if (Math.abs(t.x - s.x) > t.w / 2 + s.r || s.y < t.y - t.h - s.r || s.y > t.y + s.r) continue; const D = t.kind === 'hero' && DATA.sects[t.sect]; if (D?.parry && !s.pierce && t.act && (t.act.k[0] === 'a' || t.act.k === 's2') && t.face === -(Math.sign(s.vx) || 1) && this.rnd() < D.parry) { kill = true; this.emit('parry', { x: s.x, y: s.y, t }); break; } const ok = this.applyHit(s.src, t, { mul: s.mul, kb: s.kb, lift: s.lift, stun: s.stun, status: s.status, statusT: s.statusT, dot: s.dot, dir: Math.sign(s.vx) || 1, shot: 1 }); if (ok) { s.seen.add(t.uid); if (!s.pierce) { kill = true; break; } } }
+      if (!kill) for (const t of this.actors) { if (t.team === s.team || t.dead || s.seen.has(t.uid)) continue; if (Math.abs(t.x - s.x) > t.w / 2 + s.r || s.y < t.y - t.h - s.r || s.y > t.y + s.r) continue; const D = t.kind === 'hero' && DATA.sects[t.sect]; if (D?.parry && !s.pierce && t.act && (t.act.k[0] === 'a' || t.act.k === 's2') && t.face === -(Math.sign(s.vx) || 1) && this.rnd() < D.parry) { kill = true; this.emit('parry', { x: s.x, y: s.y, t }); break; } const ok = this.applyHit(s.src, t, { by: s.kind, mul: s.mul, kb: s.kb, lift: s.lift, stun: s.stun, status: s.status, statusT: s.statusT, dot: s.dot, dir: Math.sign(s.vx) || 1, shot: 1 }); if (ok) { s.seen.add(t.uid); if (!s.pierce) { kill = true; break; } } }
       if (kill) this.shots.splice(i, 1);
     }
   }
@@ -183,7 +183,7 @@ export class World {
       if (!z.fired && z.t >= z.delay) {
         const W = z.w || z.r, H = z.h || 70; let any = false;
         for (const t of this.actors) { if (t.team === z.team || t.dead) continue; if (Math.abs(t.x - z.x) > W + t.w / 2 || t.y < z.y - H || t.y - t.h > z.y + 14) continue; any = true; if (z.kind === 'bay' && z.fired) break; this.applyHit(z.src, t, { slowT: z.slowT, mul: z.mul, kb: z.kb, lift: z.lift, stun: z.stun, status: z.status, statusT: z.statusT, dot: z.dot, dir: Math.sign(t.x - z.x) || 1, zone: 1 }); }
-        if (z.kind === 'bay') { if (any) { z.life = 0; this.emit('burst', { x: z.x, y: z.y, elem: 'moc', small: 1 }); } } else { z.fired = true; this.emit('zone', { z, x: z.x, y: z.y }); }
+        if (z.kind === 'bay') { if (any) { z.life = 0; this.emit('burst', { x: z.x, y: z.y, elem: 'moc', small: 1, a: z.src }); } } else { z.fired = true; this.emit('zone', { z, x: z.x, y: z.y }); }
       }
       if (z.t >= (z.life || z.delay + .3) || z.life === 0) this.zones.splice(i, 1);
     }
@@ -199,7 +199,7 @@ export class World {
     const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; let scale = this.pvp ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) : 1; if (this.cheat.onehit && src.me) scale = 1e4;
     const heat = src.kind === 'hero' && t.st.bong > 0 ? 1 + (DATA.sects[src.sect].burn || 0) : 1, r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul * heat, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale: scale * ward, rnd: this.rnd }); if (sure) src.sure = 0;
     this.hurt(t, r.dmg, src); t.flash = .1;
-    this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit });
+    this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit, by: o.by });
     if (src.kind === 'hero') { this.addRage(src, R.rageHit * (o.shot ? .55 : 1)); const L = bonus(src, 'leech'); if (L > 0 && !src.dead) src.hp = Math.min(src.maxHp, src.hp + r.dmg * L); } if (t.kind === 'hero') this.addRage(t, R.rageHurt);
     if (t.dead) return true;
     const armor = t.guard > 0 || t.act?.m?.armor || t.kind === 'boss' || (t.weight > 2 && !o.heavy && (o.stun || 0) < .4);

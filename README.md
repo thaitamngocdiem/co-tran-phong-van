@@ -2,7 +2,7 @@
 
 Game kiếm hiệp pixel 2D nhìn ngang, chơi trên trình duyệt điện thoại (ưu tiên) và PC.
 
-- **3 môn phái:** Thiên Vương (họa kích), Đường Môn (ám khí và nỏ), Nga Mi (kiếm). Mỗi phái có combo 3 đòn, 4 chiêu và đòn đánh trên ngựa. Ai cũng khởi đầu từ tân thủ.
+- **4 môn phái:** Thiên Vương (hệ Kim, họa kích), Đường Môn (hệ Mộc, ám khí và nỏ), Nga Mi (hệ Thủy, kiếm), Cái Bang (hệ Hỏa, bổng). Mỗi phái có combo 3 đòn, 4 chiêu và đòn đánh trên ngựa. Ai cũng khởi đầu từ tân thủ.
 - **3 vùng đất:** Phế Trấn, Thạch Động Thiên Phật, Cổ Tháp Ốc Đảo.
 - **4 chế độ:** Đi ải (12 màn, 3 boss), Tháp thử thách vô tận, Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
 - **Trang bị:** 5 ô, 5 bậc, 4 phẩm chất. Áo và vũ khí đổi hình nhân vật. Cường hóa tới +10, thay món mới thì cấp cường hóa đi theo.
@@ -69,9 +69,9 @@ src/combat   mô phỏng trận đấu, không phụ thuộc trình duyệt
 src/ai       quái, boss, bot
 src/core     lưu, túi đồ, nhiệm vụ, tải hình, phím bấm
 src/modes    đi ải, tháp, tỷ võ, chiến trường, hướng dẫn
-src/render   vẽ cảnh và hiệu ứng
+src/render   vẽ cảnh, hiệu ứng chiêu từng phái (skillfx.js)
 src/ui       HUD và menu        src/admin   bảng Admin
-tools/bake   xưởng dựng quái    tools/*.py  nhân vật, vũ khí, nền và mặt đất
+tools/bake   xưởng dựng quái và hiệu ứng (three.js)    tools/*.py  nhân vật, vũ khí, nền và mặt đất
 ```
 
 ```bash
@@ -80,7 +80,9 @@ npm install && npm run e2e      # chơi thử bằng thao tác thật, cần Pla
 node tests/balance.mjs 200      # cân bằng phái
 node tests/progress.mjs ngami   # Auto đi từ tân thủ tới boss cuối rồi leo tháp
 npm run bake mangxa             # dựng lại quái
-npm run sheets                  # dựng lại ba phái từ sheet gốc
+npm run sheets                  # dựng lại bốn phái từ sheet gốc
+npm run bake fx_caibang         # dựng lại hiệu ứng chiêu của một phái (fx = đòn cơ bản, trạng thái)
+python3 tools/fxview.py fx_caibang .shots/fx.png   # xem từng khung hiệu ứng
 ```
 
 `.claude/skills` chép từ [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0, bản `1963ef1`), chỉ dùng khi phát triển. Nguồn gốc hình và chữ ghi ở `assets/asset-manifest.json`.

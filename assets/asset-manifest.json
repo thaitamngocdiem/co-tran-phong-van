@@ -2,9 +2,14 @@
  "note": "Nguồn gốc hình ảnh. Không dùng hình cắt từ game khác.",
  "assets": [
   {
-   "files": "sprites/*.png của quái, boss và fx.png",
+   "files": "sprites/*.png của quái, boss",
    "source": "Dựng khối bằng code trong tools/bake, xuất pixel",
    "license": "Thuộc dự án"
+  },
+  {
+   "files": "sprites/fx.png, fx_{thienvuong,duongmon,ngami,caibang}.png",
+   "source": "Hiệu ứng dựng bằng shader three.js trong tools/bake/fx.js và vfx.js, xuất pixel. Đầu rồng (tools/bake/rong_*.png) cắt từ ảnh bổng bậc 4, 5 của chủ dự án",
+   "license": "Thuộc dự án; đầu rồng theo điều khoản dịch vụ AI của chủ dự án"
   },
   {
    "files": "sprites/{thienvuong,duongmon,ngami,caibang,ride_*}_ao*.png",

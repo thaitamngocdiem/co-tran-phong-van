@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bảng xem nhanh ba phái x năm bậc: python3 tools/sheetboard.py <out.png>"""
+"""Bảng xem nhanh bốn phái x năm bậc: python3 tools/sheetboard.py <out.png>"""
 import json, glob, os, sys
 from PIL import Image, ImageDraw, ImageFont
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/sprites/'); C = {}; Z = 3

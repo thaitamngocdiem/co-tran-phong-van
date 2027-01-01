@@ -1,26 +1,13 @@
 // Hiệu ứng đòn đánh: vệt chém, tia trúng, phi tiêu, kiếm khí, hoa sen...
 import { pack, rng } from './core.js';
+import { basics } from './vfx.js';
 const mk = (w, h, fn) => { const im = new ImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = fn(x, y); if (!c) continue; const q = (y * w + x) * 4; im.data[q] = c[0]; im.data[q + 1] = c[1]; im.data[q + 2] = c[2]; im.data[q + 3] = c[3] ?? 255; } return im; };
 const hx = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const ramp = (cols, v, x, y) => { const n = cols.length, b = (((x & 1) * 2 + ((x ^ y) & 1)) / 4 - .37) * .7; return cols[Math.max(0, Math.min(n - 1, Math.round(v * (n - 1) + b)))]; };
 const PAL = { kim: ['#6a3a08', '#c8821c', '#f6cf62', '#fff3b8', '#ffffff'], thuy: ['#17325e', '#3c78c8', '#8cc8f4', '#dcf4ff', '#ffffff'], moc: ['#123a2a', '#2c8a5c', '#7ee0a0', '#dcffe0', '#ffffff'], hoa: ['#5a1408', '#c8401c', '#ff9a3c', '#ffe49a', '#ffffff'], tho: ['#2a1a10', '#7a5a3a', '#c8a878', '#f0e0b8', '#ffffff'], mau: ['#3a0408', '#8a0c14', '#d2202a', '#ff8a78', '#ffffff'] };
 export function bakeFx() {
   const F = [], add = (anim, n, img, ox, oy) => F.push({ anim, n, img, ox, oy });
-  for (const [k, p] of Object.entries(PAL)) {
-    const C = p.map(hx);
-    // vệt chém lưỡi liềm: quét từ sau-trên xuống trước
-    for (let f = 0; f < 5; f++) { const a0 = 1.9 - f * .18, a1 = Math.max(-1.1, 1.0 - f * .75), fade = f < 3 ? 1 : 1 - (f - 2) * .34; add('chem_' + k, f, mk(130, 110, (x, y) => { const dx = x - 50, dy = (55 - y) * 1.18, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (a > a0 || a < a1) return; const t = (a - a1) / (a0 - a1), R = 58, th = 25 * Math.sin(Math.min(1, (1 - t) * 1.25 + .06) * Math.PI * .5) * (1 - t) ** .55 * fade, d = R - r; if (d < 0 || d > th) return; const v = 1 - d / th; if (f > 2 && ((x * 7 + y * 13) % 10) / 10 > fade + v * .3) return; return ramp(C, .15 + v * .95 * (1 - t * .5), x, y); }), 50, 55); }
-    // vệt đâm ngang
-    for (let f = 0; f < 4; f++) { const L = [60, 104, 110, 100][f], w = [8, 11, 7, 3][f]; add('dam_' + k, f, mk(120, 34, (x, y) => { const s = f > 1 ? (f - 1) * 26 : 0; if (x < s || x > L) return; const t = (x - s) / (L - s), h = w * Math.sin(Math.min(1, t * 1.05) * Math.PI) ** .6 * (.35 + t * .8), d = Math.abs(y - 17); if (d > h) return; return ramp(C, 1.05 - d / h * .85, x, y); }), 10, 17); }
-    // tia trúng đòn
-    for (let f = 0; f < 5; f++) { const r = rng(4), rays = Array.from({ length: 9 }, (_, i) => [i / 9 * 6.283 + r() * .5, 14 + r() * 20, 2 + r() * 2.4]); add('trung_' + k, f, mk(84, 84, (x, y) => { const dx = x - 42, dy = y - 42, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), g = [.45, 1, 1.12, 1.2, 1.25][f], inn = [0, 0, .35, .62, .84][f]; if (d < [9, 11, 7, 3, 0][f]) return ramp(C, 1.1 - d / 14, x, y); for (const [b, L, w] of rays) { let e = Math.abs(((a - b + 9.4248) % 6.2832) - 3.1416); const l = d * Math.cos(e), q = d * Math.sin(e), T = L * g; if (e < 1.2 && l < T && l > T * inn && q < w * (1 - l / T) * 1.4 + .4) return ramp(C, 1 - l / T * .7, x, y); } }), 42, 42); }
-    // vòng xoáy quanh người
-    for (let f = 0; f < 6; f++) { const ph = f / 6 * 6.283; add('xoay_' + k, f, mk(170, 60, (x, y) => { const dx = (x - 85) / 80, dy = (y - 30) / 24, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); let t = ((ph - a) % 6.283 + 6.283) % 6.283; t = Math.min(t, (t + 3.1416) % 6.283); const w = .34 * (1 - t / 3) ; if (t > 2.7 || r > 1 || r < 1 - w) return; return ramp(C, 1.05 - t / 3 - (1 - r) * .5, x, y); }), 85, 30); }
-    // luồng khí bay
-    for (let f = 0; f < 3; f++) add('khi_' + k, f, mk(56, 64, (x, y) => { const dx = x - 8 + (f - 1), dy = (y - 32) / 1.05, r = Math.hypot(dx, dy); const x0 = Math.hypot(dx + 17, dy * .92); if (r < 30 && x0 > 34 && dx > 0) { const v = (x0 - 34) / 13; return ramp(C, .25 + v * .9, x, y); } if (dx > -8 && dx < 20 && ((y * 5 + f * 3) % 11) < 2 && Math.abs(dy) < 20 && x0 > 24) return ramp(C, .4, x, y); }), 22, 32);
-    // cột khí bùng lên
-    for (let f = 0; f < 5; f++) add('cot_' + k, f, mk(70, 110, (x, y) => { const h = [40, 90, 108, 100, 80][f], w = [16, 24, 22, 14, 6][f], t = (110 - y) / h; if (t > 1 || t < 0) return; const d = Math.abs(x - 35 + Math.sin(y * .2 + f) * 2), W = w * (1 - t * .75) * (1 + .22 * Math.sin(y * .5 + x)); if (d > W) return; if (f > 2 && (x * 7 + y * 11) % 5 < f - 1) return; return ramp(C, 1.1 - d / W * .8 - t * .3, x, y); }), 35, 109);
-  }
+  basics(add); // vệt chém, đâm, tia trúng, vòng xoáy, luồng khí, cột khí theo hệ và các trạng thái: dựng bằng shader ở vfx.js
   const G = PAL.moc.map(hx), W = PAL.thuy.map(hx), K = PAL.kim.map(hx), H = PAL.hoa.map(hx);
   for (let f = 0; f < 4; f++) add('phitieu', f, mk(17, 17, (x, y) => { const a = f / 4 * 1.571, dx = (x - 8) * Math.cos(a) - (y - 8) * Math.sin(a), dy = (x - 8) * Math.sin(a) + (y - 8) * Math.cos(a), ax = Math.abs(dx), ay = Math.abs(dy); if (Math.hypot(dx, dy) < 1.6) return [18, 10, 8]; if (Math.min(ax, ay) * 3.2 + Math.max(ax, ay) < 7.8) return ax > ay ? [220, 240, 228] : [150, 190, 172]; if (Math.min(ax, ay) * 3 + Math.max(ax, ay) < 9.4) return [18, 10, 8]; }), 8, 8);
   add('cham', 0, mk(16, 5, (x, y) => { const d = Math.abs(y - 2); if (d === 0) return x > 9 ? [240, 255, 240] : G[2]; if (d === 1 && x > 3 && x < 13) return G[1]; }), 8, 2);
@@ -36,5 +23,5 @@ export function bakeFx() {
   // trống đồng xu, bình máu
   for (let f = 0; f < 4; f++) add('xu', f, mk(11, 11, (x, y) => { const w = [4.6, 3.2, 1.2, 3.2][f], d = Math.hypot((x - 5) / w * 4.6, y - 5); if (d < 3.4) return Math.abs(x - 5) < 1 && Math.abs(y - 5) < 1.5 && w > 2 ? [90, 50, 10] : [255, 222, 110]; if (d < 4.7) return [190, 126, 30]; if (d < 5.6) return [60, 30, 8]; }), 5, 5);
   add('binh', 0, mk(13, 16, (x, y) => { const dx = x - 6, dy = y - 10, d = Math.hypot(dx, dy); if (y < 5 && Math.abs(dx) < 3) return y < 2 ? [140, 90, 60] : [230, 220, 210]; if (d < 4.4) return dx < -1 && dy < 0 ? [255, 150, 140] : [214, 40, 50]; if (d < 5.6) return [40, 12, 12]; }), 6, 15);
-  return pack(F, 1024);
+  return pack(F, 2048);
 }
