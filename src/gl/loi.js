@@ -7,9 +7,16 @@ export function mo(canvas) {
 }
 const DAU = '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;\n';
 function shader(loai, ma, ten) { const s = gl.createShader(loai); gl.shaderSource(s, DAU + ma); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { const e = gl.getShaderInfoLog(s), L = (DAU + ma).split('\n'), n = +(/0:(\d+)/.exec(e)?.[1] || 1); throw new Error(`Shader ${ten}: ${e}\n${L.slice(Math.max(0, n - 2), n + 1).join('\n').slice(0, 900)}`); } return s; }
+/** dịch trước, hỏi sau: không bắt máy đứng chờ. xong() trả về true khi dùng được; hỏng thì bỏ hẳn */
+export function ctCho(vs, fs, ten = '') {
+  const E = gl.getExtension('KHR_parallel_shader_compile'), s = (l, m) => { const q = gl.createShader(l); gl.shaderSource(q, DAU + m); gl.compileShader(q); return q; }, p = gl.createProgram(), a = s(gl.VERTEX_SHADER, vs), b = s(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); let c = null, hong = false;
+  return { xong() { if (c) return true; if (hong || !gl) return false; if (E && !gl.getProgramParameter(p, E.COMPLETION_STATUS_KHR)) return false; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { hong = true; console.error(`Shader ${ten}: ${gl.getShaderInfoLog(b) || gl.getProgramInfoLog(p)}`); return false; } c = gan(p); return true; }, dung() { gl.useProgram(p); return c.u; } };
+}
 /** chương trình; u.ten(...) đặt uniform theo kiểu đã khai báo, tự nhớ đơn vị ảnh */
 export function ct(vs, fs, ten = '') {
-  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, vs, ten + ' vs')); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs, ten + ' fs')); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`Ghép ${ten}: ` + gl.getProgramInfoLog(p));
+  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, vs, ten + ' vs')); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs, ten + ' fs')); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`Ghép ${ten}: ` + gl.getProgramInfoLog(p)); return gan(p);
+}
+function gan(p) {
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), u = {}; let tu = 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''), l = gl.getUniformLocation(p, a.name), T = a.type; if (T === gl.SAMPLER_2D || T === gl.SAMPLER_2D_ARRAY) { const un = tu++, loai = T === gl.SAMPLER_2D ? gl.TEXTURE_2D : gl.TEXTURE_2D_ARRAY; gl.useProgram(p); gl.uniform1i(l, un); u[k] = t => { gl.activeTexture(gl.TEXTURE0 + un); gl.bindTexture(loai, t); }; } else u[k] = { [gl.FLOAT]: a.size > 1 ? v => gl.uniform1fv(l, v) : x => gl.uniform1f(l, x), [gl.INT]: x => gl.uniform1i(l, x), [gl.FLOAT_VEC2]: a.size > 1 ? v => gl.uniform2fv(l, v) : (x, y) => gl.uniform2f(l, x, y), [gl.FLOAT_VEC3]: a.size > 1 ? v => gl.uniform3fv(l, v) : (x, y, z) => x.length ? gl.uniform3fv(l, x) : gl.uniform3f(l, x, y, z), [gl.FLOAT_VEC4]: a.size > 1 ? v => gl.uniform4fv(l, v) : (x, y, z, w) => x.length ? gl.uniform4fv(l, x) : gl.uniform4f(l, x, y, z, w) }[T] || (() => {}); }
   const trong = () => {}; return { p, u: new Proxy(u, { get: (o, k) => o[k] || trong }), dung() { gl.useProgram(p); return this.u; } };
 }

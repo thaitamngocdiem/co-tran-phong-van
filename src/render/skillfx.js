@@ -48,13 +48,13 @@ export function slam(sc, e) {
 }
 /** hiệu ứng kéo dài gắn với người: vẽ sau lưng (front = false) hoặc trước mặt */
 export function aura(sc, g, a, x, y, t, front) {
-  if (a.dead || a.stealth > 0) return; const s = a.st, dz = a.uid * .37; if (a.kind === 'hero') {
+  if (a.dead || a.stealth > 0) return; sc.gsM = a === sc.w.mode?.me || a.kind === 'boss' ? 1 : .5; const s = a.st, dz = a.uid * .37; if (a.kind === 'hero') {
     const S = a.sect, k = 'fx_' + S, w = sc.w, n = an => count(k, an), A = dim(a), K = big(a), c = a.act;
     if (img[k]) {
       if (!front && a.eye > w.time) sc.spr(g, k, 'an', t * 10 % n('an'), x, y + 1, false, .75 * A, img[k], K * .82);
       if (front && a.ho > w.time) sc.spr(g, k, 'hothe', (t * 12 + dz) % n('hothe'), x, y + 4, false, .8 * A, img[k], 1);
       if (!front && a.drunk > w.time) sc.spr(g, k, 'say', (t * 13 + dz) % n('say'), x, y + 2, false, .8 * A, img[k], K);
-      if (c?.m?.spin && c.t < c.m.spin) { const sz = K * Math.min(1, .45 + c.t * 3), sd = front ? 't' : 's'; if (!front && !view.gon) light(g, x, y - 8, 110, LUM[a.elem], .55); sc.spr(g, k, 'loc_' + sd, t * 22 % n('loc_s'), x, y + 4, false, front ? .84 * A : A, img[k], sz); if (S === 'thienvuong' && tier(a) >= 4) sc.spr(g, k, 'rong_' + sd, t * 15 % 12, x, y + 4, false, 1, img[k], sz); }
+      if (c?.m?.spin && c.t < c.m.spin) { const sz = K * Math.min(1, .45 + c.t * 3), sd = front ? 't' : 's'; if (!front && !view.gon && !sc.gs) light(g, x, y - 8, 110, LUM[a.elem], .55); sc.spr(g, k, 'loc_' + sd, t * 22 % n('loc_s'), x, y + 4, false, front ? .84 * A : A, img[k], sz); if (S === 'thienvuong' && tier(a) >= 4) sc.spr(g, k, 'rong_' + sd, t * 15 % 12, x, y + 4, false, 1, img[k], sz); }
     }
     if (front && a.eye > w.time) sc.spr(g, 'fx', 'mat', t * 8 % 4, x, y - 104 + Math.round(Math.sin(t * 3) * 2), false);
   }
@@ -65,7 +65,7 @@ export function aura(sc, g, a, x, y, t, front) {
 const Tl = new Map(); function tail(c) { let m = Tl.get(c); if (!m) { m = document.createElement('canvas'); m.width = 40; m.height = 3; const g = m.getContext('2d'); g.fillStyle = c; for (let i = 0; i < 40; i++) { g.globalAlpha = (i / 40) ** 1.4 * .8; g.fillRect(i, i > 22 ? 0 : 1, 1, i > 22 ? 3 : 1); } Tl.set(c, m); } return m; }
 /** đạn: trả về true nếu đã vẽ. Ám khí có đuôi sáng, kiếm khí Nga Mi có hình riêng */
 export function shot(sc, g, s, x, y, t) {
-  const k = 'fx_' + s.src?.sect, q = s.src ? tier(s.src) : 3; if (s.kind === 'khi' && s.src?.sect === 'ngami' && img[k]) { sc.spr(g, k, 'kiemkhi', t * 16 % count(k, 'kiemkhi'), x, y, s.vx < 0, dim(s.src), img[k], big(s.src) * .86); return true; }
+  sc.gsM = !s.src || s.src === sc.w.mode?.me || s.src.kind === 'boss' ? 1 : .6; const k = 'fx_' + s.src?.sect, q = s.src ? tier(s.src) : 3; if (s.kind === 'khi' && s.src?.sect === 'ngami' && img[k]) { sc.spr(g, k, 'kiemkhi', t * 16 % count(k, 'kiemkhi'), x, y, s.vx < 0, dim(s.src), img[k], big(s.src) * .86); return true; }
   if (s.kind === 'khi' && s.src?.sect === 'vodang' && img[k]) { sc.spr(g, k, 'kiem' + Math.min(3, (s.n || 0) + 1), t * 16 % 8, x, y, s.vx < 0, dim(s.src), img[k], big(s.src)); return true; }
   if (s.kind === 'phitieu' || s.kind === 'cham') { const v = Math.hypot(s.vx, s.vy), L = Math.min(s.t * v, s.kind === 'cham' ? 16 + q * 3 : 18 + q * 5) | 0; if (L > 4) { g.save(); g.translate(x, y); g.rotate(Math.atan2(s.vy, s.vx)); g.globalAlpha = DIM[q]; g.drawImage(tail(s.kind === 'cham' ? '#ffd0dc' : TRAIL[q - 1]), 0, 0, 40, 3, -L, -1, L, q >= 3 ? 3 : 2); g.restore(); } } return false;
 }

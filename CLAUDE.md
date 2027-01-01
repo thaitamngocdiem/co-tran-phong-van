@@ -20,7 +20,7 @@ For any game-development task, load the `router` skill first and follow the skil
 - Đòn đánh thường không được kéo nhân vật đi: `step` tối đa 10 và chỉ có tác dụng khi có địch trước mặt. Lướt chỉ ở nút Lướt và chiêu lướt.
 - Choáng, đóng băng đi qua `afflict()` để ăn kháng dần (`drWin`, `dr2`, `dr3`); boss chỉ khựng.
 - Nhiều dòng mã rất dài: chú thích giữa dòng phải dùng `/* */`, dùng `//` sẽ nuốt phần mã phía sau.
-- Hiệu ứng chiêu: shader three.js ở `tools/bake/vfx.js`, `npm run bake fx_<phái>` xuất sprite sheet (cần Python để nén). Game chỉ phát lại bằng Canvas, không tải three.js. Đặt hiệu ứng ở `src/render/skillfx.js`; độ mạnh theo bậc vũ khí. Vùng đỏ báo đòn luôn vẽ trên hiệu ứng. Đụng tới phần vẽ thì chạy riêng `npm run e2e war` (mỗi khung dưới 16 ms khi CPU chậm 4 lần).
+- Hiệu ứng chiêu: shader three.js ở `tools/bake/vfx.js`, `npm run bake fx_<phái>` xuất sprite sheet (cần Python để nén). Cách vẽ cũ phát lại các tấm đó bằng Canvas. Máy vẽ WebGL chạy thẳng shader (`src/gl/chieu.js`): sửa `vfx.js` xong thì chạy `node tools/bake/chieu.mjs` để sinh lại `src/gl/chieuma.js` và `assets/hd/chieu_*.webp`. Hiệu ứng đi qua `Scene.spr()`; khi `sc.gs` được đặt thì gom cho WebGL thay vì vẽ Canvas. Của mình và boss vẽ rực (`manh` = 1), của người khác gọn. Đặt hiệu ứng ở `src/render/skillfx.js`; độ mạnh theo bậc vũ khí. Vùng đỏ báo đòn luôn vẽ trên hiệu ứng. Đụng tới phần vẽ thì chạy riêng `npm run e2e war` (mỗi khung dưới 16 ms khi CPU chậm 4 lần).
 - Bản lưu có phiên bản (`save.js`, hiện là 4): đổi cấu trúc thì tăng `v` và viết chuyển đổi trong `clean()`, không làm mất tiến trình cũ.
 - Tỷ võ và chiến trường không tính cấp, trang bị, cây kỹ năng.
 - Hỏi chủ dự án trước khi thêm tính năng ngoài yêu cầu.
