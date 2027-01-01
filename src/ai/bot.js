@@ -19,7 +19,7 @@ function threat(w, a) {
   for (const t of w.actors) if (t.team !== a.team && t.kind === 'mob' && t.ai?.s === 'wind' && t.ai.T - t.ai.t < .28 && Math.abs(t.x - a.x) < 120 && Math.abs(t.y - a.y) < 60) return { id: t.ai, x: t.x, t: .2, w: 70 };
   return null;
 }
-const LIKES = { thienvuong: { near: 62, min: 0 }, ngami: { near: 48, min: 0 }, duongmon: { near: 235, min: 120 }, caibang: { near: 54, min: 0 } };
+const LIKES = { thienvuong: { near: 84, min: 0 }, ngami: { near: 70, min: 0 }, duongmon: { near: 235, min: 120 }, caibang: { near: 76, min: 0 } };
 
 export function makeBot(level = 'caothu') {
   const M = { think: 0, seen: null, seenT: 0, act: null, last: '', note: '', side: 1, sideT: 0, hold: 0 };
@@ -40,7 +40,7 @@ export function makeBot(level = 'caothu') {
     if (k === 'atk') { M.hold -= DT; if (ax < reach(a, S) + tg.w * .5 && Math.abs(dy) < 64) { c.mx = Math.sign(dx) === a.face ? 0 : dir * .2; c.atkHeld = true; M.note = 'đánh'; if (L.min && ax < L.min * .6 && !M.stunned) c.mx = -dir; return; } if (M.hold <= 0) M.act = null; }
     // giữ cự ly
     if (L.min && ax < L.min && !M.stunned) { M.note = 'lùi'; const wall = a.x - dir * 60 < w.gateL + 20 || a.x - dir * 60 > w.gateR - 20; c.mx = wall ? dir : -dir; if (wall && a.ground) c.jump = true; c.jumpHeld = true; if (!(a.cd.dash > 0) && ax < 86 && (wall || w.rnd() < P.dodge * .12)) c.dash = true; return; }
-    if (ax > L.near * .9 || Math.abs(dy) > 44) { M.note = 'áp sát'; steer(w, a, tg.x - dir * L.near * .5, tg.y, c, 8); if (ax > 230 && ax < 420 && P.aggro > .7 && !(a.cd.dash > 0) && !L.min && w.rnd() < .02) c.dash = true; return; }
+    if (ax > L.near * .9 || Math.abs(dy) > 44) { M.note = 'áp sát'; steer(w, a, tg.x - dir * L.near * .5, tg.y, c, 8); return; }
     if (M.sideT <= 0) { M.sideT = .3 + w.rnd() * .6; M.side = w.rnd() < P.aggro ? 1 : -1; } c.mx = M.side > 0 ? 0 : -dir; M.note = 'dò'; if (M.side > 0) a.face = dir;
   };
   brain.M = M; brain.level = level; return brain;

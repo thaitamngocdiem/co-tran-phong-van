@@ -263,9 +263,27 @@ def anchor(name, f, ba):
     hair = ba & (((v < .34) if name != 'duongmon' else ((h > 110) & (h < 175) & (s > .2)))); hy, hx_ = np.where(hair & (np.indices(ba.shape)[0] < y0 + (y1 - y0) * .5)); sk2 = np.where(ba & sk & (np.indices(ba.shape)[0] < y0 + (y1 - y0) * .55))[1]
     return float(np.median(sk2)) - 6 - HEADDX[name].get(f['r'], 0), y1
 
-def bake(sect):
+# sheet Nga Mi cưỡi ngựa vẽ người to gần gấp rưỡi so với ngựa: thu nhỏ dần từ hông lên đầu, ngựa và vạt áo phủ lưng ngựa giữ nguyên
+THU = .8
+def slim(f, body, ba, orig, E, hide):
+    H, W = ba.shape; hip = 88 if f['r'] == 2 else 91; cx = 71.; yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    edge = np.interp(yy, [0, 36, 46, 60, 74, hip], [200, 97, 95, 90, 92, 91]); tail = (yy > 74) & (xx < 43); rider = ba & (xx <= edge) & (yy < hip) & ~tail; horse = ba & ~rider
+    kx = lambda y: THU + (1 - THU) * np.clip((y - (hip - 24)) / 24, 0, 1) ** 1.5 # bề ngang: vai và đầu thu hết cỡ, tới hông thì về nguyên
+    sy = hip - (hip - yy) / THU; sx = cx + (xx - cx) / kx(sy); top = yy < hip; x0 = np.floor(sx).astype(int); y0 = np.floor(sy).astype(int); fx, fy = sx - x0, sy - y0; col = np.zeros((H, W, 3)); wt = np.zeros((H, W))
+    for dy, dx, w in ((0, 0, (1 - fx) * (1 - fy)), (0, 1, fx * (1 - fy)), (1, 0, (1 - fx) * fy), (1, 1, fx * fy)):
+        Y, X = y0 + dy, x0 + dx; ok = top & (Y >= 0) & (Y < H) & (X >= 0) & (X < W); Y, X = np.clip(Y, 0, H - 1), np.clip(X, 0, W - 1); w = w * ok * rider[Y, X]; col += body[Y, X] * w[..., None]; wt += w
+    new = wt > .5; out = body.astype(float).copy(); al = horse.copy()
+    for y in range(58, hip): # chỗ người vừa rời ra: kéo dài bờm và ức ngựa sang
+        h = np.where(horse[y] & (xx[y] > 80))[0]; n = np.where(new[y])[0]
+        if len(h) and len(n) and h[0] - n[-1] in range(2, 14): q = body[y, min(W - 1, h[0] + 3)]; out[y, n[-1] + 1:h[0] + 2] = q; al[y, n[-1] + 1:h[0]] = True
+    out[new] = col[new] / wt[new][:, None]; al |= new; lb, zb = label(al); al &= np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 220]); f = {**f, 'rgb': out.clip(0, 255).astype(np.uint8), 'a': al}
+    if E is not None: c, t = E; c2 = np.array([cx + (c[0] - cx) * float(kx(c[1])), hip - (hip - c[1]) * THU]) if c[1] < hip else c; E = (c2, c2 + (t - c))
+    return f, f['rgb'], al, np.zeros_like(orig), E, hide
+
+def bake(sect, part=None):
     T = tiers(sect)
     for name, acts, size, org in ((sect, ANIM[sect], (210, 170), (105, 128)), ('ride_' + sect, RIDE[sect], (220, 190), (110, 160))):
+        if part and name != part: continue
         ride = name.startswith('ride_'); F = {f"{f['r']}.{f['c']}": f for f in frames(name)}
         if name == 'duongmon': F['quat'] = {**F['4.6'], 'quat': True}
         if name == 'ngami': g = next(f for f in frames('ride_ngami') if (f['r'], f['c']) == (1, 1)); F['9.1'] = {**g, 'r': 9, 'c': 1, 'k': 120 / 113}
@@ -276,7 +294,7 @@ def bake(sect):
                 if '^' in tok: tok, l = tok.split('^'); lift = float(l)
                 rot = 0
                 if '@' in tok: tok, r = tok.split('@'); rot = float(r)
-                if tok not in cache: cache[tok] = (F[tok], *split(name, F[tok]))
+                if tok not in cache: cache[tok] = (F[tok], *split(name, F[tok])); cache[tok] = slim(*cache[tok]) if name == 'ride_ngami' else cache[tok]
                 for look in looks:
                     f, body, ba, orig, E, hide = cache[tok]; ax, ay = anchor(name, f, ba)
                     col = dress(name, body, look, tok); al = ba.copy()
@@ -301,7 +319,7 @@ def weapon(sect, name, k, f, T, t, orig, E, hide):
         if GIU_VU_KHI_TRONG_SHEET and sect != 'duongmon': out[P:P + H, P:P + W] = orig; return Pad(out)
         if sect != 'duongmon' and not ride: al = (xx - c[0]) * u[0] + (yy - c[1]) * u[1]; ae = abs((xx - c[0]) * -u[1] + (yy - c[1]) * u[0]); q = orig.astype(np.float32).copy(); q[(ae < 10) | ((al > L - 62) & (ae < 32)) | skin, 3] = 0; lb, zb = label(q[..., 3] > 0); q[~np.isin(lb, [i for i in range(1, len(zb)) if zb[i] >= 60]), 3] = 0; out[P:P + H, P:P + W] = q # chỉ giữ vệt chém, tia sét vẽ liền trong sheet
     ay, L0 = T['moc'][t - 1]; z = L / L0
-    if sect == 'ngami': z = min(1.02, max(z, .84)) if not ride else .9
+    if sect == 'ngami': z = min(1.02, max(z, .84)) if not ride else .8
     blit(out, trim(sect, T['chinh'][t - 1], ay, t, k), ay, c, u, z, min(1.2, max(1., z * 1.2)) if sect in ('thienvuong', 'caibang') else z, hide, 70 if sect == 'caibang' and t == 1 else 120); return Pad(out)
 def trim(sect, sp, ay, t, k):
     """bản cầm trên tay: bỏ tua và tia sáng nằm đè lên người, chỉ giữ sát thân vũ khí"""
@@ -342,4 +360,7 @@ def pack(key, fr, org, maxw=1024):
     im = Image.fromarray(at); q = im.convert('RGB').quantize(224, Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE).convert('RGB'); r = np.dstack([np.asarray(q), at[..., 3]]); r[at[..., 3] == 0] = 0; Image.fromarray(r).save(f'{OUT}/{key}.png', optimize=True); json.dump(meta, open(f'{OUT}/{key}.json', 'w'), separators=(',', ':'))
 
 if __name__ == '__main__':
-    for s in sys.argv[1:] or ('thienvuong', 'duongmon', 'ngami', 'caibang'): bake(s); print(s, 'xong')
+    from concurrent.futures import ProcessPoolExecutor # bộ đi bộ và bộ cưỡi ngựa không phụ thuộc nhau: mỗi nhân một việc
+    J = [(s.replace('ride_', ''), p) for s in sys.argv[1:] or ANIM for p in ((s,) if s.startswith('ride_') else (s, 'ride_' + s))]
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
+        for j, _ in zip(J, ex.map(bake, *zip(*J))): print(j[1], 'xong')

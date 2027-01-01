@@ -13,7 +13,7 @@ const rules = {
   dashSpeed: 470, dashTime: 0.22, dashCd: 1.1, dashInv: 0.2, rideMul: 1.9, mountTime: 0.35, rideAtk: 0.8, rideReach: 1.35, rideFall: 4, openS2: 3, openS3: 5, openS4: 8,
   defK: 220, variance: 0.1, elemBonus: 0.25, pvpDamage: 0.62, pvpHp: 1.6, critCap: 0.8,
   rageHit: 4, rageHurt: 3, rageKill: 8, stunGuard: 2.6, comboWindow: 0.45,
-  levelGrow: 0.07, mobGrow: 0.03, mobAtk: 0.022, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
+  levelGrow: 0.07, mobGrow: 0.03, mobAtk: 0.022, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, cloneMul: 0.08, cloneFoe: 0.22, cloneMax: 3, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
 };
 
 // Chiêu: box = [sau, dưới, trước, trên] tính từ chân; hits = thời điểm gây sát thương
@@ -22,9 +22,9 @@ const sects = {
     name: 'Thiên Vương', elem: 'kim', weapon: 'Phương thiên họa kích', style: 'Cận chiến, trâu bò, khống chế', desc: 'Đòn rộng và nặng. Lao thẳng vào đám đông, choáng rồi quét sạch.',
     hp: 6200, atk: 470, def: 90, crit: 0.14, critDmg: 1.85, acc: 0.92, eva: 0.04, speed: 158,
     moves: {
-      a1: { name: 'Trảm', mul: 0.84, dur: 0.36, hits: [0.13], box: [12, -4, 88, 84], kb: 50, lift: 0, stun: 0.24, fx: 'chem', step: 40 },
-      a2: { name: 'Đâm', mul: 1.0, dur: 0.36, hits: [0.13], box: [0, 6, 112, 58], kb: 80, lift: 0, stun: 0.24, fx: 'dam', step: 70 },
-      a3: { name: 'Bổ', mul: 1.7, dur: 0.52, hits: [0.26], box: [16, -8, 100, 104], kb: 200, lift: 250, stun: 0.42, fx: 'chem', step: 60, heavy: 1 },
+      a1: { name: 'Trảm', mul: 0.72, dur: 0.36, hits: [0.13], box: [12, -4, 98, 84], kb: 50, lift: 0, stun: 0.24, fx: 'chem', step: 8, clone: 2 },
+      a2: { name: 'Đâm', mul: 0.86, dur: 0.36, hits: [0.13], box: [0, 6, 126, 58], kb: 70, lift: 0, stun: 0.24, fx: 'dam', step: 10, clone: 2 },
+      a3: { name: 'Bổ', mul: 1.4, dur: 0.52, hits: [0.26], box: [16, -8, 122, 104], kb: 200, lift: 250, stun: 0.42, fx: 'chem', step: 10, heavy: 1, clone: 3 },
       s1: { name: 'Hoành Tảo', info: 'Xoay kích quét cả hai phía, đòn cuối hất tung.', cd: 6, mul: 0.8, dur: 0.62, hits: [0.12, 0.27, 0.44], box: [98, -6, 98, 74], kb: 120, lift: 330, stun: 0.42, fx: 'xoay', armor: 1 },
       s2: { name: 'Phá Trận', info: 'Lao xuyên hàng địch, gây choáng.', cd: 8, mul: 1.9, dur: 0.42, dash: 590, box: [6, 0, 70, 66], kb: 60, lift: 90, stun: 0.3, status: 'choang', statusT: 1.1, fx: 'dam', armor: 1 },
       s3: { name: 'Thiên Nhãn', info: 'Mở thiên nhãn: tăng chính xác, phòng thủ và công.', cd: 18, dur: 0.5, buffT: 8, buffAcc: 0.4, buffDef: 0.3, buffAtk: 0.15 },
@@ -33,10 +33,10 @@ const sects = {
   },
   duongmon: {
     name: 'Đường Môn', elem: 'moc', weapon: 'Ám khí và nỏ', style: 'Tầm xa, độc, đặt bẫy', desc: 'Giữ khoảng cách, rải độc và biến mất trước khi bị chạm tới.',
-    hp: 5300, atk: 440, def: 55, crit: 0.2, critDmg: 1.95, acc: 0.96, eva: 0.08, speed: 172,
+    hp: 5900, atk: 460, def: 70, crit: 0.2, critDmg: 1.95, acc: 0.96, eva: 0.08, speed: 172,
     moves: {
       a1: { name: 'Phi tiêu', mul: 0.66, dur: 0.32, hits: [0.12], shots: 1, shotV: 520, shotLife: 0.62, kb: 30, stun: 0.18, step: 0 },
-      a2: { name: 'Phi tiêu', mul: 0.66, dur: 0.32, hits: [0.12], shots: 1, shotV: 520, shotLife: 0.62, kb: 30, stun: 0.18, step: 0 },
+      a2: { name: 'Song tiêu', mul: 0.36, dur: 0.36, hits: [0.1, 0.2], shots: 1, shotV: 590, shotLife: 0.58, kb: 24, stun: 0.16, step: 0 },
       a3: { name: 'Tam tiêu', mul: 0.5, dur: 0.46, hits: [0.26], shots: 3, spread: 0.16, shotV: 520, shotLife: 0.62, kb: 90, lift: 60, stun: 0.26, step: 0 },
       s1: { name: 'Mãn Thiên Hoa Vũ', info: 'Tung quạt phi tiêu phủ kín phía trước.', cd: 6, mul: 0.62, dur: 0.46, hits: [0.18], shots: 7, spread: 0.85, shotV: 500, shotLife: 0.55, kb: 110, lift: 120, stun: 0.3 },
       s2: { name: 'Độc Tật Lê', info: 'Rải ba bẫy độc. Ai giẫm phải trúng độc và chậm lại.', cd: 9, mul: 0.9, dur: 0.36, traps: 3, trapLife: 9, stun: 0.25, status: 'doc', statusT: 4, dot: 0.2, slowT: 2.4 },
@@ -46,11 +46,11 @@ const sects = {
   },
   ngami: {
     name: 'Nga Mi', elem: 'thuy', weapon: 'Trường kiếm', style: 'Cơ động, làm chậm, hồi máu', desc: 'Kiếm nhanh và nhẹ. Vung kiếm gạt được ám khí, tự hồi phục và đóng băng kẻ địch.',
-    hp: 5100, atk: 425, def: 65, crit: 0.16, critDmg: 1.8, acc: 0.95, eva: 0.1, speed: 180, parry: 0.8, ward: 0.3,
+    hp: 5100, atk: 425, def: 65, crit: 0.16, critDmg: 1.8, acc: 0.95, eva: 0.1, speed: 180, parry: 0.4, ward: 0.1,
     moves: {
-      a1: { name: 'Điểm kiếm', mul: 0.79, dur: 0.3, hits: [0.1], box: [8, -2, 70, 76], kb: 40, stun: 0.22, fx: 'chem', step: 46 },
-      a2: { name: 'Hồi kiếm', mul: 0.83, dur: 0.3, hits: [0.1], box: [8, -2, 72, 84], kb: 50, stun: 0.22, fx: 'chem', step: 46 },
-      a3: { name: 'Xuyên vân', mul: 1.5, dur: 0.44, hits: [0.18], box: [0, 6, 98, 58], kb: 170, lift: 140, stun: 0.36, fx: 'dam', step: 120, heavy: 1 },
+      a1: { name: 'Điểm kiếm', mul: 0.79, dur: 0.3, hits: [0.1], box: [8, -2, 80, 76], kb: 46, stun: 0.22, fx: 'chem', step: 8 },
+      a2: { name: 'Hồi kiếm', mul: 0.83, dur: 0.3, hits: [0.1], box: [20, -2, 82, 88], kb: 56, stun: 0.22, fx: 'chem', step: 8 },
+      a3: { name: 'Xuyên vân', mul: 1.5, dur: 0.44, hits: [0.18], box: [0, 6, 118, 58], kb: 170, lift: 140, stun: 0.36, fx: 'dam', step: 10, heavy: 1 },
       s1: { name: 'Băng Phách Kiếm', info: 'Phóng kiếm khí xuyên mục tiêu, làm chậm.', cd: 5, mul: 1.55, dur: 0.44, hits: [0.22], wave: 1, shotV: 430, shotLife: 0.8, kb: 90, lift: 70, stun: 0.3, status: 'cham', statusT: 2.6 },
       s2: { name: 'Liên Hoa Bộ', info: 'Lướt xuyên qua địch rồi vòng lại chém lần nữa, không thể bị đánh trúng.', cd: 7, mul: 1.1, dur: 0.48, dash: 780, box: [10, -4, 60, 76], kb: 30, lift: 60, stun: 0.34, inv: 1, back: 1, fx: 'dam' },
       s3: { name: 'Phật Quang Phổ Chiếu', info: 'Hồi máu, giải độc và tạo khiên. Đồng đội đứng gần được hồi một nửa.', cd: 16, dur: 0.55, heal: 0.16, shield: 0.14, shieldT: 6, radius: 170 },
@@ -61,9 +61,9 @@ const sects = {
     name: 'Cái Bang', elem: 'hoa', weapon: 'Bổng', style: 'Áp sát, liên hoàn, đốt lửa', desc: 'Bổng nhanh và dồn dập. Càng đánh trúng địch càng bốc cháy, ngụm rượu vào là không biết lùi.',
     hp: 5800, atk: 450, def: 80, crit: 0.15, critDmg: 1.8, acc: 0.94, eva: 0.07, speed: 174, burn: 0.12,
     moves: {
-      a1: { name: 'Quét bổng', mul: 0.7, dur: 0.3, hits: [0.1], box: [10, -2, 80, 78], kb: 36, stun: 0.22, status: 'bong', statusT: 2.5, dot: 0.028, stack: 5, fx: 'chem', step: 44 },
-      a2: { name: 'Đâm bổng', mul: 0.76, dur: 0.3, hits: [0.1], box: [0, 6, 100, 58], kb: 50, stun: 0.22, status: 'bong', statusT: 2.5, dot: 0.028, stack: 5, fx: 'dam', step: 56 },
-      a3: { name: 'Bổ bổng', mul: 1.36, dur: 0.44, hits: [0.2], box: [12, -6, 92, 96], kb: 170, lift: 170, stun: 0.36, status: 'bong', statusT: 3, dot: 0.028, stack: 5, fx: 'chem', step: 56, heavy: 1 },
+      a1: { name: 'Quét bổng', mul: 0.7, dur: 0.3, hits: [0.1], box: [10, -2, 90, 78], kb: 36, stun: 0.22, status: 'bong', statusT: 2.5, dot: 0.028, stack: 5, fx: 'chem', step: 8 },
+      a2: { name: 'Đâm bổng', mul: 0.76, dur: 0.3, hits: [0.1], box: [0, 6, 112, 58], kb: 46, stun: 0.22, status: 'bong', statusT: 2.5, dot: 0.028, stack: 5, fx: 'dam', step: 10 },
+      a3: { name: 'Bổ bổng', mul: 1.36, dur: 0.44, hits: [0.2], box: [12, -6, 112, 96], kb: 170, lift: 170, stun: 0.36, status: 'bong', statusT: 3, dot: 0.028, stack: 5, fx: 'chem', step: 10, heavy: 1 },
       s1: { name: 'Đả Cẩu Bổng', info: 'Năm nhát bổng liên hoàn, nhát cuối hất văng. Mỗi nhát chồng thêm lửa.', cd: 6, mul: 0.5, dur: 0.74, hits: [0.1, 0.22, 0.34, 0.46, 0.6], box: [8, -4, 104, 84], kb: 170, lift: 190, stun: 0.34, status: 'bong', statusT: 3, dot: 0.028, stack: 5, fx: 'bong', step: 64, armor: 1 },
       s2: { name: 'Hỏa Long Xuất Động', info: 'Hóa rồng lửa lao xuyên hàng địch, gây bỏng nặng.', cd: 8, mul: 1.6, dur: 0.44, dash: 620, box: [6, 0, 72, 68], kb: 60, lift: 110, stun: 0.36, status: 'bong', statusT: 4, dot: 0.1, fx: 'rong', armor: 1 },
       s3: { name: 'Túy Tửu', info: 'Uống cạn bầu rượu: nhanh hơn, mạnh hơn và hút máu theo đòn đánh.', cd: 16, dur: 0.56, buffT: 7, buffAtk: 0.14, buffSpeed: 0.2, buffLeech: 0.05 },

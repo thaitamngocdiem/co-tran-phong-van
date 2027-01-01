@@ -5,6 +5,7 @@ import { monsterBrain, bossBrain } from '../ai/monster.js';
 export const DT = 1 / 60;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const k0 = k => k[0] === 'a'; // đòn đánh thường
 const KEYS = ['jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount', 'drop'];
 let uid = 1;
 
@@ -39,7 +40,7 @@ export class World {
   stepActor(a) {
     a.px = a.x; a.py = a.y; if (a.kind === 'hero') { a.w = a.riding ? 34 : 24; a.h = a.riding ? 88 : 62; } else { a.w = defOf(a).w || a.w; a.h = defOf(a).h || a.h; }
     const mh = stat(a, 'hp'); if (mh !== a.maxHp) { a.hp = a.hp / a.maxHp * mh; a.maxHp = mh; }
-    if (a.flash > 0) a.flash -= DT;
+    if (a.flash > 0) a.flash -= DT; if (a.clones?.length) this.stepClones(a);
     if (a.dead) { a.deadT += DT; a.act = null; this.physics(a, 0); return; }
     if (a.kind === 'decoy') { a.life -= DT; if (a.life <= 0) this.burstDecoy(a); return; }
     if (a.stop > 0) { a.stop -= DT; if (a.brain && a.kind === 'hero') a.brain(this, a); this.buffer(a); return; }
@@ -115,7 +116,8 @@ export class World {
     } else if (m.needles) { float = true; a.vy = c.t < .22 ? -190 : 0; a.vx = 0; const T = m.dur - .3, want = Math.floor(clamp((c.t - .15) / T, 0, 1) * m.needles); while (c.n < want) { const i = c.n++, g = (this.foes(a).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))[0]); let an = i * 2.4 + this.rnd() * .3; if (g && i % 2) an = Math.atan2(g.y - g.h * .5 - (a.y - 40), g.x - a.x) + (this.rnd() - .5) * .5; this.shoot(a, { kind: 'cham', x: a.x, y: a.y - 40, vx: Math.cos(an) * m.shotV, vy: Math.sin(an) * m.shotV, life: m.shotLife, r: 7, mul: m.mul * c.mul, kb: m.kb, stun: m.stun, noGround: i % 2 === 0 }); if (i % 4 === 0) this.emit('throw', { x: a.x, y: a.y }); } }
     else if (m.swords) { a.vx = 0; const T = m.dur - .35, want = Math.floor(clamp((c.t - .3) / T, 0, 1) * m.swords); if (!c.at) c.at = a.x + a.face * 40; while (c.n < want) { const i = c.n++, last = i >= m.swords - 4, x = c.at + a.face * ((i * .618) % 1) * m.reach; this.zones.push({ kind: 'kiem', src: a, team: a.team, x, y: this.floorBelow(x, a.y - 60), r: 34, t: 0, delay: .26, mul: m.mul * c.mul, kb: m.kb, stun: m.stun, status: last ? m.status : null, statusT: m.statusT, life: .55 }); } }
     else {
-      if (m.ride) { /* ngựa vẫn chạy khi đánh */ } else if (m.step && c.t < .14) a.vx = a.face * m.step / .14; else a.vx *= a.ground ? .8 : .96;
+      if (m.ride) { /* ngựa vẫn chạy khi đánh */ } else if (m.step && c.t < .14 && (c.near ??= k0(c.k) ? this.facing(a, (m.box?.[2] || 90) + 40) : true)) a.vx = a.face * m.step / .14; else a.vx *= a.ground ? (k0(c.k) ? .45 : .8) : .96;
+      if (m.clone && !c.cl) { c.cl = 1; this.clones(a, c, m); }
       while (m.hits && c.hi < m.hits.length && c.t >= m.hits[c.hi]) {
         const last = c.hi === m.hits.length - 1; c.hi++;
         if (m.shots) for (let i = 0; i < m.shots; i++) { const an = m.shots > 1 ? (i / (m.shots - 1) - .5) * m.spread : 0, el = m.shots > 3 ? an - .12 : an; this.shoot(a, { kind: 'phitieu', x: a.x + a.face * 16, y: a.y - (m.ride ? 58 : 34), vx: Math.cos(el) * m.shotV * a.face, vy: Math.sin(el) * m.shotV + (m.ride ? 60 : 0), life: m.shotLife, r: 9, mul: m.mul * c.mul, kb: m.kb, lift: m.lift, stun: m.stun }); }
@@ -132,6 +134,16 @@ export class World {
     }
     if (float) this.physics(a, null, true); else if (m.ride && a.riding) this.physics(a, clamp(a.cmd.mx || 0, -1, 1) * stat(a, 'speed') * .9); else this.physics(a, null);
     if (c.t >= c.dur && a.act === c) { a.act = null; if (c.k[0] === 'a') a.comboT = this.R.comboWindow; else a.combo = 0; }
+  }
+  /** có địch ngay trước mặt trong tầm r không */
+  facing(a, r) { return this.actors.some(t => t.team !== a.team && !t.dead && Math.abs(t.y - a.y) < 90 && (t.x - a.x) * a.face > -10 && Math.abs(t.x - a.x) < r); }
+  /** phân thân: bóng đứng lệch, đánh theo sau một nhịp ngắn. Không có thân thể nên không bị nhắm, không làm choáng */
+  clones(a, c, m) {
+    const L = a.clones ||= [], n = Math.min(m.clone, this.R.cloneMax); while (L.length + n > this.R.cloneMax) L.shift();
+    const B = m.box, near = [-44, -86]; for (let i = 0; i < n; i++) { const back = i === 2, off = back ? B[2] + 26 : near[i], x = this.clampX(a, a.x + a.face * off); L.push({ k: c.k, m, mul: c.mul, face: back ? -a.face : a.face, x, y: this.floorBelow(x, a.y - 8), box: [B[0], B[1], B[2] + (back ? 10 : -off), B[3]], t: -(.07 + i * .06), dur: m.dur, hit: m.hits[0], i }); } // hai bóng sau lưng, bóng thứ ba vòng ra phía bên kia địch
+  }
+  stepClones(a) {
+    const L = a.clones; for (let i = L.length - 1; i >= 0; i--) { const q = L[i], t0 = q.t; q.t += DT; if (t0 < q.hit - .07 && q.t >= q.hit - .07) this.emit('echo', { a, x: q.x, y: q.y, face: q.face, fx: q.m.fx }); if (t0 < q.hit && q.t >= q.hit && !a.dead) this.boxHit({ ...a, x: q.x, y: q.y, face: q.face, sure: 0, stop: 0 }, q.box, q.m.mul * q.mul * (this.pvp ? this.R.cloneMul : this.R.cloneFoe), { kb: 0, lift: 0, stun: 0, src: a, ghost: 1 }); if (q.t >= q.dur || a.dead) L.splice(i, 1); }
   }
   burstDecoy(d) { d.dead = true; d.deadT = 9; for (const t of this.foes(d)) if (Math.abs(t.x - d.x) < 74 && Math.abs(t.y - d.y) < 80) this.applyHit(d.owner, t, { mul: d.boom, kb: 160, lift: 160, stun: .4, status: 'doc', statusT: 3, dir: Math.sign(t.x - d.x) || 1 }); this.emit('burst', { x: d.x, y: d.y, elem: 'moc', a: d }); }
   clampX(a, x) { const l = a.team === 1 || a.free ? 0 : this.gateL, r = a.team === 1 || a.free ? this.layout.w : this.gateR; return clamp(x, l + 14, r - 14); }
@@ -162,7 +174,7 @@ export class World {
   boxHit(a, box, mul, o) {
     const x0 = a.face > 0 ? a.x - box[0] : a.x - box[2], x1 = a.face > 0 ? a.x + box[2] : a.x + box[0], y0 = a.y - box[3], y1 = a.y - box[1]; let n = 0;
     a.lastBox = [Math.min(x0, x1), y0, Math.max(x0, x1), y1, this.time];
-    for (const t of this.actors) { if (t.team === a.team || t.dead || o.once?.has(t.uid)) continue; if (t.x + t.w / 2 < Math.min(x0, x1) || t.x - t.w / 2 > Math.max(x0, x1) || t.y < y0 || t.y - t.h > y1) continue; if (this.applyHit(a, t, { mul, ...o, dir: o.dir ?? (box[0] > 60 ? Math.sign(t.x - a.x) || a.face : a.face) })) { n++; o.once?.add(t.uid); } }
+    for (const t of this.actors) { if (t.team === a.team || t.dead || o.once?.has(t.uid)) continue; if (t.x + t.w / 2 < Math.min(x0, x1) || t.x - t.w / 2 > Math.max(x0, x1) || t.y < y0 || t.y - t.h > y1) continue; if (this.applyHit(o.src || a, t, { mul, ...o, dir: o.dir ?? (box[0] > 60 ? Math.sign(t.x - a.x) || a.face : a.face) })) { n++; o.once?.add(t.uid); } }
     if (n) { a.stop = Math.max(a.stop, o.heavy ? .085 : .04); }
     return n;
   }
@@ -192,15 +204,15 @@ export class World {
   applyHit(src, t, o) {
     if (t.dead || t.inv > 0 || (this.cheat.god && t.me)) return false; const R = this.R;
     if (t.kind === 'decoy') { t.life = 0; return true; }
-    const sure = src.sure > this.time, chance = clamp(stat(src, 'acc') - stat(t, 'eva'), .2, 1);
-    if (!sure && !o.zone && this.rnd() > chance) { this.emit('miss', { x: t.x, y: t.y - t.h }); return true; }
-    const stunned = t.stunT > 0 || t.st.choang > 0; t.hitN = stunned ? t.hitN + 1 : Math.max(0, t.hitN); if (!stunned && t.calm > .4) t.hitN = 0;
+    const sure = !o.ghost && src.sure > this.time, chance = clamp(stat(src, 'acc') - stat(t, 'eva'), .2, 1);
+    if (!sure && !o.zone && this.rnd() > chance) { if (!o.ghost) this.emit('miss', { x: t.x, y: t.y - t.h }); return true; }
+    const stunned = t.stunT > 0 || t.st.choang > 0; if (!o.ghost) t.hitN = stunned ? t.hitN + 1 : Math.max(0, t.hitN); if (!stunned && t.calm > .4) t.hitN = 0;
     let el = 1; if (!this.pvp) { const b = R.elemBonus * (src.kind === 'boss' || t.kind === 'boss' ? .5 : 1); if (ELEMENTS[src.elem]?.beats === t.elem) el += b; else if (ELEMENTS[t.elem]?.beats === src.elem) el -= b; }
     const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; let scale = this.pvp ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) : 1; if (this.cheat.onehit && src.me) scale = 1e4;
     const heat = src.kind === 'hero' && t.st.bong > 0 ? 1 + (DATA.sects[src.sect].burn || 0) : 1, r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul * heat, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale: scale * ward, rnd: this.rnd }); if (sure) src.sure = 0;
     this.hurt(t, r.dmg, src); t.flash = .1;
-    this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit, by: o.by });
-    if (src.kind === 'hero') { this.addRage(src, R.rageHit * (o.shot ? .55 : 1)); const L = bonus(src, 'leech'); if (L > 0 && !src.dead) src.hp = Math.min(src.maxHp, src.hp + r.dmg * L); } if (t.kind === 'hero') this.addRage(t, R.rageHurt);
+    this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit, by: o.by, ghost: o.ghost });
+    if (src.kind === 'hero') { this.addRage(src, R.rageHit * (o.ghost ? .2 : o.shot ? .55 : 1)); const L = bonus(src, 'leech'); if (L > 0 && !src.dead) src.hp = Math.min(src.maxHp, src.hp + r.dmg * L); } if (t.kind === 'hero') this.addRage(t, R.rageHurt);
     if (t.dead) return true;
     const armor = t.guard > 0 || t.act?.m?.armor || t.kind === 'boss' || (t.weight > 2 && !o.heavy && (o.stun || 0) < .4);
     // trên ngựa: đòn nhẹ chỉ làm khựng ngựa, đòn nặng mới hất xuống
