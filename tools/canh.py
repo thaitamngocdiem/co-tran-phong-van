@@ -53,6 +53,13 @@ def shrink(rgb, m, k):
     H, W = m.shape; w, h = max(1, round(W * k)), max(1, round(H * k)); f = Image.Resampling.BOX if k <= 1 else Image.Resampling.BICUBIC; A = np.asarray(Image.fromarray(m.astype(np.float32)).resize((w, h), f)); C = np.stack([np.asarray(Image.fromarray((rgb[..., i] * m).astype(np.float32)).resize((w, h), f)) for i in range(3)], -1)
     return C / np.maximum(A, .01)[..., None], A
 def poly(pts, shape): im = Image.new('L', (shape[1] * 3, shape[0] * 3)); ImageDraw.Draw(im).polygon([(x * 3, y * 3) for x, y in pts], fill=255); return np.asarray(im.resize((shape[1], shape[0]), Image.Resampling.BOX)) / 255.
+def fill(a, ok):
+    """lấp lỗ bằng trung bình có trọng số, thu nhỏ rồi phóng lại nhiều bậc nên không để lại sọc"""
+    L = [(a * ok[..., None], ok.astype(np.float32))]; rs = lambda x, wh, f: np.asarray(Image.fromarray(x.astype(np.float32)).resize(wh, f))
+    while max(L[-1][1].shape) > 1: c, w = L[-1]; wh = (max(1, w.shape[1] // 2), max(1, w.shape[0] // 2)); L.append((np.stack([rs(c[..., i], wh, Image.Resampling.BOX) for i in range(3)], -1), rs(w, wh, Image.Resampling.BOX)))
+    o = L[-1][0] / np.maximum(L[-1][1], 1e-4)[..., None]
+    for c, w in L[-2::-1]: up = np.stack([rs(o[..., i], (w.shape[1], w.shape[0]), Image.Resampling.BICUBIC) for i in range(3)], -1); t = np.clip(w * 1.6, 0, 1)[..., None]; o = up * (1 - t) + c / np.maximum(w, 1e-4)[..., None] * t
+    return o
 def unstar(a, q):
     """dấu sao của công cụ tạo ảnh: tô lại bằng mảng ngay bên cạnh"""
     cx, cy, rx, ry = q; yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; m = (abs(xx - cx) / rx) ** .62 + (abs(yy - cy) / ry) ** .62 < 1.02; m3 = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
@@ -66,13 +73,12 @@ def bake(n):
     xs = np.arange(W); line = np.interp(xs, *zip(*C['troi'])); yy = np.arange(H)[:, None]; r, g, b = a[..., 0], a[..., 1], a[..., 2]; lum = a @ np.array([.3, .59, .11]); sky = yy < line[None]
     if n == 'balang': # cành đào và tre vươn lên trời thuộc về lớp đất
         branch = ((r - g > 26) & (r - b > 6)) | (lum < 138) | ((g - r > 10) & (g - b > 14) & (lum < 172)); near = (xs[None] < 356) | (xs[None] > 1210); sky &= ~(branch & near)
-    # trời: phần bị che lấy màu dòng trời ngay phía trên rồi làm mờ
-    bot, k = C['cat']; s = a.copy(); cover = ~sky
-    for y in range(1, H): m = cover[y]; s[y, m] = s[y - 1, m]
-    bad = line < 70 if n == 'truongbach' else line < 4
-    if bad.any(): # cột bị vách đá che kín: soi gương từ phần trời thoáng
-        ok = np.where(~bad)[0]; x0, x1 = ok[0], ok[-1]; w0 = x1 - x0; idx = np.arange(W); idx = np.where(idx < x0, x0 + (x0 - idx) % w0, np.where(idx > x1, x1 - (idx - x1) % w0, idx)); hole = np.where(bad & (np.arange(W) > x0) & (np.arange(W) < x1))[0]; idx[hole] = np.clip(hole + 40, 0, x1); s = s[:, idx]; cover = cover.copy(); cover[:, bad] = cover[:, idx[bad]]
-    bl = np.asarray(Image.fromarray(s.astype(np.uint8)).filter(ImageFilter.GaussianBlur(9))).astype(np.float32); soft = np.asarray(Image.fromarray((cover * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)))[..., None] / 255.; s = s * (1 - soft) + bl * soft
+    # trời: bỏ viền sát đất, chỗ bị che lấp loang dần từ vùng trời thật (kim tự tháp push-pull)
+    bot, k = C['cat']; cover = ~sky; pad = Image.fromarray((cover * 255).astype(np.uint8))
+    for _ in range(5): pad = pad.filter(ImageFilter.MaxFilter(5))
+    bad = np.asarray(pad) > 0
+    if n == 'balang': bad = bad | ((xs[None] < 372) & (yy < 168) & ((r - g > 7) | (g - r > 2) & (g - b > 12) | (lum < 186)))
+    s = fill(a[:bot], ~bad[:bot]); soft = np.asarray(Image.fromarray((bad[:bot] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)))[..., None] / 255.; soft = np.maximum(soft, bad[:bot, :, None] * 1.); s = a[:bot] * (1 - soft) + s * soft
     sh = min(bot, int(line.max()) + 30); q, _ = shrink(s[:sh], np.ones((sh, W)), k); B = 120; w = q.shape[1]; t = np.linspace(0, 1, B)[None, :, None]; t = t * t * (3 - 2 * t); o = q[:, :w - B].copy(); o[:, :B] = q[:, w - B:] * (1 - t) + q[:, :B] * t; save(o, np.ones(o.shape[:2], bool), n + '_troi', 72)
     # toàn cảnh đã khoét trời
     q, A = shrink(a[:bot], (~sky[:bot]).astype(np.float32), k); m = A > .5
@@ -82,7 +88,7 @@ def bake(n):
     # vật lớp giữa
     items, parts, x = {}, [], 0
     for name, (z, pts) in C['vat'].items():
-        if name == 'thong': c = a[56:293, 44:106]; rr, gg, bb = c[..., 0], c[..., 1], c[..., 2]; h, w = c.shape[:2]; yy2, xx2 = np.mgrid[0:h, 0:w]; lim = np.interp(yy2[:, 0], [0, 30, 80, 150, 200, 222, 236], [3, 12, 30, 48, 56, 10, 8]); rag = 5 * np.sin(yy2[:, 0] * .9) + 4 * np.sin(yy2[:, 0] * .37 + 1); M = (xx2 <= (lim + rag * (lim > 12))[:, None]).astype(np.float32); c = np.concatenate([c[:, ::-1], c], 1); M = np.concatenate([M[:, ::-1], M], 1)
+        if name == 'thong': c = a[56:293, 44:106]; rr, gg, bb = c[..., 0], c[..., 1], c[..., 2]; h, w = c.shape[:2]; yy2, xx2 = np.mgrid[0:h, 0:w]; lim = np.interp(yy2[:, 0], [0, 12, 30, 80, 150, 200, 222, 236], [-.4, 2.5, 9, 30, 48, 56, 10, 8]); rag = (5 * np.sin(yy2[:, 0] * .9) + 4 * np.sin(yy2[:, 0] * .37 + 1)) * np.clip(lim / 20, .3, 1); M = (xx2 <= (lim + rag * (lim > 12))[:, None]).astype(np.float32); c = np.concatenate([c[:, ::-1], c], 1); M = np.concatenate([M[:, ::-1], M], 1)
         else: P = np.array(pts); x0, y0 = np.floor(P.min(0)).astype(int) - 1; x1, y1 = np.ceil(P.max(0)).astype(int) + 2; x0, y0 = max(0, x0), max(0, y0); M = poly([(px - x0, py - y0) for px, py in pts], (y1 - y0, x1 - x0)); c = a[y0:y1, x0:x1][:M.shape[0], :M.shape[1]]; M = M[:c.shape[0], :c.shape[1]]
         if name in NEN:
             from sheetlib import label
@@ -93,7 +99,11 @@ def bake(n):
     if n == 'balang': # cành đào trên cao làm lớp gần
         c = a[0:152, 0:352]; M = (((c[..., 0] - c[..., 1] > 26) & (c[..., 0] - c[..., 2] > 6)) | (c @ np.array([.3, .59, .11]) < 128) | ((c[..., 1] - c[..., 0] > 6) & (c[..., 1] - c[..., 2] > 30))); lim = np.interp(np.arange(352), [0, 60, 110, 150, 240, 352], [152, 140, 152, 128, 148, 90]); M &= np.arange(152)[:, None] < lim[None]; M &= ~((c[..., 1] > c[..., 0] + 3) & (np.arange(152)[:, None] > 104) & (np.arange(352)[None] < 92))
         from sheetlib import label
-        lb, zb = label(M); M = np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 90]); parts.append(('canh', np.dstack([quant(c, 48), np.where(M, 255, 0).astype(np.uint8)]) * (M[..., None] > 0)))
+        # mép cắt thẳng của tranh đổi thành viền tròn như chùm hoa; lật dọc để thân mọc từ mép trên màn hình xuống
+        Y, X = np.mgrid[0:152, 0:352]; rr = np.random.default_rng(5); keep = (X > 15) & (Y > 15) | (Y > 96)
+        for q in range(0, 352, 11): keep |= (X - q - 12) ** 2 + (Y - 16 - rr.integers(0, 5)) ** 2 < rr.integers(7, 13) ** 2
+        for q in range(12, 100, 11): keep |= (X - 17 - rr.integers(0, 4)) ** 2 + (Y - q) ** 2 < rr.integers(7, 13) ** 2
+        M &= keep; lb, zb = label(M); M = np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 90]); c = c[::-1]; M = M[::-1]; parts.append(('canh', np.dstack([quant(c, 48), np.where(M, 255, 0).astype(np.uint8)]) * (M[..., None] > 0)))
     HH = max(p.shape[0] for _, p in parts); at = np.zeros((HH, sum(p.shape[1] + 2 for _, p in parts), 4), np.uint8)
     for name, p in parts: at[HH - p.shape[0]:, x:x + p.shape[1]] = p; items[name] = [x, HH - p.shape[0], p.shape[1], p.shape[0]]; x += p.shape[1] + 2
     Image.fromarray(at.astype(np.uint8)).save(f'{OUT}/{n}_vat.webp', lossless=True, quality=100, method=6); print(n + '_vat', at.shape[1], 'x', at.shape[0], os.path.getsize(f'{OUT}/{n}_vat.webp') // 1024, 'KB', list(items)); return n, META, items
