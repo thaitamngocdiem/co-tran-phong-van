@@ -8,6 +8,7 @@ import { cfg } from '../core/save.js';
 import { play } from '../core/audio.js';
 import { BANG } from '../data/giangho.js';
 import { thanh } from './thanh.js';
+import { ve3d } from './scene3d.js';
 import { cast, slam, aura, shot, tier, big, dim, tone, LUM } from './skillfx.js';
 /* binh khí quyết định tiếng vung, tiếng trúng, tiếng ra chiêu */
 const BK = { ngami: 'kiem', vodang: 'kiem', thienvuong: 'kich', caibang: 'bong', duongmon: 'amkhi' }, tiengTrung = e => e.t.kind === 'congtrinh' ? 'trung_go' : e.a.sect === 'vodang' && e.a.act?.k === 's2' ? 'trung_chuong' : BK[e.a.sect] ? 'trung_' + BK[e.a.sect] : 'hit';
@@ -86,7 +87,7 @@ export class Scene {
     if (!p[3] && !color) return this.spr(g, p[0], p[1], p[2], x, y, flip, alpha); const one = (c, X, Y) => { if (p[3]) drawHero(c, p[0], p[3], p[1], p[2], X, Y); else { const f = frame(p[0], p[1], p[2]); if (f) c.drawImage(img[p[0]], f[0], f[1], f[2], f[3], X - f[4], Y - f[5], f[2], f[3]); } };
     g.globalAlpha = alpha; if (color || alpha < 1) { const b = bounds(p), c = stamp(color, one, b); if (flip) { g.save(); g.translate(x, y); g.scale(-1, 1); g.drawImage(c, 0, 0, b[2], b[3], b[0], b[1], b[2], b[3]); g.restore(); } else g.drawImage(c, 0, 0, b[2], b[3], x + b[0], y + b[1], b[2], b[3]); } else if (flip) { g.save(); g.translate(x, y); g.scale(-1, 1); one(g, 0, 0); g.restore(); } else one(g, x, y); g.globalAlpha = 1;
   }
-  spr(g, k, an, i, x, y, flip, alpha = 1, src = img[k], s = 1, flipY = false) { const f = frame(k, an, i); if (!f) return; const c = f[6] || src, u = f[6] ? 0 : f[0], v = f[6] ? 0 : f[1]; g.globalAlpha = alpha; if (flip || flipY || s !== 1) { g.setTransform(flip ? -s : s, 0, 0, flipY ? -s : s, x, y); g.drawImage(c, u, v, f[2], f[3], -f[4], -f[5], f[2], f[3]); g.setTransform(1, 0, 0, 1, 0, 0); } else g.drawImage(c, u, v, f[2], f[3], x - f[4], y - f[5], f[2], f[3]); g.globalAlpha = 1; }
+  spr(g, k, an, i, x, y, flip, alpha = 1, src = img[k], s = 1, flipY = false) { const f = frame(k, an, i); if (!f) return; const c = f[6] || src, u = f[6] ? 0 : f[0], v = f[6] ? 0 : f[1]; g.globalAlpha = alpha; if (flip || flipY || s !== 1) { const K = g.goc || 1; g.setTransform((flip ? -s : s) * K, 0, 0, (flipY ? -s : s) * K, x * K, y * K); g.drawImage(c, u, v, f[2], f[3], -f[4], -f[5], f[2], f[3]); g.setTransform(K, 0, 0, K, 0, 0); } else g.drawImage(c, u, v, f[2], f[3], x - f[4], y - f[5], f[2], f[3]); g.globalAlpha = 1; }
   update(dt) {
     this.t += dt; if (this.slow > 0) this.slow -= dt; if (this.flash > 0) this.flash -= dt; this.trauma = Math.max(0, this.trauma - dt * 1.7); if (this.mark) { this.mark.t += dt; if (this.mark.t > 2.2 || this.mark.a.dead) this.mark = null; }
     { const P = this.parts; for (let i = P.length - 1; i >= 0; i--) { const o = P[i]; o.t += dt; o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.t > o.life) { P[i] = P[P.length - 1]; P.pop(); if (kho.length < 400) kho.push(o); } } }
@@ -96,7 +97,7 @@ export class Scene {
   }
   /* ---- vẽ ---- */
   draw(al) {
-    const g = wctx, w = this.w, VW = view.VW, t = this.t, me = w.mode?.me; const tr = this.trauma ** 2 * cfg.shake, sx = Math.sin(t * 51) * 9 * tr, sy = Math.sin(t * 69) * 7 * tr, cam = { x: Math.round(this.cam.x + sx), y: Math.round(this.cam.y + sy) }; this.dc = cam; g.imageSmoothingEnabled = false;
+    if (ve3d(this, al)) return; const g = wctx, w = this.w, VW = view.VW, t = this.t, me = w.mode?.me; const tr = this.trauma ** 2 * cfg.shake, sx = Math.sin(t * 51) * 9 * tr, sy = Math.sin(t * 69) * 7 * tr, cam = { x: Math.round(this.cam.x + sx), y: Math.round(this.cam.y + sy) }; this.dc = cam; g.imageSmoothingEnabled = false;
     this.terrain.back(g, cam, VW, t); this.terrain.front(g, cam, VW);
     const X = x => Math.round(x - cam.x), Y = y => Math.round(y - cam.y);
     if (w.mode?.ct) thanh(g, w, X, Y, t, VW, al); if (w.mode?.kind === 'war') this.flags(g, X, Y, t); if (w.mode?.props) { const im = img.balang_vat, it = meta.bg.balang_vat; if (im && it) for (const [x, k] of w.mode.props) { const q = it[k], sx = X(x); if (sx > -160 && sx < VW + 160) g.drawImage(im, q[0], q[1], q[2], q[3], sx - (q[2] >> 1), Y(w.groundAt(x)) - q[3] + 3, q[2], q[3]); } }

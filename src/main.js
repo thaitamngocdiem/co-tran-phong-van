@@ -11,6 +11,7 @@ import { command, consume, release, layoutButtons, ui as input, clearPressed, he
 import * as audio from './core/audio.js';
 import * as giong from './core/voice.js';
 import { Scene } from './render/scene.js';
+import { khoiDong, nap } from './render/scene3d.js';
 import { Hud, xoaHud } from './ui/hud.js';
 import * as scr from './ui/screens.js';
 import * as towerUi from './ui/tower.js';
@@ -45,7 +46,7 @@ G.play = o => {
   else if (o.kind === 'congthanh') w = congthanh({ hero: { sect: h.sect, name: h.name, look: h.look }, phe: o.phe ? 1 : 0, level: o.level, seed });
   else if (o.kind === 'duel') { const S = Object.keys(DATA.sects), rs = () => o.foe === 'any' ? S[Math.random() * S.length | 0] : o.foe, n = others(6), A = [{ sect: h.sect, name: h.name, look: h.look, me: true }], B = []; for (let i = 0; i < o.size; i++) { if (i) A.push({ sect: S[(S.indexOf(h.sect) + i) % S.length], name: n.pop() }); B.push({ sect: i && o.foe === 'any' ? S[i % S.length] : rs(), name: n.pop() }); } w = duel({ mapId: o.map, teamA: A, teamB: B, level: o.level, seed }); }
   else w = battlefield({ mapId: o.map, hero: { sect: h.sect, name: h.name, look: h.look }, level: o.level, seed });
-  const wait = w.actors.filter(a => a.look).map(a => needLook(a.sect, a.look)); mount(w, true); G.hold = performance.now() + 5000; Promise.all(wait).then(() => { if (G.world === w) G.hold = 0; }); /* chờ hình nhân vật, tối đa 5 giây */ settled = false; G.paused = false; giong.napSan(w.mode.me, w.mode.boss?.id || (o.kind === 'farm' ? w.mode.B.boss : '')); audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' || o.kind === 'farm' ? 'field' : o.kind === 'tran' ? 'tran' : w.mode.boss ? 'boss' : 'fight', w.mapId);
+  const wait = w.actors.filter(a => a.look).map(a => needLook(a.sect, a.look)); wait.push(nap(w)); mount(w, true); G.hold = performance.now() + 5000; Promise.all(wait).then(() => { if (G.world === w) G.hold = 0; }); /* chờ hình nhân vật, tối đa 5 giây */ settled = false; G.paused = false; giong.napSan(w.mode.me, w.mode.boss?.id || (o.kind === 'farm' ? w.mode.B.boss : '')); audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' || o.kind === 'farm' ? 'field' : o.kind === 'tran' ? 'tran' : w.mode.boss ? 'boss' : 'fight', w.mapId);
   if (o.kind === 'congthanh') G.hud.say(w.mode.me.team ? 'Giữ thành' : 'Công thành', '#f7dc92', w.mode.me.team ? 'Chặn quân Kim tới hết 8 phút'.replace('8', Math.round(DATA.siege.time / 60)) : 'Phá hai cổng, hạ soái kỳ', 2.6); if (o.kind === 'farm') G.hud.say(w.mode.B.name, '#f7dc92', `Quái cấp ${w.mode.B.lv}-${w.mode.B.den}`, 2.2); if (o.kind === 'tran') G.hud.say('Ba Lăng Huyện', '#f7dc92', 'Lại gần người trong trấn để nói chuyện', 2.6);
   if (o.kind === 'campaign' && !w.mode.S.boss) G.hud.say(w.mode.S.name, '#f7dc92', DATA.maps[w.mode.S.map].name, 2.2); if (o.kind === 'campaign' && w.mode.S.boss) { G.scene.focus = w.mode.boss; G.scene.snap(); audio.play('gong'); }
   if (!save.seen.tip && o.kind === 'campaign') { save.seen.tip = true; store(); setTimeout(() => G.inGame && scr.toast(view.touch ? 'Kéo bên trái để chạy, nút lớn để đánh. Nút Auto cho nhân vật tự đánh.' : 'A D chạy, Space nhảy, J đánh, U I O P chiêu, L lướt. Phím T để tự đánh.', 5200), 2300); }
@@ -132,7 +133,7 @@ onChange(() => { for (const a of G.world?.actors || []) { const T = a.kind === '
 async function boot() {
   const box = document.getElementById('load'), bar = box.querySelector('i'), msg = box.querySelector('p'); try {
     try { const r = await fetch(new URL('./data/overrides.json', import.meta.url)); if (r.ok) loadShipped(await r.json()); } catch (e) { console.warn('Bỏ qua overrides.json:', e.message); } loadLocal(loadOver()); load('main'); if (rollDay(save)) store(); view.lowres = cfg.lowres; resize(); onResize(() => { layoutButtons(); G.scene?.snap(); }); layoutButtons();
-    await loadAll(p => { bar.style.width = p * 100 + '%'; }, save.intro ? [[save.sect, look(char())]] : Object.keys(DATA.sects).map(k => [k, { ao: 1, vk: 1 }])); await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]); scr.init(G); G.demo(); scr.home(); box.remove(); requestAnimationFrame(t => { prev = mT = t; loop(t); }); document.documentElement.dataset.ready = '1';
+    await loadAll(p => { bar.style.width = p * 100 + '%'; }, save.intro ? [[save.sect, look(char())]] : Object.keys(DATA.sects).map(k => [k, { ao: 1, vk: 1 }])); await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]); await khoiDong(); scr.init(G); G.demo(); scr.home(); box.remove(); requestAnimationFrame(t => { prev = mT = t; loop(t); }); document.documentElement.dataset.ready = '1';
   } catch (e) { console.error(e); msg.textContent = 'Không tải được game: ' + e.message + '. Hãy tải lại trang.'; }
 }
 if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') globalThis.__game = G; // chỉ để kiểm thử tại máy

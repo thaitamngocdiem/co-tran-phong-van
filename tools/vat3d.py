@@ -1,0 +1,48 @@
+"""Tách tranh cảnh (tools/bg-goc) thành vật rời và lớp núi xa ở cỡ gốc, cho máy vẽ WebGL đặt ở nhiều độ sâu. Xuất assets/hd/<bản đồ>_vat.webp, _xa.webp và canh3d.json
+Dùng: python3 tools/vat3d.py [balang ...]"""
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from canh import CANH, NEN, fill, poly, unstar
+from sheetlib import label
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = f'{ROOT}/assets/hd'
+la_truc = lambda r, g, b, l: ~((g - b > 24) & (g > r - 6) | (l < 92) & (g > b + 4))
+VAT = {'balang': {
+    'nhatranh': ([(31, 290), (36, 282), (53, 274), (69, 265), (57, 264), (53, 261), (94, 216), (94, 199), (97, 197), (107, 202), (239, 206), (242, 200), (246, 206), (243, 213), (254, 227), (273, 245), (292, 262), (290, 266), (273, 268), (274, 314), (302, 313), (303, 332), (306, 334), (306, 338), (302, 341), (302, 347), (298, 347), (298, 341), (272, 344), (270, 358), (267, 359), (254, 348), (236, 352), (234, 364), (228, 364), (215, 347), (212, 348), (211, 360), (207, 360), (207, 349), (181, 352), (180, 367), (175, 367), (175, 351), (160, 349), (153, 352), (152, 365), (145, 369), (136, 368), (130, 361), (126, 363), (118, 363), (113, 357), (112, 346), (104, 351), (104, 364), (98, 364), (98, 354), (84, 356), (75, 352), (52, 347), (47, 342), (46, 349), (41, 349), (41, 297)], None),
+    'nhangoi': ([(448, 297), (465, 292), (480, 281), (497, 266), (496, 255), (499, 252), (502, 256), (508, 261), (560, 261), (600, 256), (603, 253), (606, 247), (611, 248), (612, 262), (625, 280), (640, 290), (658, 292), (660, 297), (655, 305), (637, 311), (637, 355), (641, 358), (640, 366), (655, 365), (660, 369), (660, 379), (630, 385), (628, 388), (606, 392), (598, 393), (583, 386), (575, 390), (558, 397), (545, 398), (530, 391), (524, 395), (519, 396), (509, 393), (508, 385), (502, 385), (501, 392), (496, 392), (495, 386), (478, 384), (453, 384), (449, 383), (449, 332), (441, 332), (441, 327), (470, 313), (470, 307), (454, 309), (452, 303)], None),
+    'cau': ([(789, 388), (798, 373), (801, 371), (806, 372), (816, 366), (816, 357), (820, 357), (821, 364), (837, 359), (838, 348), (843, 348), (843, 355), (863, 348), (864, 339), (869, 339), (870, 346), (890, 339), (890, 332), (896, 332), (897, 336), (926, 336), (927, 332), (932, 332), (933, 339), (955, 345), (955, 339), (960, 339), (961, 346), (979, 353), (979, 349), (984, 349), (986, 355), (1004, 363), (1004, 359), (1009, 359), (1010, 366), (1021, 380), (1019, 395), (990, 394), (975, 391), (966, 401), (958, 413), (956, 427), (947, 427), (944, 410), (935, 394), (920, 381), (905, 375), (890, 377), (880, 385), (873, 397), (871, 417), (856, 426), (848, 427), (846, 413), (830, 406), (815, 396), (800, 393)], None),
+    'truc': ([(1204, 130), (1240, 124), (1256, 100), (1280, 96), (1302, 118), (1340, 112), (1342, 150), (1362, 152), (1358, 180), (1345, 190), (1348, 212), (1310, 216), (1310, 312), (1262, 314), (1268, 262), (1246, 250), (1244, 210), (1208, 200)], la_truc),
+    'dinh': ([(1354, 196), (1360, 196), (1361, 202), (1401, 202), (1402, 196), (1408, 196), (1410, 209), (1420, 221), (1436, 228), (1446, 220), (1450, 215), (1450, 222), (1440, 235), (1428, 244), (1424, 250), (1424, 296), (1434, 298), (1434, 306), (1424, 311), (1400, 318), (1373, 320), (1368, 322), (1329, 320), (1334, 311), (1322, 312), (1322, 300), (1335, 298), (1335, 248), (1326, 240), (1312, 229), (1310, 218), (1318, 223), (1332, 224), (1345, 216), (1352, 205)], None),
+    'dao2': ([(1368, 400), (1392, 382), (1408, 358), (1440, 352), (1492, 358), (1492, 470), (1480, 500), (1462, 502), (1456, 482), (1440, 470), (1420, 492), (1400, 492), (1404, 470), (1376, 440)], lambda r, g, b, l: ~((r - g > 22) | (l < 104) & (r > g - 2)))}}
+GIU = {'balang': ['lieu', 'lieu2', 'dao', 'bang', 'gieng', 'thuyen', 'guong']} # vật đã có đa giác trong canh.py
+# núi xa: (cột trái, cột phải, dòng trên, dòng dưới); trong game lật gương để nối vô tận
+XA = {'balang': (262, 1182, 52, 338)}
+
+def cat(a, P, nen):
+    P = np.array(P, float); x0, y0 = np.maximum(0, np.floor(P.min(0)).astype(int) - 1); x1, y1 = np.ceil(P.max(0)).astype(int) + 2; M = poly([(px - x0, py - y0) for px, py in P], (y1 - y0, x1 - x0)); c = a[y0:y1, x0:x1]; M = M[:c.shape[0], :c.shape[1]]; m = M > .5
+    if nen: bg = nen(*(c[..., i] for i in range(3)), c @ np.array([.3, .59, .11])) & m; lb, zb = label(bg); m &= ~np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 5]); lb, zb = label(m); m &= np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > max(zb[1:]) * .012])
+    # mép: lấy màu từ bên trong một điểm để không ám màu nền
+    e = np.zeros_like(m); e[1:] |= ~m[:-1]; e[:-1] |= ~m[1:]; e[:, 1:] |= ~m[:, :-1]; e[:, :-1] |= ~m[:, 1:]; e &= m; q = c.copy(); q[e] *= .55; o = np.dstack([q, m * 255.]); ys = np.where(m.any(1))[0]; xs = np.where(m.any(0))[0]; return o[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1].clip(0, 255).astype(np.uint8), m, (x0, y0)
+def bake(n):
+    a = np.asarray(Image.open(f'{ROOT}/tools/bg-goc/{n}.png').convert('RGB')).astype(np.float32).copy(); C = CANH[n]; H, W = a.shape[:2]
+    if 'sao' in C: a = unstar(a, C['sao']).astype(np.float32)
+    L = [(k, *VAT[n][k]) for k in VAT.get(n, {})] + [(k, C['vat'][k][1], NEN.get(k)) for k in GIU.get(n, []) if C['vat'][k][1]]; che = np.zeros((H, W), bool); parts = []
+    for k, P, nen in L: o, m, (x0, y0) = cat(a, P, nen); parts.append((k, o)); che[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] |= m
+    parts.sort(key=lambda q: -q[1].shape[0]); MW = 1024; x = y = row = 0; pos = {}
+    for k, o in parts:
+        h, w = o.shape[:2]
+        if x + w + 2 > MW: x = 0; y += row + 2; row = 0
+        pos[k] = [x, y, w, h]; x += w + 2; row = max(row, h)
+    at = np.zeros((y + row + 2, MW, 4), np.uint8)
+    for k, o in parts: X, Y, w, h = pos[k]; at[Y:Y + h, X:X + w] = o
+    os.makedirs(OUT, exist_ok=True); Image.fromarray(at).save(f'{OUT}/{n}_vat.webp', lossless=True, quality=100, method=6)
+    # núi xa: bỏ trời, lấp chỗ nhà và cây gần đã tách
+    cx0, cx1, y0, y1 = XA[n]; line = np.interp(np.arange(W), *zip(*C['troi'])); yy = np.arange(H)[:, None]; r, g, b = (a[..., i] for i in range(3)); lum = a @ np.array([.3, .59, .11]); sky = yy < line[None]; pad = np.asarray(Image.fromarray((che * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0; bad = pad | sky | (yy >= y1)
+    f = fill(a, ~bad); s = np.where(pad[..., None] & ~sky[..., None], f, a); soft = np.asarray(Image.fromarray((pad * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)))[..., None] / 255.; s = s * (1 - soft) + f * soft; al = (~sky).astype(float); al = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))) / 255.
+    o, ao, w = s[y0:y1, cx0:cx1], al[y0:y1, cx0:cx1], cx1 - cx0
+    Image.fromarray(np.dstack([o, ao * 255]).clip(0, 255).astype(np.uint8)).save(f'{OUT}/{n}_xa.webp', quality=92, method=6, exact=True); print(n, 'vật', at.shape[1::-1], os.path.getsize(f'{OUT}/{n}_vat.webp') // 1024, 'KB, xa', o.shape[1::-1], os.path.getsize(f'{OUT}/{n}_xa.webp') // 1024, 'KB'); return {'vat': pos, 'xa': [w, y1 - y0]}
+if __name__ == '__main__':
+    p = f'{OUT}/canh3d.json'; J = json.load(open(p)) if os.path.exists(p) else {}
+    for n in sys.argv[1:] or list(XA): J[n] = bake(n)
+    json.dump(J, open(p, 'w'), separators=(',', ':'))

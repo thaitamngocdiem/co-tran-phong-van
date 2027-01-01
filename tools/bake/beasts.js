@@ -1,4 +1,4 @@
-import { V, Model, snap, pack, THREE, lerp, rng } from './core.js';
+import { hd, V, Model, snap, pack, THREE, lerp, rng } from './core.js';
 import { shoot as shootH } from './chars.js';
 import { build, solve, Chain, paintFace, REST } from './humanoid.js';
 import { OUTFITS } from './outfits.js';
@@ -26,7 +26,7 @@ function snakeHead(m, p, ang, s, col, belly, open, o = {}) {
 }
 export function bakeSnake(boss) {
   const s = boss ? 2.1 : 1, col = boss ? 0x3c6a58 : 0x6e4a78, belly = boss ? 0xe0b858 : 0xe6cc84, base = (t) => (t < .12 ? 1.2 + t * 38 : t < .62 ? 5.8 : t < .92 ? 5.6 : 5) * s * (t < .02 ? .5 : 1);
-  const w = Math.round(116 * s), h = Math.round(92 * s), cfg = { w, h, ox: Math.round(58 * s), oy: Math.round(80 * s) };
+  const w = Math.round(116 * s), h = Math.round(92 * s), cfg = hd({ w, h, ox: Math.round(58 * s), oy: Math.round(80 * s) });
   const v = (x, y, z = 0) => V(x * s, y * s, z * s);
   return run([['idle', 6, 1], ['run', 6, 1], ['wind', 1], ['a1', 4], ['a2', 4], ['hurt', 1], ['down', 2]], cfg, (m, an, p) => {
     const a = p * PI2, sw = Math.sin(a), cs = Math.cos(a); let P, ang = -.12, open = 0;
@@ -41,7 +41,7 @@ export function bakeSnake(boss) {
   });
 }
 export function bakeScorpion() {
-  const cfg = { w: 116, h: 84, ox: 54, oy: 70, pitch: .32 }, C = 0x9a5434, D = 0x5e3220, L = 0xd89a54;
+  const cfg = hd({ w: 116, h: 84, ox: 54, oy: 70, pitch: .32 }), C = 0x9a5434, D = 0x5e3220, L = 0xd89a54;
   return run([['idle', 4, 1], ['run', 6, 1], ['wind', 1], ['a1', 4], ['a2', 4], ['hurt', 1], ['down', 1]], cfg, (m, an, p) => {
     const a = p * PI2, mv = an === 'run' ? 1 : 0, b = an === 'idle' ? Math.sin(a) * .8 : 0, k = an === 'wind' ? -1 : an[0] === 'a' ? [0, 1, .9, .3][Math.round(p * 3)] : 0, flip = an === 'down' ? -1 : 1, y0 = an === 'down' ? 12 : 12 + b;
     const v = (x, y, z) => V(x, flip < 0 ? 16 - (y - 6) : y, z);
@@ -92,7 +92,7 @@ export function bakeRide(id) {
 export function bakeWolf(snow) {
   const mk = (g, x = {}) => ({ s: 1, gait: g, len: 27, leg: 18, thigh: 4.4, shin: 1.9, stride: 12, lift: 7, bob: 2, tilt: .13, c: snow ? { body: 0xe8eef4, leg: 0xd4dee8, tail: 0xf6fafc } : { body: 0xaab4c2, leg: 0x98a2b2, tail: 0x8892a4 }, tail: [[0, 2], [-5, 3], [-11, 2], [-17, 0]], tailR: t => t < .1 ? 1.8 : 3.8 * (1 - Math.abs(t - .45) * 1.5) + .4, bodyR: t => t < .1 ? 4.6 : t < .4 ? 6.4 : t < .7 ? 7.6 : 7.4, neck: [7, 7], neckR: [7, 5], headA: -.2, phases: [0, .6, 3, 3.6], jaw: .15,
     head(m, k) { const { at, C, n0, n1 } = k; const j = this.jaw; m.group = 16; for (let i = 0; i < 9; i++) { const t = i / 8; const b = n0.clone().lerp(n1, t).add(V(-3 + t * 1, 4, 2)); m.limb(b, b.clone().add(V(-6.4, 1.6 - t * 3, 2)), 2.8, .3, i % 2 ? (snow ? 0xffffff : 0xc6d0dc) : snow ? 0xa8c4da : 0x8a94a6); } m.group = 8; m.ball(at(2, .6), [6, 5.2, 5.2], C.body); m.limb(at(5, -.4), at(13, -1.2), 3, 1.9, C.body); m.group = 13; m.limb(at(4, -2.6), at(4 + 8 * Math.cos(j), -2.8 - 9 * Math.sin(j)), 1.8, 1.1, 0x8a94a6); if (j > .3) { m.group = 14; m.ball(at(6.5, -3), [3.4, 1.4, 1.8], 0xa02c30); for (const x of [8, 11.6]) m.limb(at(x, -2.2, 1.8), at(x, -5, 1.8), .7, .1, 0xffffff); } m.group = 15; for (const z of [-2.6, 2.8]) m.limb(at(-1, 4, z), at(-3.4, 11, z), 2.3, .3, 0x7a8496); m.ball(at(5.4, 1.8, 3.6), 1.1, 0x60d8ff, { glow: 0x2080c0 }); m.ball(at(13.6, -.6, .6), 1.2, 0x1a1a22); }, ...x });
-  const cfg = { w: 110, h: 72, ox: 52, oy: 60 };
+  const cfg = hd({ w: 110, h: 72, ox: 52, oy: 60 });
   return run([['idle', 4, 1], ['run', 6, 1], ['wind', 1], ['a1', 4], ['a2', 4], ['hurt', 1], ['down', 1]], cfg, (m, an, p) => {
     if (an === 'idle') quad(m, p, mk(0)); else if (an === 'run') quad(m, p, mk(1)); else if (an === 'wind') quad(m, 0, mk(0, { leg: 13, pitch: -.16, jaw: .5, stand: 3 })); else if (an[0] === 'a') { const k = Math.round(p * 3); quad(m, .15 * k, mk(k < 3 ? 1 : 0, { leg: [16, 23, 22, 18][k], jaw: [.6, .9, .3, .2][k], pitch: 0, headA: [.1, -.1, -.35, -.2][k] })); } else if (an === 'hurt') quad(m, 0, mk(0, { pitch: .28, headA: .5, jaw: .6 }));
     else { quad(m, 0, mk(0, { jaw: .3 })); m.root.rotation.x = -1.25; m.root.position.set(0, 5, 0); }

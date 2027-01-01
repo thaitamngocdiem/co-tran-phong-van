@@ -113,6 +113,8 @@ const LIGHTS = {
 };
 
 // kết xuất một khung: w×h pixel, gốc toạ độ (chân) tại (ox, oy)
+/** HDZ = 1,5: chụp cùng khung nhưng nhiều điểm ảnh hơn, cho máy vẽ WebGL */
+export const hd = c => { const z = globalThis.HDZ || 1; return z === 1 ? c : { ...c, w: Math.round(c.w * z), h: Math.round(c.h * z), ox: Math.round(c.ox * z), oy: Math.round(c.oy * z), zoom: (c.zoom || 1) * z }; };
 export function snap(model, { w, h, ox, oy, light = 'char', outline = 0x120a08, inner = 0.34, depthEdge = 1.4, pitch = 0, yaw = 0, steps = 0, noOutline = false, zoom = 1 }) {
   const W = w * SS, H = h * SS;
   renderer.setSize(W, H, false);

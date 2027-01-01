@@ -1,4 +1,4 @@
-import { V, Model, snap, pack, THREE } from './core.js';
+import { hd, V, Model, snap, pack, THREE } from './core.js';
 import { build, solve, Chain, paintFace } from './humanoid.js';
 import { OUTFITS } from './outfits.js';
 import { ANIMS, mobSet } from './anims.js';
@@ -42,7 +42,7 @@ export function bakeHero(id, only) {
   return pack(fr, 1024);
 }
 export function bakeMob(id, kind, zoom = 1) {
-  const o = OUTFITS[id], set = mobSet(kind), z = zoom, cfg = { w: Math.round(150 * z), h: Math.round(120 * z), ox: Math.round(75 * z), oy: Math.round(94 * z), zoom: z };
+  const o = OUTFITS[id], set = mobSet(kind), z = zoom, cfg = hd({ w: Math.round(150 * z), h: Math.round(120 * z), ox: Math.round(75 * z), oy: Math.round(94 * z), zoom: z });
   let fr = []; for (const k in set) fr = fr.concat(shoot(set[k], k, o, cfg));
   return pack(fr, 1024);
 }

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from sheetlib import *
 from weapons import tiers
-OUT = os.path.join(ROOT, 'assets/sprites'); PAD = 46
+HD = float(os.environ.get('HD', 1)); OUT = os.path.join(ROOT, '' + ('assets/hd' if HD != 1 else 'assets/sprites') + ''); PAD = 46
 
 # ---------- điểm vũ khí: (gốc x, y) -> (mũi x, y) trong từng khung ----------
 LINE = {
@@ -219,8 +219,9 @@ def dress(name, rgb, look, k=''):
 # ---------- thu nhỏ, xoay, lật ----------
 def warp(rgba, sc, rot, flip, ax, ay, size, org, lift=0, breath=0, waist=0):
     """đặt điểm (ax, ay) của ảnh gốc vào org trong khung đích, tỉ lệ sc, xoay rot độ quanh giữa thân"""
-    K = 4; im = rgba.astype(np.float32); im[..., :3] *= im[..., 3:] / 255; W, H = size; th = np.radians(-rot); c, s = np.cos(th), np.sin(th); px, py = org[0], org[1] - 34 * (rot != 0)
-    m = Image.fromarray(im[..., 0]); chans = []; fx = -1 if flip else 1; pv = (ax, ay - (34 / sc if rot else 0))
+    size = tuple(round(q * HD) for q in size); org = tuple(q * HD for q in org); sc, lift, waist, eo = sc * HD, lift * HD, waist * HD, 34 * HD # HD = 1,5: xuất bản nét hơn cho máy vẽ WebGL
+    K = 4; im = rgba.astype(np.float32); im[..., :3] *= im[..., 3:] / 255; W, H = size; th = np.radians(-rot); c, s = np.cos(th), np.sin(th); px, py = org[0], org[1] - eo * (rot != 0)
+    m = Image.fromarray(im[..., 0]); chans = []; fx = -1 if flip else 1; pv = (ax, ay - (eo / sc if rot else 0))
     # đích -> nguồn
     A = c / sc / K * fx; B = -s / sc / K * fx; D = s / sc / K; Ee = c / sc / K; oy = py - lift
     C = pv[0] - (A * px * K + B * oy * K); F = pv[1] - (D * px * K + Ee * oy * K)
@@ -370,7 +371,7 @@ def warp(rgba, sc, rot, flip, ax, ay, *r): # lớp vũ khí có lề PAD
     return _w(rgba, sc, rot, flip, ax, ay, *r)
 
 def pack(key, fr, org, maxw=1024):
-    it = []
+    it = []; org = tuple(round(q * HD) for q in org); maxw = maxw if HD == 1 else 2048
     for an, n, im in fr:
         m = im[..., 3] > 0
         if m.any(): ys = np.where(m.any(1))[0]; xs = np.where(m.any(0))[0]; y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
@@ -385,6 +386,7 @@ def pack(key, fr, org, maxw=1024):
         place[i] = (x, y); x += w + 1; row = max(row, h)
     at = np.zeros((y + row + 1, maxw, 4), np.uint8); meta = {}
     for i, (an, n, im, ox, oy) in enumerate(it): X, Y = place[i]; h, w = im.shape[:2]; at[Y:Y + h, X:X + w] = im; meta.setdefault(an, []).append([int(X), int(Y), int(w), int(h), int(ox), int(oy)])
+    if HD != 1: from hd import ghi; return ghi(key, at, meta)
     im = Image.fromarray(at); q = im.convert('RGB').quantize(224, Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE).convert('RGB'); r = np.dstack([np.asarray(q), at[..., 3]]); r[at[..., 3] == 0] = 0; Image.fromarray(r).save(f'{OUT}/{key}.png', optimize=True); json.dump(meta, open(f'{OUT}/{key}.json', 'w'), separators=(',', ':'))
 
 if __name__ == '__main__':
