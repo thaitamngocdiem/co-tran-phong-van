@@ -13,13 +13,13 @@ export function steer(w, a, tx, ty, c, stopAt = 10) {
   if (dy > 44 && a.plat && ax < 170) c.drop = true;
 }
 function threat(w, a) {
-  for (const z of w.zones) if (z.team !== a.team && !z.fired && (z.warn || z.kind === 'kiem') && z.delay - z.t < .5 && Math.abs(z.x - a.x) < (z.w || z.r) + 16 && a.y > z.y - (z.h || 70)) return { id: z, x: z.x, t: z.delay - z.t, w: z.w || z.r };
+  for (const z of w.zones) if (z.team !== a.team && !z.fired && (z.warn || z.kind === 'kiem' || z.kind === 'hoa') && z.delay - z.t < .5 && Math.abs(z.x - a.x) < (z.w || z.r) + 16 && a.y > z.y - (z.h || 70)) return { id: z, x: z.x, t: z.delay - z.t, w: z.w || z.r };
   for (const s of w.shots) if (s.team !== a.team && Math.sign(s.vx) === Math.sign(a.x - s.x) && Math.abs(a.x - s.x) < Math.abs(s.vx) * .34 && Math.abs(s.y - (a.y - 30)) < 42) return { id: s, x: s.x, t: .2, shot: 1, w: 20 };
   for (const t of w.actors) if (t.team !== a.team && !t.dead && t.act && (t.act.k === 'wind' || t.act.t < .2 || t.act.m?.spin || t.act.m?.dash) && t.act.k !== 'dash' && Math.abs(t.y - a.y) < 90) { const reach = t.act.m?.box ? t.act.m.box[2] + 14 : t.kind === 'hero' ? 0 : 90; const d = Math.abs(t.x - a.x); if (d < reach + (t.act.m?.dash ? 150 : 0) && (Math.sign(a.x - t.x) === t.face || t.act.m?.spin)) return { id: t.act, x: t.x, t: .12, w: reach }; }
   for (const t of w.actors) if (t.team !== a.team && t.kind === 'mob' && t.ai?.s === 'wind' && t.ai.T - t.ai.t < .28 && Math.abs(t.x - a.x) < 120 && Math.abs(t.y - a.y) < 60) return { id: t.ai, x: t.x, t: .2, w: 70 };
   return null;
 }
-const LIKES = { thienvuong: { near: 62, min: 0 }, ngami: { near: 48, min: 0 }, duongmon: { near: 235, min: 120 } };
+const LIKES = { thienvuong: { near: 62, min: 0 }, ngami: { near: 48, min: 0 }, duongmon: { near: 235, min: 120 }, caibang: { near: 54, min: 0 } };
 
 export function makeBot(level = 'caothu') {
   const M = { think: 0, seen: null, seenT: 0, act: null, last: '', note: '', side: 1, sideT: 0, hold: 0 };
@@ -52,6 +52,7 @@ function decide(w, a, tg, M, P, S, L, ax, dy) {
   const O = [['atk', comp(cl(P.aggro + (M.stunned ? .3 : 0)) * inR(reach(a, S)) * lvl * .86, 3)]], add = (k, v) => { if (R(k)) O.push([k, v * (.35 + .65 * P.skill) * (w.rnd() < P.skill ? 1 : .2)]); };
   if (a.sect === 'thienvuong') { add('s1', comp(inR(100) * lvl * cl(.55 + crowd * .2) * open, 3)); add('s2', comp(cl(1 - Math.abs(ax - 140) / 130) * lvl * .95, 2)); add('s3', comp(cl(1.25 - ax / 380) * (a.eye > w.time ? 0 : 1) * .7 * dur, 3)); add('s4', comp(inR(120) * cl(.6 + crowd * .2) * dur, 3)); }
   else if (a.sect === 'duongmon') { add('s1', comp(inR(230) * lvl * .9, 2)); add('s2', comp(cl(1.25 - Math.abs(ax - 105) / 130) * lvl, 2)); add('s3', comp(cl((135 - ax) / 60) * cl(1.45 - hp * .75), 2)); add('s4', comp(inR(210) * dur, 2)); }
+  else if (a.sect === 'caibang') { add('s1', comp(inR(104) * lvl * open, 2)); add('s2', comp(cl(1 - Math.abs(ax - 145) / 135) * lvl * .95, 2)); add('s3', comp(cl(1.2 - ax / 330) * (a.drunk > w.time ? 0 : 1) * .72 * dur, 3)); add('s4', comp(inR(116) * cl(.6 + crowd * .2) * dur, 3)); }
   else { add('s1', comp(inR(270) * lvl * .85, 2)); add('s2', comp(cl(1.2 - Math.abs(ax - 140) / 130) * lvl * .95, 2)); add('s3', comp(cl((.78 - hp) * 2.4), 1)); add('s4', comp(inR(240) * lvl * dur, 3)); }
   for (const o of O) if (o[0] === M.last && o[1] > 0) o[1] += .05; O.sort((p, q) => q[1] - p[1]); M.scores = O; const b = O[0]; if (b[1] < .18) { M.act = null; return; }
   if (b[0] === 'atk' && w.rnd() > P.combo && M.last === 'atk') { M.act = null; M.last = ''; return; } M.act = M.last = b[0]; M.hold = .5; if (b[0] !== 'atk') M.note = S.moves[b[0]].name;

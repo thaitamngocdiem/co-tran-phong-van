@@ -57,6 +57,19 @@ const sects = {
       s4: { name: 'Vạn Kiếm Quy Tông', info: 'Tuyệt kỹ. Mưa kiếm trút xuống phía trước rồi đóng băng.', rage: 100, mul: 0.62, dur: 1.25, swords: 16, reach: 270, kb: 20, stun: 0.24, status: 'bang', statusT: 1.3, armor: 1 },
     },
   },
+  caibang: {
+    name: 'Cái Bang', elem: 'hoa', weapon: 'Bổng', style: 'Áp sát, liên hoàn, đốt lửa', desc: 'Bổng nhanh và dồn dập. Càng đánh trúng địch càng bốc cháy, ngụm rượu vào là không biết lùi.',
+    hp: 5800, atk: 450, def: 80, crit: 0.15, critDmg: 1.8, acc: 0.94, eva: 0.07, speed: 174, burn: 0.12,
+    moves: {
+      a1: { name: 'Quét bổng', mul: 0.7, dur: 0.3, hits: [0.1], box: [10, -2, 80, 78], kb: 36, stun: 0.22, status: 'bong', statusT: 2.5, dot: 0.028, stack: 5, fx: 'chem', step: 44 },
+      a2: { name: 'Đâm bổng', mul: 0.76, dur: 0.3, hits: [0.1], box: [0, 6, 100, 58], kb: 50, stun: 0.22, status: 'bong', statusT: 2.5, dot: 0.028, stack: 5, fx: 'dam', step: 56 },
+      a3: { name: 'Bổ bổng', mul: 1.36, dur: 0.44, hits: [0.2], box: [12, -6, 92, 96], kb: 170, lift: 170, stun: 0.36, status: 'bong', statusT: 3, dot: 0.028, stack: 5, fx: 'chem', step: 56, heavy: 1 },
+      s1: { name: 'Đả Cẩu Bổng', info: 'Năm nhát bổng liên hoàn, nhát cuối hất văng. Mỗi nhát chồng thêm lửa.', cd: 6, mul: 0.5, dur: 0.74, hits: [0.1, 0.22, 0.34, 0.46, 0.6], box: [8, -4, 104, 84], kb: 170, lift: 190, stun: 0.34, status: 'bong', statusT: 3, dot: 0.028, stack: 5, fx: 'bong', step: 64, armor: 1 },
+      s2: { name: 'Hỏa Long Xuất Động', info: 'Hóa rồng lửa lao xuyên hàng địch, gây bỏng nặng.', cd: 8, mul: 1.6, dur: 0.44, dash: 620, box: [6, 0, 72, 68], kb: 60, lift: 110, stun: 0.36, status: 'bong', statusT: 4, dot: 0.1, fx: 'rong', armor: 1 },
+      s3: { name: 'Túy Tửu', info: 'Uống cạn bầu rượu: nhanh hơn, mạnh hơn và hút máu theo đòn đánh.', cd: 16, dur: 0.56, buffT: 7, buffAtk: 0.14, buffSpeed: 0.2, buffLeech: 0.05 },
+      s4: { name: 'Thiên Hạ Vô Cẩu', info: 'Tuyệt kỹ. Múa bổng thành lốc lửa rồi cắm xuống đất, lửa bùng lan ra hai bên.', rage: 100, mul: 0.5, dur: 1.5, spin: 1.0, tick: 0.13, slam: 2.1, box: [112, -10, 112, 110], kb: 230, lift: 380, stun: 0.55, armor: 1, pull: 100, fire: 6, fireMul: 0.45 },
+    },
+  },
 };
 
 // Quái. type: melee | ranged | leap | rush

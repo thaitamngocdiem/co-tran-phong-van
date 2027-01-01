@@ -20,7 +20,9 @@ export function mods(it) {
 export function score(it) { if (!it) return 0; const W = { atk: 1, hp: .8, def: .45, crit: 1.3, acc: .5, eva: 1, speed: .5 }; let s = mods(it).reduce((a, [k, , v]) => a + v * W[k], 0); if (it.s === 'vukhi') s += DATA.rules.gearGrow * it.p; if (it.s === 'ao') s += DATA.rules.gearGrow * it.p * 1.2; return Math.round(s * 1000) + it.t; }
 /** đổ trang bị vào nhân vật: cấp cường hoá + lớp cộng thêm theo nguồn */
 export function loadout(c) { const e = c.eq, g = { weapon: e.vukhi?.p || 0, armor: e.ao?.p || 0, horse: c.horse || 0 }, m = []; for (const s of SLOTS) if (e[s]) for (const [stat, kind, v] of mods(e[s])) m.push({ src: 'do:' + s, stat, [kind]: v }); return { gear: g, mods: m, look: look(c) }; }
-export const look = c => ({ ao: [1, 1, 2, 2, 3][(c.eq.ao?.t || 1) - 1], vk: c.eq.vukhi?.t || 1 });
+/** bậc áo -> diện mạo: phần lớn phái có 3, Cái Bang có 4 */
+const AO = { caibang: [1, 2, 3, 3, 4] }; export const aoOf = (sect, t) => (AO[sect] || [1, 1, 2, 2, 3])[t - 1], aoMax = sect => aoOf(sect, 5);
+export const look = c => ({ ao: aoOf(c.eq.vukhi?.c, c.eq.ao?.t || 1), vk: c.eq.vukhi?.t || 1 });
 /** điểm của món x nếu đem thay món đang mặc: cấp cường hoá cao hơn được chuyển sang */
 export const swapScore = (x, cur) => score(cur && cur.p > x.p ? { ...x, p: cur.p } : x);
 export const canWear = (it, sect, lv) => (it.s !== 'vukhi' || it.c === sect) && lv >= needLv(it);

@@ -1,4 +1,4 @@
-// Nhập môn: đặt tên, xem ba phái múa chiêu, chọn phái.
+// Nhập môn: đặt tên, xem các phái múa chiêu, chọn phái.
 import { DATA, ELEMENTS } from '../data/registry.js';
 import { save, char, store } from '../core/save.js';
 import { needLook } from '../core/assets.js';

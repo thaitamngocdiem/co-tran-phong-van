@@ -15,7 +15,7 @@ const X = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-wid
 export const S = { name: '', sel: { duel: { map: 'town', size: 1, level: 'caothu', foe: 'any' }, war: { map: 'town', level: 'caothu' }, sect: null, tab: 'sk' }, previews: [] }; export let G = null; let taps = 0, tapT = 0; export const NAV = {}, ACT = {};
 export const init = g => { G = g; };
 /** ô hình một món đồ; viền theo phẩm chất, nhãn cho máy đọc màn hình */
-export const pic = (it, cls = '') => `<canvas class="pic q-${it.q} ${cls}" data-item="${it.s}:${it.t}:${it.c || ''}" role="img" aria-label="${esc(fullName(it))}, ${esc(qName(it))}"></canvas>`;
+export const pic = (it, cls = '') => `<canvas class="pic q-${it.q} ${cls}" data-item="${it.s}:${it.t}:${it.c || (it.s === 'ao' ? save.sect : '')}" role="img" aria-label="${esc(fullName(it))}, ${esc(qName(it))}"></canvas>`;
 export const heroOf = (sect, eq) => { const c = char(sect), L = loadout(eq ? { ...c, eq } : c); return { kind: 'hero', sect, id: sect, lv: c.lv, st: { cham: 0 }, gear: L.gear, mods: L.mods }; };
 export function toast(s, ms = 1900) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.role = 'status'; d.textContent = s; $ui.append(d); setTimeout(() => d.remove(), ms); }
 export function hide() { S.name = ''; S.previews = []; $ui.replaceChildren(); }
@@ -23,7 +23,7 @@ export function show(name, html) {
   const top = S.name === name ? [...$ui.querySelectorAll('[data-keep]')].map(e => e.scrollTop) : []; S.name = name; S.previews = []; $ui.innerHTML = html; $ui.querySelectorAll('[data-keep]').forEach((e, i) => { e.scrollTop = top[i] || 0; });
   const cv = (q, w, h, f) => $ui.querySelectorAll(q).forEach(c => { c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(c, g); });
   cv('canvas[data-icon]', 48, 48, (c, g) => { const [k, q] = c.dataset.icon.split(':'); g.drawImage(icon(k, q), 0, 0); });
-  cv('canvas[data-item]', 40, 40, (c, g) => { const [k, t, p] = c.dataset.item.split(':'); g.drawImage(k === 'vukhi' ? img.vukhi : img.trangbi, 40 * (t - 1), 40 * (k === 'vukhi' ? ['thienvuong', 'duongmon', 'ngami'].indexOf(p) : SLOTS.indexOf(k) - 1), 40, 40, 0, 0, 40, 40); });
+  cv('canvas[data-item]', 40, 40, (c, g) => { const [k, t, p] = c.dataset.item.split(':'); g.drawImage(k === 'vukhi' ? img.vukhi : img.trangbi, 40 * (t - 1), 40 * (k === 'vukhi' ? Object.keys(DATA.sects).indexOf(p) : k === 'ao' && p === 'caibang' ? 4 : SLOTS.indexOf(k) - 1), 40, 40, 0, 0, 40, 40); });
   cv('canvas[data-face]', 40, 40, (c, g) => { const k = c.dataset.face, L = lookOf(c); needLook(k, L, false).then(() => { g.clearRect(0, 0, 40, 40); drawHero(g, k, L, 'idle', 0, 20, 79); }); });
   cv('canvas[data-hero]', 164, 126, c => S.previews.push({ c, s: c.dataset.hero, L: lookOf(c), a: 'idle', t: 0, auto: c.dataset.auto != null, n: S.previews.length }));
   if (!view.touch) $ui.querySelector('[data-focus]')?.focus({ preventScroll: true });

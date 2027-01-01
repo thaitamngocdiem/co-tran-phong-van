@@ -1,13 +1,13 @@
 // Số liệu hành trình: trang bị, cây kỹ năng, tháp, nhiệm vụ. Gộp vào BASE nên Admin sửa được hết.
-const tier = (name, lv, pow, price, a, b, c) => ({ name, lv, pow, price, thienvuong: a, duongmon: b, ngami: c });
+const tier = (name, lv, pow, price, a, b, c, d) => ({ name, lv, pow, price, thienvuong: a, duongmon: b, ngami: c, caibang: d });
 export const items = {
   // pow: phần trăm cộng thêm so với đồ tân thủ
   tiers: {
-    t1: tier('Tân Thủ', 1, 0, 12, 'Thiết Mộc Kích', 'Thiết Tiêu Nỏ', 'Mộc Kiếm'),
-    t2: tier('Sơ Cấp', 5, 0.14, 40, 'Thanh Đồng Kích', 'Liễu Diệp Nỏ', 'Thanh Cương Kiếm'),
-    t3: tier('Trung Cấp', 11, 0.3, 120, 'Hổ Nha Kích', 'Thấu Cốt Nỏ', 'Hàn Nguyệt Kiếm'),
-    t4: tier('Cao Cấp', 18, 0.48, 300, 'Bá Vương Kích', 'Bạo Vũ Nỏ', 'Băng Phách Kiếm'),
-    t5: tier('Thần Binh', 25, 0.7, 800, 'Phương Thiên Họa Kích', 'Lê Hoa Thần Nỏ', 'Ỷ Thủy Thần Kiếm'),
+    t1: tier('Tân Thủ', 1, 0, 12, 'Thiết Mộc Kích', 'Thiết Tiêu Nỏ', 'Mộc Kiếm', 'Khô Mộc Bổng'),
+    t2: tier('Sơ Cấp', 5, 0.14, 40, 'Thanh Đồng Kích', 'Liễu Diệp Nỏ', 'Thanh Cương Kiếm', 'Hồ Lô Bổng'),
+    t3: tier('Trung Cấp', 11, 0.3, 120, 'Hổ Nha Kích', 'Thấu Cốt Nỏ', 'Hàn Nguyệt Kiếm', 'Lang Nha Bổng'),
+    t4: tier('Cao Cấp', 18, 0.48, 300, 'Bá Vương Kích', 'Bạo Vũ Nỏ', 'Băng Phách Kiếm', 'Kim Long Bổng'),
+    t5: tier('Thần Binh', 25, 0.7, 800, 'Phương Thiên Họa Kích', 'Lê Hoa Thần Nỏ', 'Ỷ Thủy Thần Kiếm', 'Hỏa Long Đả Cẩu Bổng'),
   },
   slots: { // mỗi ô cộng chỉ số nào: k1/v1, k2/v2 nhân theo bậc
     vukhi: { name: 'Vũ khí' }, ao: { name: 'Áo giáp', t1: 'Áo vải thô', t2: 'Áo da trâu', t3: 'Thiết giáp', t4: 'Huyền giáp', t5: 'Long lân giáp' },
@@ -39,6 +39,12 @@ export const talents = {
     s2: [[o('Bộ Bộ Sinh Liên', 'Sát thương +30%.', { x_mul: 1.3 }), o('Lăng Ba', 'Lướt xa hơn 30%.', { x_dash: 1.3 })], [o('Khinh Linh', 'Hồi chiêu nhanh hơn 30%.', { x_cd: .7 }), o('Đoạn Mạch', 'Khựng lâu thêm 60%.', { x_stun: 1.6 })]],
     s3: [[o('Từ Bi', 'Hồi thêm 8% máu.', { p_heal: .08 }), o('Hộ Thể', 'Khiên dày gấp rưỡi.', { x_shield: 1.5 })], [o('Phổ Độ', 'Tầm hồi cho đồng đội xa gấp rưỡi.', { x_radius: 1.5 }), o('Tịnh Tâm', 'Hồi chiêu nhanh hơn 30%.', { x_cd: .7 })]],
     s4: [[o('Kiếm Hải', 'Thêm 6 thanh kiếm.', { p_swords: 6 }), o('Băng Phong', 'Đóng băng lâu thêm 60%.', { x_statusT: 1.6 })], [o('Vạn Trượng', 'Phủ rộng hơn 35%.', { x_reach: 1.35 }), o('Tụ Khí', 'Cần ít nộ hơn 20 điểm.', { p_rage: -20 })]],
+  },
+  caibang: {
+    s1: [[o('Cuồng Bổng', 'Sát thương +25%.', { x_mul: 1.25 }), o('Trường Bổng', 'Tầm đánh xa thêm 25%.', { x_box: 1.25 })], [o('Liên Hoàn', 'Hồi chiêu nhanh hơn 25%.', { x_cd: .75 }), o('Thiêu Đốt', 'Lửa cháy mạnh thêm 80%.', { x_dot: 1.8 })]],
+    s2: [[o('Phi Long', 'Lao xa hơn 30%.', { x_dash: 1.3 }), o('Long Nộ', 'Sát thương +30%.', { x_mul: 1.3 })], [o('Hỏa Tốc', 'Hồi chiêu nhanh hơn 30%.', { x_cd: .7 }), o('Liệt Hỏa', 'Bỏng lâu thêm 60%.', { x_statusT: 1.6 })]],
+    s3: [[o('Tửu Tiên', 'Say lâu thêm 3 giây.', { p_buffT: 3 }), o('Cuồng Tửu', 'Cộng thêm 12% công.', { p_buffAtk: .12 })], [o('Khát Máu', 'Hút thêm 4% máu.', { p_buffLeech: .04 }), o('Ngàn Chén', 'Hồi chiêu nhanh hơn 30%.', { x_cd: .7 })]],
+    s4: [[o('Hỏa Hải', 'Thêm 4 cột lửa.', { p_fire: 4 }), o('Thiên Uy', 'Cú cắm bổng mạnh thêm 30%.', { x_slam: 1.3 })], [o('Bất Tận', 'Xoay lâu thêm 0,4 giây.', { p_spin: .4, p_dur: .4 }), o('Tụ Khí', 'Cần ít nộ hơn 20 điểm.', { p_rage: -20 })]],
   },
 };
 
