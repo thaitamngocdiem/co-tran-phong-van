@@ -1,7 +1,7 @@
 // Nền parallax + địa hình. Mặt đất và sàn gỗ vẽ sẵn theo từng khúc 512px.
 import { DATA } from '../data/registry.js';
 import { img, meta } from '../core/assets.js';
-import { cfg } from '../core/save.js';
+import { view } from '../core/viewport.js';
 import { rng } from '../combat/world.js';
 import { Canh } from './canh.js';
 const CW = 512, TOP = -330, BOT = 170; const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -61,7 +61,7 @@ export class Terrain {
   }
   /** lớp trước mặt nhân vật: cành đào và thời tiết */
   over(g, cam, VW, t, dt) {
-    const q = this.key === 'balang' && meta.bg[this.map.mid]?.canh, im = img[this.map.mid]; if (q && im && !cfg.lowres) for (let i = 0; i < 4; i++) { const x = Math.round(i * 1180 - 60 - cam.x * 1.14), y = Math.round(-52 + Math.sin(t * .8 + i) * 2 + Math.min(0, -(cam.y + 250) * .5)); if (x < VW && x + q[2] > 0) g.drawImage(im, q[0], q[1], q[2], q[3], x, y, q[2] * .8 | 0, q[3] * .8 | 0); }
+    const q = this.key === 'balang' && meta.bg[this.map.mid]?.canh, im = img[this.map.mid]; if (q && im && !view.gon) for (let i = 0; i < 4; i++) { const x = Math.round(i * 1180 - 60 - cam.x * 1.14), y = Math.round(-52 + Math.sin(t * .8 + i) * 2 + Math.min(0, -(cam.y + 250) * .5)); if (x < VW && x + q[2] > 0) g.drawImage(im, q[0], q[1], q[2], q[3], x, y, q[2] * .8 | 0, q[3] * .8 | 0); }
     this.canh.front(g, cam, VW, t, dt);
   }
   glows(g, cam, VW, t, W, y) { let x = -((cam.x * .86) % W + W) % W - W; for (; x < VW; x += W) for (const [gx, gy] of [[30, 245], [594, 245]]) glow(g, x + gx, y + gy, 96 + Math.sin(t * 7 + gx) * 6, '255,130,40', .3); }

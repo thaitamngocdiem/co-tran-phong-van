@@ -1,6 +1,6 @@
 // Vẽ công trình của trận Công Thành: cổng, tháp canh, soái kỳ, xe húc; lúc lành, nứt, cháy và vỡ.
 import { img, meta } from '../core/assets.js';
-import { cfg } from '../core/save.js';
+import { view } from '../core/viewport.js';
 import { glow } from './terrain.js';
 import { puff } from './canh.js';
 // tam: hoành độ trong hình ứng với tâm công trình; cua: [tâm x, tâm y vòm, nửa rộng, đáy] của cánh cửa
@@ -30,4 +30,4 @@ export function congtrinh(g, a, X, Y, t, VW, al) {
 }
 function sang(g, im, q, x, y) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28; g.drawImage(im, q[0], q[1], q[2], q[3], Math.round(x), y, q[2], q[3]); g.restore(); }
 /** mọi công trình nằm sau lưng nhân vật; tối giản khi bật chế độ đỡ nóng máy */
-export function thanh(g, w, X, Y, t, VW, al) { const T = cfg.lowres ? 0 : t; for (const a of w.actors) if (a.kind === 'congtrinh' && a.id !== 'xe') congtrinh(g, a, X, Y, T, VW, al); for (const a of w.actors) if (a.id === 'xe') congtrinh(g, a, X, Y, t, VW, al); }
+export function thanh(g, w, X, Y, t, VW, al) { const T = view.gon ? 0 : t; for (const a of w.actors) if (a.kind === 'congtrinh' && a.id !== 'xe') congtrinh(g, a, X, Y, T, VW, al); for (const a of w.actors) if (a.id === 'xe') congtrinh(g, a, X, Y, t, VW, al); }

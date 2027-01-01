@@ -1,6 +1,7 @@
 // Hiệu ứng chiêu thức từng phái: chọn tấm hình, chỗ đặt, độ mạnh theo bậc vũ khí. Chỉ là phần nhìn, không đụng tới World.
 // Hình dựng bằng three.js ở tools/bake/vfx.js, xuất thành sprite sheet fx_<phái>.
 import { LOOK, img, count } from '../core/assets.js';
+import { view } from '../core/viewport.js';
 import { cfg } from '../core/save.js';
 import { light } from './terrain.js';
 export const LUM = { kim: '255,205,90', hoa: '255,120,40', thuy: '110,190,255', moc: '110,235,150', tho: '220,180,120', mau: '255,80,60', sen: '255,190,215', vd: '255,240,190' };
@@ -13,7 +14,7 @@ const TRAIL = ['#b98d5a', '#c9d0d8', '#dfe8f2', '#a8ffc4', '#d6ff8a'];
 
 /** lúc bắt đầu tung chiêu. Trả về false nếu phái này không có hình riêng */
 export function cast(sc, e) {
-  const a = e.a, S = a.sect, q = tier(a), k = 'fx_' + S, d = a.face, K = big(a), A = dim(a), act = a.act, own = (an, x, y, o) => sc.addFx(an, x, y, { k, flip: d < 0, a: A, scale: K, ...o }), on = () => a.act === act, lite = cfg.lowres, rgb = LUM[a.elem]; if (!img[k]) return false; const T = act?.dur || .5;
+  const a = e.a, S = a.sect, q = tier(a), k = 'fx_' + S, d = a.face, K = big(a), A = dim(a), act = a.act, own = (an, x, y, o) => sc.addFx(an, x, y, { k, flip: d < 0, a: A, scale: K, ...o }), on = () => a.act === act, lite = view.gon, rgb = LUM[a.elem]; if (!img[k]) return false; const T = act?.dur || .5;
   if (S === 'thienvuong') {
     if (e.k === 's1') { const r = { follow: a, loop: T * .86, fps: 26, while: on }; own('tao_s', a.x, a.y - 24, { ...r, under: 1 }); own('tao_t', a.x, a.y - 24, { ...r, lum: [rgb, 92, .3] }); if (q >= 4 && !lite) { own('tao_s', a.x, a.y - 52, { ...r, under: 1, scale: K * .72, delay: .08, loop: T * .7 }); own('tao_t', a.x, a.y - 52, { ...r, scale: K * .72, delay: .08, loop: T * .7 }); } if (q === 5) own('song', a.x + d * 40, a.y - 32, { T: .3, scale: .8, delay: .4 }); }
     if (e.k === 's2') { own('khoan', a.x + d * 12, a.y - 32, { follow: a, loop: T * .92, fps: 26, while: on, lum: [rgb, 64, .4] }); own('song', a.x + d * 14, a.y - 32, { T: .32, scale: K * .62 }); if (q >= 3) own('song', a.x + d * 34, a.y - 32, { follow: a, T: .3, delay: .16, scale: K * .5 }); if (q === 5) own('song', a.x + d * 44, a.y - 32, { follow: a, T: .3, delay: .28, scale: K * .66 }); }
@@ -53,7 +54,7 @@ export function aura(sc, g, a, x, y, t, front) {
       if (!front && a.eye > w.time) sc.spr(g, k, 'an', t * 10 % n('an'), x, y + 1, false, .75 * A, img[k], K * .82);
       if (front && a.ho > w.time) sc.spr(g, k, 'hothe', (t * 12 + dz) % n('hothe'), x, y + 4, false, .8 * A, img[k], 1);
       if (!front && a.drunk > w.time) sc.spr(g, k, 'say', (t * 13 + dz) % n('say'), x, y + 2, false, .8 * A, img[k], K);
-      if (c?.m?.spin && c.t < c.m.spin) { const sz = K * Math.min(1, .45 + c.t * 3), sd = front ? 't' : 's'; if (!front && !cfg.lowres) light(g, x, y - 8, 110, LUM[a.elem], .55); sc.spr(g, k, 'loc_' + sd, t * 22 % n('loc_s'), x, y + 4, false, front ? .84 * A : A, img[k], sz); if (S === 'thienvuong' && tier(a) >= 4) sc.spr(g, k, 'rong_' + sd, t * 15 % 12, x, y + 4, false, 1, img[k], sz); }
+      if (c?.m?.spin && c.t < c.m.spin) { const sz = K * Math.min(1, .45 + c.t * 3), sd = front ? 't' : 's'; if (!front && !view.gon) light(g, x, y - 8, 110, LUM[a.elem], .55); sc.spr(g, k, 'loc_' + sd, t * 22 % n('loc_s'), x, y + 4, false, front ? .84 * A : A, img[k], sz); if (S === 'thienvuong' && tier(a) >= 4) sc.spr(g, k, 'rong_' + sd, t * 15 % 12, x, y + 4, false, 1, img[k], sz); }
     }
     if (front && a.eye > w.time) sc.spr(g, 'fx', 'mat', t * 8 % 4, x, y - 104 + Math.round(Math.sin(t * 3) * 2), false);
   }

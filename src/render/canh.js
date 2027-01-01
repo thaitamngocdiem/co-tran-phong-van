@@ -1,7 +1,7 @@
 // Cảnh động theo từng bản đồ: trời trôi, toàn cảnh, thứ chuyển động trong tranh, thời tiết phía trước.
 // Hạt thời tiết dùng mảng cố định cấp một lần, không tạo rác khi chơi.
 import { img, meta } from '../core/assets.js';
-import { cfg } from '../core/save.js';
+import { view } from '../core/viewport.js';
 import { glow } from './terrain.js';
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, soft = new Map();
 /** đốm mờ tròn hoặc dẹt vẽ sẵn: khói, sương */
@@ -21,7 +21,7 @@ export class Canh {
   }
   /** vẽ trời và toàn cảnh. Trả về false nếu bản đồ này không có tranh lớn */
   back(g, cam, VW, t) {
-    if (!this.pano || !img[this.pano]) return false; const C = this.C, f = img[this.pano], W = f.width, H = f.height, k = this.m.k, rise = -(cam.y + 250), lite = cfg.lowres;
+    if (!this.pano || !img[this.pano]) return false; const C = this.C, f = img[this.pano], W = f.width, H = f.height, k = this.m.k, rise = -(cam.y + 250), lite = view.gon;
     const room = Math.max(1, this.L.w - VW * .7), pf = Math.min(.36, Math.max(0, W - VW) / room), mid = Math.max(0, W - VW - pf * room) / 2, px = Math.round(-Math.min(Math.max(0, W - VW), Math.max(0, mid + Math.max(0, cam.x + VW * .1) * pf))), py = Math.round(264 - H + Math.min(H - 264, rise * .34)); this.at = [px, py, k];
     g.fillStyle = C.nen || '#8aa0ac'; g.fillRect(0, 0, VW, 360); const s = img[this.sky]; if (s) { let x = -((cam.x * .03 + t * C.troi) % s.width); if (x > 0) x -= s.width; for (; x < VW; x += s.width) g.drawImage(s, Math.round(x), py); }
     g.drawImage(f, px, py); if (py + H < 330) g.drawImage(f, 0, H - 2, W, 2, px, py + H - 1, W, 330 - py - H); const X = x => px + x * k, Y = y => py + y * k;
@@ -37,10 +37,10 @@ export class Canh {
   }
   smoke(g, L, X, Y, t) { const im = puff(this.C.nhat ? '120,110,104' : '34,30,30'); for (let j = 0; j < L.length; j++) { const [x, y, z] = L[j], sx = X(x); if (sx < -90 || sx > 940) continue; for (let i = 0; i < 6; i++) { const q = (t * .085 + i / 6 + j * .13) % 1, r = (12 + q * 58) * z; g.globalAlpha = (this.C.nhat ? .2 : .4) * Math.min(1, q * 7) * (1 - q); g.drawImage(im, sx + Math.sin(q * 5 + j + i) * 7 * z + q * 44 * z - r, Y(y) - q * 128 * z - r, r * 2, r * 2); } } g.globalAlpha = 1; }
   /** khói mỏng cho bản đồ cũ: toạ độ tính theo màn hình */
-  thin(g, cam, VW, t) { if (this.pano || !this.C.khoi || cfg.lowres) return; this.smoke(g, this.C.khoi, x => ((x * 1.9 - cam.x * .3) % (VW + 200) + VW + 200) % (VW + 200) - 100, y => y, t); }
+  thin(g, cam, VW, t) { if (this.pano || !this.C.khoi || view.gon) return; this.smoke(g, this.C.khoi, x => ((x * 1.9 - cam.x * .3) % (VW + 200) + VW + 200) % (VW + 200) - 100, y => y, t); }
   /** thời tiết phía trước nhân vật */
   front(g, cam, VW, t, dt) {
-    const C = this.C, k = C.tt, P = this.p; if (!this.n) return; const n = cfg.lowres ? this.n >> 1 : this.n, W = VW + 60, cx = cam.x, cy = cam.y; dt = Math.min(.05, dt);
+    const C = this.C, k = C.tt, P = this.p; if (!this.n) return; const n = view.gon ? this.n >> 1 : this.n, W = VW + 60, cx = cam.x, cy = cam.y; dt = Math.min(.05, dt);
     if (k === 'tuyet') { const gust = 46 + 30 * Math.sin(t * .31) + 14 * Math.sin(t * 1.1); for (let z = 0; z < 3; z++) { g.fillStyle = ['#c8d8e6', '#e6f0f8', '#ffffff'][z]; g.globalAlpha = [.55, .75, .95][z]; const s = z + 1, fall = 26 + z * 26; for (let i = z; i < n; i += 3) { const q = i * 5; P[q] -= (gust * (.5 + z * .35)) * dt; P[q + 1] += fall * P[q + 2] * dt; if (P[q + 1] > 400) { P[q + 1] -= 420; P[q] = Math.random() * 1000; } const x = ((P[q] + Math.sin(t * 1.2 + P[q + 3]) * 6 - cx * (.3 + z * .35)) % W + W) % W - 30, y = ((P[q + 1] - cy * (.2 + z * .2)) % 400 + 400) % 400 - 20; g.fillRect(x | 0, y | 0, s > 2 ? 2 + (i % 2) : s, s > 2 ? 2 : s); } } g.globalAlpha = 1; return; }
     for (let i = 0; i < n; i++) { const q = i * 5, v = P[q + 2], ph = P[q + 3]; let a = 1, w = 2, h = 2;
       if (k === 'hoa') { P[q] -= (16 + 12 * v) * dt; P[q + 1] += (13 + 15 * v) * dt; const r = Math.sin(t * 2.4 + ph); w = 2 + (r > 0 ? 1 : 0); h = r > .3 ? 1 : 2; a = .9; }

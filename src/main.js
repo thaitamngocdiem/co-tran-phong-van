@@ -1,6 +1,7 @@
 // Khởi động, vòng lặp 60 nhịp/giây cố định, nối mô phỏng - hình - tiếng - giao diện.
 import { DATA, openMaps, loadShipped, loadLocal, onChange } from './data/registry.js';
-import { view, resize, onResize } from './core/viewport.js';
+import { view, resize, onResize, net } from './core/viewport.js';
+import { TuHa } from './core/chatluong.js';
 import { loadAll, needLook } from './core/assets.js';
 import { save, load, store, char, gainExp, cfg, loadOver, locks, opened } from './core/save.js';
 import { loadout, look, give } from './core/inventory.js';
@@ -10,7 +11,7 @@ import { command, consume, release, layoutButtons, ui as input, clearPressed, he
 import * as audio from './core/audio.js';
 import * as giong from './core/voice.js';
 import { Scene } from './render/scene.js';
-import { Hud } from './ui/hud.js';
+import { Hud, xoaHud } from './ui/hud.js';
 import * as scr from './ui/screens.js';
 import * as towerUi from './ui/tower.js';
 import { welcome } from './ui/start.js';
@@ -27,6 +28,7 @@ import { makeBot } from './ai/bot.js';
 import { DT } from './combat/world.js';
 
 export const G = { world: null, scene: null, hud: null, inGame: false, paused: false, auto: false, speed: 1, stepOnce: 0, showBox: false, showAI: false, fps: false, cheat: { god: false, nocd: false, onehit: false, unlock: false, speed: 1 }, last: null, adminOpen: false, meter: { fps: 60, ms: 0 } };
+const tuHa = new TuHa(), datMuc = m => { if (m == null) return; const ha = m > view.muc; view.muc = m; net(); if (ha) scr.toast(m === 1 ? 'Máy đang nặng, đã giảm độ nét chữ.' : 'Đã giảm bớt hạt và bóng cho mượt.', 1800); };
 let saveT = 0, bankT = 0, acc = 0, prev = 0, endT = 0, settled = true, manualT = 0, frames = 0, msSum = 0, mT = 0; const auto = makeBot('caothu');
 const hero = () => { const c = char(); return { sect: save.sect, name: save.name, lv: c.lv, ...loadout(c), skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
@@ -34,7 +36,7 @@ const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
 function mount(w, game) { G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; input.mode = game ? w.mode.kind : ''; endT = 0; acc = 0; release(); }
 G.demo = () => { if (G.inGame) return; const ks = openMaps().map(q => q[0]), k = ks[Math.floor(Math.random() * ks.length)], w = battlefield({ mapId: k, all: true, seed: Math.random() * 1e6 | 0, level: 'caothu' }); for (let i = 0; i < 60 * 14; i++) { w.step(); w.events.length = 0; } for (const a of w.actors) if (a.look) needLook(a.sect, a.look); mount(w, false); G.demoT = 0; audio.setMood('menu', 'balang'); };
 G.play = o => {
-  settle(); G.last = o; scr.hide(); const h = hero(), seed = Math.random() * 1e6 | 0; let w;
+  settle(); datMuc(tuHa.tranMoi()); G.last = o; scr.hide(); const h = hero(), seed = Math.random() * 1e6 | 0; let w;
   if (o.kind === 'campaign') w = campaign({ stageId: o.stageId, hero: h, seed, first: !(save.stars[o.stageId] > 0) });
   else if (o.kind === 'tower') w = tower({ hero: h, floor: o.floor, carry: o.carry, seed });
   else if (o.kind === 'tutorial') w = tutorial({ hero: h, seed });
@@ -110,7 +112,7 @@ function tick() {
   w.step(); if (G.inGame && me) { me.speedMul = G.cheat.speed; }
 }
 function loop(now) {
-  requestAnimationFrame(loop); let dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; const t0 = performance.now(), w = G.world, s = G.scene; if (!w) return;
+  requestAnimationFrame(loop); const thuc = (now - prev) / 1000; let dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; const t0 = performance.now(), w = G.world, s = G.scene; if (!w) return;
   if (G.inGame) { const m = w.mode; if (m.state === 'intro') s.focus = m.t < 2.35 ? m.boss : null; else if (!G.inspect) s.focus = null; } else { G.demoT -= dt; if (!s.focus || s.focus.dead || G.demoT <= 0) { G.demoT = 9; const c = w.actors.filter(a => !a.dead && a.kind === 'hero'); s.focus = c.sort((a, b) => near(w, a) - near(w, b))[0] || null; } if (w.mode.state !== 'fight') G.demo(); }
   s.padR = G.adminOpen && G.inGame ? document.getElementById('admin').offsetWidth / view.k : 0;
   const run = (!G.paused || !G.inGame) && !(G.inGame && G.hold > now), sp = (G.inGame ? G.speed : 1) * (s.slow > 0 ? .35 : 1);
@@ -118,7 +120,7 @@ function loop(now) {
   else if (G.stepOnce > 0) { G.stepOnce--; G.scene.t += DT; tick(); s.events(); s.update(DT); s.follow(DT); }
   if (endT > 0 && G.inGame && run) { endT -= dt; if (endT <= 0) { endT = 0; const r = w.mode.result, B = settle() || {}; input.on = false; release(); G.paused = true; if (w.mode.kind === 'tutorial') G.endTutorial(false); else if (w.mode.kind === 'tower' && r.win) towerUi.between(r, B, w); else scr.result({ ...r, bag: B }, w); } }
   if (G.inGame && run && w.mode.kind === 'farm') { const m = w.mode; gh.demBai(m.ask); if ((bankT -= dt) <= 0) { bankT = .5; bank(); } if ((saveT += dt) >= DATA.farm.luu) { saveT = 0; store(); } if (G.next) { const k = G.next; G.next = null; return G.vaoBai(k); } }
-  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ xp: w.mode.kind === 'farm' ? char(w.mode.me.sect).exp / expNeed(char(w.mode.me.sect).lv) : 0, photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
+  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ xp: w.mode.kind === 'farm' ? char(w.mode.me.sect).exp / expNeed(char(w.mode.me.sect).lv) : 0, photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); else xoaHud(); if (G.inGame && run && !document.hidden && !(G.speed < 1)) datMuc(tuHa.khung(thuc)); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
   frames++; msSum += performance.now() - t0; if (now - mT > 500) { G.meter = { fps: Math.round(frames * 1000 / (now - mT)), ms: (msSum / frames).toFixed(1) }; frames = 0; msSum = 0; mT = now; }
 }
 const near = (w, a) => { let d = 1e9; for (const t of w.actors) if (t.team !== a.team && !t.dead) d = Math.min(d, Math.abs(t.x - a.x)); return d + Math.random() * 60; };
