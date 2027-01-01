@@ -1,12 +1,13 @@
-// Giang hồ: sáu bang, 24 bot có tên tuổi, và câu nói theo tính cách. Chỉ là dữ liệu, không đụng DOM.
+// Giang hồ: sáu bang, 36 bot có tên tuổi, 18 người tự do để chiêu mộ, và câu nói theo tính cách. Chỉ là dữ liệu, không đụng DOM.
 export const PHE = { chinh: 'Chính phái', ta: 'Tà phái', trung: 'Trung lập' };
+// cap, diem: cấp bang và điểm chiến lúc bắt đầu; hieu: huy hiệu. Bang do người chơi lập nằm ở khoá 'nha', xem datNha()
 export const BANG = {
-  chinhkhi: { ten: 'Chính Khí Minh', phe: 'chinh', mau: '#8fc4ff', loi: 'Thấy chuyện bất bình thì ra tay, không hỏi công.' },
-  bachvan: { ten: 'Bạch Vân Các', phe: 'chinh', mau: '#d6ecff', loi: 'Luyện kiếm trước khi luyện danh.' },
-  huyetanh: { ten: 'Huyết Ảnh Giáo', phe: 'ta', mau: '#ff8a7a', loi: 'Kẻ mạnh đặt luật, kẻ yếu học luật.' },
-  uminh: { ten: 'U Minh Cung', phe: 'ta', mau: '#d0a0f0', loi: 'Đêm là nhà, bóng là bạn.' },
-  tieudao: { ten: 'Tiêu Dao Hội', phe: 'trung', mau: '#a8e6b0', loi: 'Rượu ngon, đường dài, không ai quản ai.' },
-  kimtien: { ten: 'Kim Tiền Bang', phe: 'trung', mau: '#f3d58a', loi: 'Việc gì cũng có giá, giá nào cũng bàn được.' },
+  chinhkhi: { ten: 'Chính Khí Minh', phe: 'chinh', mau: '#8fc4ff', hieu: 'kiem', cap: 2.6, diem: 14, loi: 'Thấy chuyện bất bình thì ra tay, không hỏi công.' },
+  bachvan: { ten: 'Bạch Vân Các', phe: 'chinh', mau: '#d6ecff', hieu: 'may', cap: 1.9, diem: 9, loi: 'Luyện kiếm trước khi luyện danh.' },
+  huyetanh: { ten: 'Huyết Ảnh Giáo', phe: 'ta', mau: '#ff8a7a', hieu: 'lua', cap: 3.8, diem: 24, loi: 'Kẻ mạnh đặt luật, kẻ yếu học luật.' },
+  uminh: { ten: 'U Minh Cung', phe: 'ta', mau: '#d0a0f0', hieu: 'trang', cap: 3.2, diem: 18, loi: 'Đêm là nhà, bóng là bạn.' },
+  tieudao: { ten: 'Tiêu Dao Hội', phe: 'trung', mau: '#a8e6b0', hieu: 'nui', cap: 1.2, diem: 4, loi: 'Rượu ngon, đường dài, không ai quản ai.' },
+  kimtien: { ten: 'Kim Tiền Bang', phe: 'trung', mau: '#f3d58a', hieu: 'an', cap: 2.2, diem: 11, loi: 'Việc gì cũng có giá, giá nào cũng bàn được.' },
 };
 // tinh: nhiet (nhiệt tình), lanh (ít lời), hai (hài hước), ngao (kiêu ngạo), hien (hiền hòa), tham (mê bạc)
 const b = (ten, phai, bang, tinh, nu) => ({ ten, phai, bang, tinh, ...(nu ? { nu: 1 } : null) });
@@ -17,7 +18,19 @@ export const BOTS = [
   b('Quỷ Ảnh Tử', 'duongmon', 'uminh', 'hai'), b('Dạ Vô Thanh', 'vodang', 'uminh', 'lanh'), b('U Lan Khách', 'ngami', 'uminh', 'ngao'), b('Cốt Lão Tam', 'caibang', 'uminh', 'tham'),
   b('Tiêu Dao Khách', 'caibang', 'tieudao', 'hai'), b('Hàn Phong', 'thienvuong', 'tieudao', 'hien'), b('Thẩm Băng', 'vodang', 'tieudao', 'nhiet', 1), b('Trúc Diệp Thanh', 'duongmon', 'tieudao', 'hien'),
   b('Đoàn Phi Vũ', 'duongmon', 'kimtien', 'tham'), b('Kim Bất Hoán', 'caibang', 'kimtien', 'tham'), b('Tiền Tam Nương', 'thienvuong', 'kimtien', 'nhiet', 1), b('Ngân Linh', 'ngami', 'kimtien', 'hai'),
+  b('Tần Mặc', 'duongmon', 'chinhkhi', 'lanh'), b('Liễu Như Sương', 'vodang', 'chinhkhi', 'nhiet', 1), b('Thạch Phá Quân', 'thienvuong', 'bachvan', 'hien'), b('Tửu Kiếm Ông', 'caibang', 'bachvan', 'hai'),
+  b('Hồng Y Nữ', 'ngami', 'huyetanh', 'ngao'), b('Đoạn Trường Khách', 'vodang', 'huyetanh', 'lanh'), b('Cuồng Đồ', 'thienvuong', 'uminh', 'nhiet'), b('Mạnh Bà Bà', 'vodang', 'uminh', 'hai', 1),
+  b('Thủy Tiên', 'ngami', 'tieudao', 'hien'), b('Lão Túy', 'caibang', 'tieudao', 'hai'), b('Chu Toán Bàn', 'vodang', 'kimtien', 'tham'), b('Ngọc Diện Hồ', 'duongmon', 'kimtien', 'ngao'),
 ];
+// người tự do: tai 2-5 là tài năng, quyết định phí chiêu mộ và cấp bang cần có
+const f = (ten, phai, tai, tinh, nu) => ({ ten, phai, bang: '', tinh, tai, ...(nu ? { nu: 1 } : null) });
+export const TU_DO = [
+  f('Lý Đại Ngưu', 'thienvuong', 2, 'nhiet'), f('Tiểu Thất', 'caibang', 2, 'hai'), f('A Lan', 'ngami', 2, 'hien'), f('Trần Nhị', 'duongmon', 2, 'tham'), f('Vương Mộc', 'vodang', 2, 'hien'), f('Hạnh Nhi', 'vodang', 2, 'nhiet', 1),
+  f('Giang Tiểu Ngư', 'duongmon', 3, 'hai'), f('Phong Lão Lục', 'caibang', 3, 'ngao'), f('Đinh Bằng', 'vodang', 3, 'lanh'), f('Tô Mi', 'ngami', 3, 'nhiet'), f('Thiết Diện', 'thienvuong', 3, 'lanh'), f('Hoa Mộc Vân', 'thienvuong', 3, 'hien', 1),
+  f('Diệp Cô Thành', 'vodang', 4, 'ngao'), f('Nam Cung Linh', 'duongmon', 4, 'lanh'), f('Cửu Chỉ Thần Cái', 'caibang', 4, 'hai'), f('Bạch Phượng', 'ngami', 4, 'hien'), f('Tây Môn Vô Hối', 'thienvuong', 5, 'lanh'), f('Tuyết Thiên Tầm', 'vodang', 5, 'ngao', 1),
+];
+/** đăng ký bang của người chơi vào BANG để tên, màu hiện đúng khắp game; không liệt kê chung với sáu bang kia */
+export function datNha(bh) { delete BANG.nha; if (bh) Object.defineProperty(BANG, 'nha', { value: { ten: bh.ten, phe: 'trung', mau: bh.mau, hieu: bh.hieu, loi: '' }, enumerable: false, configurable: true }); }
 /** phe của người chơi theo bang; chưa vào bang nào thì coi là trung lập */
 export const pheOf = bang => BANG[bang]?.phe || 'trung';
 /** hai phe có gây hấn nhau khi bật PK ngoài bãi không: chỉ chính và tà, người trung lập bị tà phái quấy */

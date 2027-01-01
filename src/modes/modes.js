@@ -1,4 +1,5 @@
 // Ba chế độ: đi ải, tỷ võ, chiến trường. Thuần logic, giao diện đọc qua mode.hud / sự kiện.
+import { mang, dhBot } from '../core/danhhieu.js';
 import { DATA, mapKey } from '../data/registry.js';
 import { World, DT, rng } from '../combat/world.js';
 import { roll, tierAt, tierFor, aoOf, NU } from '../core/inventory.js';
@@ -7,6 +8,8 @@ export { congthanh } from './congthanh.js';
 export const BOT_NAMES = ['Độc Cô Hành', 'Lãnh Nguyệt', 'Tiêu Dao Khách', 'Mộ Dung Yên', 'Hàn Phong', 'Tạ Vô Ưu', 'Lục Tiểu Đao', 'Cố Trường Sinh', 'Thẩm Băng', 'Yến Thập Tam', 'Bạch Lạc Mai', 'Đoàn Phi Vũ'];
 const SECTS = () => Object.keys(DATA.sects);
 /** ngoại hình bot theo trình độ: chỉ để nhìn, không cộng chỉ số */
+/** diện mạo của bot có tên: đúng giới tính đã ghi */
+export const lookBot = (V, lv, r, sect) => { const L = botLook(lv, r, sect); if (V) { delete L.nu; if (V.nu && NU.has(sect)) L.nu = 1; } return L; };
 export const botLook = (level, r = Math.random(), sect = '') => { const t = level === 'tanthu' ? (r < .5 ? 1 : 2) : level === 'tongsu' ? (r < .3 ? 4 : 5) : r < .5 ? 3 : 4; return { ao: aoOf(sect, level === 'tongsu' ? 5 : t), vk: t, ...(NU.has(sect) && r * 7919 % 1 < .5 ? { nu: 1 } : null) }; };
 /** chiến lợi phẩm khi hạ quái hoặc boss, dùng chung cho đi ải và tháp */
 export function spoils(w, m, t, { share = 1, sect, lv, god = 0, first = false }) {
@@ -40,7 +43,8 @@ export function campaign({ stageId, hero, seed = 1, first = false }) {
 
 export function duel({ mapId, teamA, teamB, level = 'caothu', best = 3, seed = 1, limit = 90 }) {
   mapId = mapKey(mapId); const w = new World({ layout: DATA.maps[mapId].duel, mapId, seed, pvp: true }), W = w.layout.w, m = { kind: 'duel', state: 'ready', t: 0, round: 1, score: [0, 0], need: Math.ceil(best / 2), limit, clock: limit, result: null, level };
-  const put = (list, team) => list.map((h, i) => { const x = team ? W - 250 + i * 52 : 250 - i * 52; return w.hero(h.sect, { lv: 1, look: botLook(h.level || level, w.rnd(), h.sect), ...h, x, team, face: team ? -1 : 1, sx: x, brain: h.brain || (h.me ? null : makeBot(h.level || level)), power: h.me || h.even ? 1 : DATA.ai[h.level || level]?.power || 1 }); });
+  const dh = [...teamA, ...teamB].find(h => h.me)?.dh; /* người chơi đeo danh hiệu thì ai cũng có danh hiệu cùng mức cộng */
+  const put = (list, team) => list.map((h, i) => { const x = team ? W - 250 + i * 52 : 250 - i * 52; return w.hero(h.sect, { lv: 1, look: botLook(h.level || level, w.rnd(), h.sect), ...mang(h.me ? dh : dhBot(w.rnd, dh)), ...h, x, team, face: team ? -1 : 1, sx: x, brain: h.brain || (h.me ? null : makeBot(h.level || level)), power: h.me || h.even ? 1 : DATA.ai[h.level || level]?.power || 1 }); });
   m.A = put(teamA, 0); m.B = put(teamB, 1); m.me = m.A.find(a => a.me) || m.A[0]; w.mode = m; w.emit('round', { n: 1 });
   m.update = () => {
     m.t += DT; w.idleX = W / 2;
@@ -51,11 +55,12 @@ export function duel({ mapId, teamA, teamB, level = 'caothu', best = 3, seed = 1
   return w;
 }
 
-export function battlefield({ mapId, hero, level = 'caothu', seed = 1, all = false }) {
-  mapId = mapKey(mapId); const C = DATA.war, layout = C.layouts[mapId] || C.layouts.town, w = new World({ layout, mapId, seed, pvp: true }), W = layout.w, m = { kind: 'war', state: 'fight', t: 0, clock: C.time, pts: [0, 0], result: null, level }; w.mode = m;
+/** chiến trường cướp cờ. van: { doi: [đội ta, đội địch], cap: [trình độ hai bên], ten: [tên hai bên] } khi là bang chiến 6 đấu 6 */
+export function battlefield({ mapId, hero, level = 'caothu', seed = 1, all = false, van = null }) {
+  mapId = mapKey(mapId); const C = DATA.war, layout = C.layouts[mapId] || C.layouts.town, w = new World({ layout, mapId, seed, pvp: true }), W = layout.w, m = { kind: 'war', state: 'fight', t: 0, clock: C.time, pts: [0, 0], result: null, level, ten: van?.ten || [C.teamA, C.teamB], bangChien: !!van }, dh = all ? '' : hero?.dh; w.mode = m;
   m.flags = C.flags.map(([x, name], i) => ({ x: x / 3400 * W, name, own: -1, p: 0, i })); for (const f of m.flags) f.y = w.groundAt(f.x);
   const names = [...BOT_NAMES], S = SECTS(); const home = t => t ? W - 170 : 170; let k = seed;
-  for (let t = 0; t < 2; t++) for (let i = 0; i < 5; i++) { const me = !t && !i && !all, sect = me ? hero.sect : S[(i + k) % S.length], x = home(t) + (t ? 1 : -1) * (i * 26 - 40); const a = w.hero(sect, { lv: 1, name: me ? hero.name : names.splice(Math.floor(w.rnd() * names.length), 1)[0], team: t, x, free: true, face: t ? -1 : 1, me, gear: {}, skillLv: {}, look: me && hero.look || botLook(level, w.rnd(), sect), brain: me ? null : makeBot(level), power: me ? 1 : DATA.ai[level].power, caps: 0, role: i }); if (me) m.me = a; }
+  for (let t = 0; t < 2; t++) for (let i = 0; i < (van ? 6 : 5); i++) { const me = !t && !i && !all, V = me ? null : van?.doi[t][t ? i : i - 1], lv = van?.cap[t] || level, sect = me ? hero.sect : V ? V.phai : S[(i + k) % S.length], x = home(t) + (t ? 1 : -1) * (i * 26 - 40); const a = w.hero(sect, { lv: 1, name: me ? hero.name : V ? V.ten : names.splice(Math.floor(w.rnd() * names.length), 1)[0], ...mang(me ? dh : dhBot(w.rnd, dh)), team: t, x, free: true, face: t ? -1 : 1, me, gear: {}, skillLv: {}, look: me && hero.look || lookBot(V, lv, w.rnd(), sect), brain: me ? null : makeBot(lv), power: me ? 1 : DATA.ai[lv].power * (V?.suc || 1), caps: 0, role: i }); if (me) m.me = a; }
   m.me ||= w.actors[0]; w.emit('fight', {});
   m.update = () => {
     if (m.state !== 'fight') return; m.t += DT; m.clock = Math.max(0, C.time - m.t);

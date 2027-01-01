@@ -2,6 +2,7 @@
 // Khoảng cách: pixel ảo (màn hình cao 360). Thời gian: giây. Tỉ lệ: 1 = 100%.
 
 import { items, talents, tower, quests } from './progress.js';
+import { bang } from './bang.js';
 
 export const ELEMENTS = {
   kim: { name: 'Kim', color: '#ffe14d', beats: 'moc' }, moc: { name: 'Mộc', color: '#6fdc7a', beats: 'tho' },
@@ -187,4 +188,4 @@ const siege = { time: 480, nguoi: 6, respawn: 6, teamA: 'Kim', teamB: 'Tống', 
     xe: { name: 'Xe húc cổng', hp: 20000, atk: 0, def: 60, speed: 40, w: 150, h: 84, x: 60 } },
   layout: { w: 4200, ground: [[0, 620, 0], [620, 700, -16], [700, 1180, -32], [1180, 1260, -16], [1260, 1900, 0], [1900, 1980, -16], [1980, 2640, -32], [2640, 2900, -32], [2900, 2980, -48], [2980, 3500, -64], [3500, 3560, -80], [3560, 4200, -96]],
     plats: [[300, -88, 160], [880, -116, 160], [1060, -196, 128], [1330, -88, 128], [1860, -96, 128], [2080, -124, 160], [2300, -204, 128], [2440, -120, 96], [3040, -152, 160], [3250, -232, 128], [3880, -184, 160]] } };
-export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests, farm, siege };
+export const BASE = { rules, sects, monsters, bosses, ai, maps, stages, war, items, talents, tower, quests, farm, siege, bang };

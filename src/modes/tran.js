@@ -4,8 +4,9 @@ import { World, DT, rng } from '../combat/world.js';
 import { steer } from '../ai/bot.js';
 import { thaBot, chonBot, Kenh } from './giangho.js';
 import { NPC, DAN } from '../data/thoai.js';
+import { DANH } from '../data/danhhieu.js';
 export { NPC };
-export const npcOf = id => NPC.find(n => n.id === id);
+const CHOI = Object.keys(DANH).filter(k => DANH[k].bac !== 'ngoc'); export const npcOf = id => NPC.find(n => n.id === id);
 export function tran({ hero, bang = '', seed = 1, x = 1250 }) {
   const T = DATA.farm.town, w = new World({ layout: T.layout, mapId: 'balang', seed }), W = w.layout.w, me = w.hero(hero.sect, { ...hero, x: Math.max(60, Math.min(W - 60, x)), team: 0, me: true, free: true, bang, locked: null }), rnd = rng(seed ^ 0x1f83d9ab);
   const m = { kind: 'tran', peace: true, state: 'fight', t: 0, time: 0, me, gan: null, result: null, npc: [], dich: null }; w.mode = m;
@@ -13,7 +14,7 @@ export function tran({ hero, bang = '', seed = 1, x = 1250 }) {
   m.props = NPC.filter(n => n.vat).map(n => [n.x + n.vat[1], n.vat[0]]);
   /* đi dạo: cham là sức đi, dân làng thong thả và không cưỡi ngựa */
   const dao = dan => { let t = rnd() * 3, x = null, v = .5; return (w, a) => { const c = a.cmd = { mx: 0 }; if ((t -= DT) <= 0) { t = 3 + rnd() * 8; if (rnd() < .38) x = null; else { for (let i = 0; i < 9; i++) { x = dan ? Math.max(110, Math.min(W - 110, a.x + (rnd() - .5) * 1100)) : 110 + rnd() * (W - 220); if (!m.npc.some(n => Math.abs(n.x - x) < 95) && !w.actors.some(q => q !== a && (q.gh || q.dan) && Math.abs(q.x - x) < 70)) break; } v = dan ? .36 : Math.abs(x - a.x) > 700 ? 1 : .5; } if (!dan && a.riding !== (v === 1) && a.ground && !a.mountT && !(a.cd.mount > 0)) c.mount = true; } if (x != null) { steer(w, a, x, w.groundAt(x), c, 16); c.mx *= v; c.jump = c.jump && a.blocked; if (Math.abs(x - a.x) < 20) x = null; } else if (Math.abs(me.x - a.x) < 90) a.face = me.x > a.x ? 1 : -1; }; };
-  for (const b of chonBot(w, T.bot)) { const a = thaBot(w, b, { lv: 1 + Math.floor(rnd() * 29), x: 160 + rnd() * (W - 320), brain: dao() }); a.dao = a.brain; }
+  for (const b of chonBot(w, T.bot)) { const a = thaBot(w, b, { lv: 1 + Math.floor(rnd() * 29), x: 160 + rnd() * (W - 320), brain: dao() }); a.dao = a.brain; if (rnd() < .5) a.dh = CHOI[Math.floor(rnd() * CHOI.length)]; /* bot đeo danh hiệu cho trấn thêm màu */ }
   for (const D of DAN.slice(0, T.lang)) w.hero(D.sect, { name: D.ten, dan: D, look: D.look, x: 160 + rnd() * (W - 320), free: true, face: rnd() < .5 ? 1 : -1, brain: dao(true) });
   const chat = m.chat = new Kenh(w, { me, bai: 'bãi luyện', quai: 'quái', boss: 'trùm', nen: a => a.dan ? 'dan' : 'tran' });
   /** người trong trấn nói một câu trong lời thoại riêng, kèm khoá giọng */

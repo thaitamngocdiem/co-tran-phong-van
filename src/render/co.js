@@ -1,0 +1,22 @@
+// Cờ bang có huy hiệu, và khung chữ danh hiệu. Vẽ bằng Canvas, dùng chung cho trận và cho menu.
+import { HIEU } from '../data/bang.js';
+import { DANH } from '../data/danhhieu.js';
+const dam = (m, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(m.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+/** lá cờ bay, chân cột ở (x, y), cao 120 */
+export function veCo(g, x, y, mau, hieu, t = 0) {
+  const nen = dam(mau, .5), sang = mau, H = HIEU[hieu]?.d; g.fillStyle = '#0f0706'; g.fillRect(x - 3, y - 118, 6, 119); g.fillStyle = '#8a5a34'; g.fillRect(x - 2, y - 117, 4, 117); g.fillStyle = '#c08a52'; g.fillRect(x - 2, y - 117, 1, 117); g.fillStyle = '#f6cf62'; g.fillRect(x - 3, y - 122, 6, 6);
+  for (let i = 0; i < 46; i++) { const dy = Math.round(Math.sin(t * 5 - i * .16) * i * .09), hh = 36 - (i > 32 ? (i - 32) * .9 : 0), bong = Math.cos(t * 5 - i * .16) * .12; g.fillStyle = '#0f0706'; g.fillRect(x + 2 + i, y - 117 + dy, 1, hh + 2); g.fillStyle = dam(nen, 1 + bong); g.fillRect(x + 2 + i, y - 116 + dy, 1, hh); g.fillStyle = dam(sang, .8 + bong); g.fillRect(x + 2 + i, y - 116 + dy, 1, 2); g.fillRect(x + 2 + i, y - 118 + dy + hh, 1, 2); const c = Math.floor((i - 9) / 2); if (H && i >= 9 && c < 11) for (let r = 0; r < 11; r++) if (H[r][c] === '#') { g.fillStyle = dam(sang, 1.1 + bong); g.fillRect(x + 2 + i, y - 109 + dy + r * 2, 1, 2); } }
+}
+/** cờ phẳng cho menu: vẽ kín canvas vuông */
+export function veHieu(c, mau, hieu) { const g = c.getContext('2d'), n = c.width, u = n / 15, H = HIEU[hieu]?.d || []; g.fillStyle = dam(mau, .5); g.fillRect(0, 0, n, n); g.fillStyle = dam(mau, .85); g.fillRect(0, 0, n, u * .8); g.fillRect(0, n - u * .8, n, u * .8); g.fillStyle = mau; H.forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') g.fillRect((i + 2) * u, (j + 2) * u, u + .5, u + .5); })); }
+/* khung danh hiệu: [viền sáng, viền tối, nền, chữ] */
+export const KHUNG = { dong: ['#d08a52', '#6a3c1e', '#2c180ef0', '#ffd9b0'], bac: ['#dfe7ee', '#6c7a88', '#1c232cf0', '#f2f7ff'], vang: ['#ffe08a', '#9a6412', '#33200af0', '#fff0b8'], ngoc: ['#9ff5dc', '#2a8a86', '#0c2a2ef0', '#e0fff6'] }; const kho = new Map();
+/** tấm biển danh hiệu cỡ px, dựng một lần rồi dùng lại; quét sáng vẽ thêm lúc hiện */
+export function bien(id, px, font) {
+  const k = id + '|' + px; let c = kho.get(k); if (c) return c; const D = DANH[id]; if (!D) return null; const [a, b, n, chu] = KHUNG[D.bac], f = `800 ${px}px ${font}`; c = document.createElement('canvas'); const g = c.getContext('2d'); g.font = f; const w = Math.ceil(g.measureText(D.ten).width + px * 2.5), h = Math.ceil(px * 1.72), e = px * .5, hinh = d => { g.beginPath(); g.moveTo(e + d, d); g.lineTo(w - e - d, d); g.lineTo(w - d, h / 2); g.lineTo(w - e - d, h - d); g.lineTo(e + d, h - d); g.lineTo(d, h / 2); g.closePath(); };
+  c.width = w; c.height = h; const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, a); r.addColorStop(.5, b); r.addColorStop(1, a); g.fillStyle = r; hinh(0); g.fill(); g.fillStyle = n; hinh(Math.max(1, px * .12)); g.fill(); g.strokeStyle = a + '70'; g.lineWidth = Math.max(.6, px * .05); hinh(px * .24); g.stroke();
+  for (const x of [e * 1.1, w - e * 1.1]) { g.fillStyle = a; g.beginPath(); g.moveTo(x, h / 2 - px * .2); g.lineTo(x + px * .2, h / 2); g.lineTo(x, h / 2 + px * .2); g.lineTo(x - px * .2, h / 2); g.fill(); } g.font = f; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.strokeStyle = '#120804'; g.lineWidth = px * .16; g.strokeText(D.ten, w / 2, h * .5 + px * .34); g.fillStyle = chu; g.fillText(D.ten, w / 2, h * .5 + px * .34); c.quet = D.bac === 'vang' || D.bac === 'ngoc'; kho.set(k, c); if (kho.size > 60) kho.delete(kho.keys().next().value); return c;
+}
+/** vẽ biển tại (x, y) là tâm; t để chạy vệt sáng của bậc vàng và ngọc */
+export function veBien(g, c, x, y, t) { const X = Math.round(x - c.width / 2), Y = Math.round(y - c.height / 2); g.drawImage(c, X, Y); if (!c.quet) return; const p = (t * .45) % 2.4; if (p > 1) return; const q = c.width * p, w = c.height * .8; g.save(); g.beginPath(); g.rect(X, Y, c.width, c.height); g.clip(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(X + q, Y); g.lineTo(X + q + w * .5, Y); g.lineTo(X + q - w * .3, Y + c.height); g.lineTo(X + q - w * .8, Y + c.height); g.fill(); g.restore(); }
+document.fonts?.addEventListener?.('loadingdone', () => kho.clear());

@@ -16,6 +16,10 @@ import { Hud, xoaHud } from './ui/hud.js';
 import * as scr from './ui/screens.js';
 import * as towerUi from './ui/tower.js';
 import { welcome } from './ui/start.js';
+import './ui/bang.js';
+import * as bh from './core/bang.js';
+import * as dh from './core/danhhieu.js';
+import { DANH } from './data/danhhieu.js';
 import './ui/bag.js';
 import './ui/quests.js';
 import { campaign, duel, battlefield, BOT_NAMES } from './modes/modes.js';
@@ -32,7 +36,7 @@ import { DT } from './combat/world.js';
 export const G = { world: null, scene: null, hud: null, inGame: false, paused: false, auto: false, speed: 1, stepOnce: 0, showBox: false, showAI: false, fps: false, cheat: { god: false, nocd: false, onehit: false, unlock: false, speed: 1 }, last: null, adminOpen: false, meter: { fps: 60, ms: 0 } };
 const tuHa = new TuHa(), datMuc = m => { if (m == null) return; const ha = m > view.muc; view.muc = m; net(); if (ha) scr.toast(m === 1 ? 'Máy đang nặng, đã giảm độ nét chữ.' : 'Đã giảm bớt hạt và bóng cho mượt.', 1800); };
 let chay = 1, saveT = 0, bankT = 0, acc = 0, prev = 0, endT = 0, settled = true, manualT = 0, frames = 0, msSum = 0, mT = 0; const auto = makeBot('caothu');
-const hero = () => { const c = char(); return { sect: save.sect, name: save.name, lv: c.lv, ...loadout(c), skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
+const hero = () => { const c = char(), L = loadout(c); return { sect: save.sect, name: save.name, lv: c.lv, ...L, dh: save.dh.deo, mods: [...L.mods, ...dh.congDH(save.dh.deo)], skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
 
 function mount(w, game) { chay = 1; G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; input.mode = game ? w.mode.kind : ''; endT = 0; acc = 0; release(); }
@@ -47,12 +51,12 @@ G.play = o => {
   else if (o.kind === 'tower') w = tower({ hero: h, floor: o.floor, carry: o.carry, seed });
   else if (o.kind === 'tutorial') w = tutorial({ hero: h, seed });
   else if (o.kind === 'farm') { const k = baiKey(o.bai); save.farm.bai = k; store(); w = farm({ bai: k, hero: h, doi: o.doi || [], bang: save.bang, pk: save.farm.pk, tuDong: save.farm.tuDong, seed, tiep: o.tiep }); saveT = 0; }
-  else if (o.kind === 'tran') { w = tran({ hero: h, bang: save.bang, seed, x: o.x }); w.mode.cho = waiting(save); }
-  else if (o.kind === 'congthanh') w = congthanh({ hero: { sect: h.sect, name: h.name, look: h.look }, phe: o.phe ? 1 : 0, level: o.level, seed });
-  else if (o.kind === 'duel') { const S = Object.keys(DATA.sects), rs = () => o.foe === 'any' ? S[Math.random() * S.length | 0] : o.foe, n = others(6), A = [{ sect: h.sect, name: h.name, look: h.look, me: true }], B = []; for (let i = 0; i < o.size; i++) { if (i) A.push({ sect: S[(S.indexOf(h.sect) + i) % S.length], name: n.pop() }); B.push({ sect: i && o.foe === 'any' ? S[i % S.length] : rs(), name: n.pop() }); } w = duel({ mapId: o.map, teamA: A, teamB: B, level: o.level, seed }); }
-  else w = battlefield({ mapId: o.map, hero: { sect: h.sect, name: h.name, look: h.look }, level: o.level, seed });
+  else if (o.kind === 'tran') { w = tran({ hero: h, bang: save.bang, seed, x: o.x }); w.mode.tin = bh.qua(save); dh.xet(save); store(); dauTran(w); }
+  else if (o.kind === 'congthanh') w = congthanh({ hero: { sect: h.sect, name: h.name, look: h.look, dh: h.dh }, phe: o.phe ? 1 : 0, level: o.level || 'caothu', seed, van: o.bk ? bh.vanThanh(save, o.bk) : null });
+  else if (o.kind === 'duel') { const S = Object.keys(DATA.sects), rs = () => o.foe === 'any' ? S[Math.random() * S.length | 0] : o.foe, n = others(6), A = [{ sect: h.sect, name: h.name, look: h.look, dh: h.dh, me: true }], B = []; for (let i = 0; i < o.size; i++) { if (i) A.push({ sect: S[(S.indexOf(h.sect) + i) % S.length], name: n.pop() }); B.push({ sect: i && o.foe === 'any' ? S[i % S.length] : rs(), name: n.pop() }); } w = duel({ mapId: o.map, teamA: A, teamB: B, level: o.level, seed }); }
+  else w = battlefield({ mapId: o.map, hero: { sect: h.sect, name: h.name, look: h.look, dh: h.dh }, level: o.level || 'caothu', seed, van: o.bangChien ? bh.hai(save, o.bangChien, 6) : null });
   const wait = w.actors.filter(a => a.look).map(a => needLook(a.sect, a.look, !a.npc && !a.dan)); wait.push(nap(w)); mount(w, true); G.hold = performance.now() + 5000; Promise.all(wait).then(() => { if (G.world === w) G.hold = 0; }); /* chờ hình nhân vật, tối đa 5 giây */ settled = false; G.paused = false; giong.napSan(w.mode.me, w.mode.boss?.id || (o.kind === 'farm' ? w.mode.B.boss : '')); audio.setMood(o.kind === 'campaign' ? (DATA.stages[o.stageId].boss ? 'boss' : 'field') : o.kind === 'tutorial' || o.kind === 'farm' ? 'field' : o.kind === 'tran' ? 'tran' : w.mode.boss ? 'boss' : 'fight', w.mapId);
-  if (o.kind === 'congthanh') G.hud.say(w.mode.me.team ? 'Giữ thành' : 'Công thành', '#f7dc92', w.mode.me.team ? 'Chặn quân Kim tới hết 8 phút'.replace('8', Math.round(DATA.siege.time / 60)) : 'Phá hai cổng, hạ soái kỳ', 2.6); if (o.kind === 'farm') G.hud.say(w.mode.B.name, '#f7dc92', `Quái cấp ${w.mode.B.lv}-${w.mode.B.den}`, 2.2); if (o.kind === 'tran') G.hud.say('Ba Lăng Huyện', '#f7dc92', view.touch ? 'Chạm vào ai là chạy tới người đó' : 'Bấm vào ai là chạy tới người đó, phím M mở bản đồ trấn', 2.6);
+  if (o.kind === 'congthanh') G.hud.say(o.bk ? w.mode.ten.join(' – ') : w.mode.me.team ? 'Giữ thành' : 'Công thành', '#f7dc92', w.mode.me.team ? `Chặn quân ${w.mode.ten[0]} tới hết ${Math.round(DATA.siege.time / 60)} phút` : 'Phá hai cổng, hạ soái kỳ', 2.6); if (o.kind === 'farm') G.hud.say(w.mode.B.name, '#f7dc92', `Quái cấp ${w.mode.B.lv}-${w.mode.B.den}`, 2.2); if (o.bangChien) G.hud.say(w.mode.ten.join(' – '), '#f7dc92', 'Giữ cờ để lấy điểm, tới 1000 là thắng'.replace('1000', DATA.war.points), 2.8); if (o.kind === 'tran') baoTin(w); if (o.kind === 'tran') G.hud.say('Ba Lăng Huyện', '#f7dc92', view.touch ? 'Chạm vào ai là chạy tới người đó' : 'Bấm vào ai là chạy tới người đó, phím M mở bản đồ trấn', 2.6);
   if (o.kind === 'campaign' && !w.mode.S.boss) G.hud.say(w.mode.S.name, '#f7dc92', DATA.maps[w.mode.S.map].name, 2.2); if (o.kind === 'campaign' && w.mode.S.boss) { G.scene.focus = w.mode.boss; G.scene.snap(); audio.play('gong'); }
   if (!save.seen.tip && o.kind === 'campaign') { save.seen.tip = true; store(); setTimeout(() => G.inGame && scr.toast(view.touch ? 'Kéo bên trái để chạy, nút lớn để đánh. Nút Auto cho nhân vật tự đánh.' : 'A D chạy, Space nhảy, J đánh, U I O P chiêu, L lướt. Phím T để tự đánh.', 5200), 2300); }
 };
@@ -60,16 +64,20 @@ G.play = o => {
 G.stay = () => G.inGame && ['tran', 'farm'].includes(G.world.mode.kind); G.inTown = () => G.inGame && G.world.mode.kind === 'tran';
 G.vaoBai = k => { const m = G.world?.mode; let doi = [], tiep = null; if (G.inGame && m.kind === 'farm') { bank(); doi = m.doi.map(a => a.name); tiep = { sum: m.sum, tong: m.tong }; } G.play({ kind: 'farm', bai: k, doi, tiep }); G.last = { kind: 'farm', bai: k, doi }; };
 /** áp đồ, cấp, phái vừa đổi trong màn Nhân vật hoặc Túi đồ vào nhân vật đang đứng trong trấn, ngoài bãi */
-G.refreshMe = () => { if (!G.stay()) return; const w = G.world, me = w.mode.me, h = hero(), p = me.hp / me.maxHp; if (me.sect !== h.sect) { me.act = null; me.cd = {}; me.clones = []; me.noi = 0; me.riding = false; } Object.assign(me, { sect: h.sect, id: h.sect, elem: DATA.sects[h.sect].elem, name: h.name, lv: h.lv, gear: h.gear, look: h.look, mods: [...h.mods, ...me.mods.filter(q => q.until)], skillLv: h.skillLv, tal: h.tal, locked: w.mode.peace ? null : h.locked, bang: save.bang }); needLook(h.sect, h.look); w.stepActor(me); me.hp = me.maxHp * p; w.mode.cho = waiting(save); };
+G.refreshMe = () => { if (!G.stay()) return; const w = G.world, me = w.mode.me, h = hero(), p = me.hp / me.maxHp; if (me.sect !== h.sect) { me.act = null; me.cd = {}; me.clones = []; me.noi = 0; me.riding = false; } Object.assign(me, { sect: h.sect, id: h.sect, elem: DATA.sects[h.sect].elem, name: h.name, lv: h.lv, gear: h.gear, look: h.look, mods: [...h.mods, ...me.mods.filter(q => q.until)], skillLv: h.skillLv, tal: h.tal, dh: h.dh, locked: w.mode.peace ? null : h.locked, bang: save.bang }); needLook(h.sect, h.look); w.stepActor(me); me.hp = me.maxHp * p; dauTran(w); };
+/** dấu chấm than trên đầu người có việc cho bạn, và cờ cắm trong trấn */
+function dauTran(w) { const m = w.mode; if (m.kind !== 'tran') return; m.dau = { cao: waiting(save), sugia: save.bk.danh || bh.coThue(save) }; const x = id => m.npc.find(a => a.npc.id === id).x; m.co = [[x('sugia') - 70, save.bk.chu], ...(save.bh ? [[x('bang') + 74, 'nha']] : [])]; } G.tinMoi = () => G.inTown() && dauTran(G.world);
+/** tin trong trấn: việc gấp hiện giữa màn hình, việc thường vào kênh trò chuyện */
+function baoTin(w) { const L = w.mode.tin || []; for (const q of L) w.mode.chat.log.push({ ten: 'Tin trấn', s: q.s, bang: '', t: w.time + 2 }); const g = L.find(q => q.gap); if (g) setTimeout(() => G.world === w && scr.toast(g.s + ' Tìm Sứ giả Biện Kinh.', 6000), 2800); }
 /** cất kinh nghiệm, bạc, đồ nhặt được ở bãi vào bản lưu ngay khi đang chơi */
 function bank() {
   const w = G.world, m = w.mode, sect = m.me.sect, c = char(sect), S = m.sum; if (!m.exp && !m.silver && !m.loot.length && !m.mobs && !m.bossN) return; rollDay(save); const was = ['s1', 's2', 's3', 's4'].filter(k => opened(c, k)), had = mainDone(save);
   const up = gainExp(m.exp, sect); save.silver += m.silver; S.exp += m.exp; S.silver += m.silver; for (const it of m.loot) S.loot.push(give(save, it)); track(save, 'mob', m.mobs); track(save, 'boss', m.bossN); S.mobs += m.mobs; S.bossN += m.bossN; S.news ||= []; m.exp = m.silver = m.mobs = m.bossN = 0; m.loot = [];
-  if (!had && mainDone(save)) S.news.push(`Xong nhiệm vụ: ${mainQuest(save).name}`);
+  if (!had && mainDone(save)) S.news.push(`Xong nhiệm vụ: ${mainQuest(save).name}`); for (const k of dh.xet(save)) { S.news.push(`Danh hiệu mới: ${DANH[k].ten}`); scr.toast(`Danh hiệu mới: ${DANH[k].ten}`, 2800); }
   if (up) { S.up += up; const me = m.me; me.lv = c.lv; me.locked = G.cheat.unlock ? null : locks(c); w.stepActor(me); me.hp = me.maxHp; for (const k of ['s2', 's3', 's4']) if (!was.includes(k) && opened(c, k)) { S.news.push(`Mở chiêu mới: ${DATA.sects[sect].moves[k].name}`); scr.toast(`Mở chiêu mới: ${DATA.sects[sect].moves[k].name}`, 2600); } w.emit('lencap', { x: me.x, y: me.y, a: me }); G.hud.say(`Lên cấp ${c.lv}`, '#a8f0b0', `+${up} điểm chiêu`, 1.6); audio.play('up'); m.onLevel(); store(); }
 }
 G.roiBai = () => { const m = G.world.mode; bank(); store(); settled = true; G.paused = true; input.on = false; gh.roiBai(m); };
-G.again = () => G.last.kind === 'tower' ? G.veTran('tower') : G.play(G.last);
+G.again = () => G.last.bangChien ? G.veTran('bang') : G.last.bk ? G.veTran('bienkinh') : G.last.kind === 'tower' ? G.veTran('tower') : G.play(G.last);
 G.endTutorial = skipped => { save.intro = true; store(); settled = true; welcome(skipped); }; G.pause = () => { if (!G.inGame || scr.S.name) return; G.paused = true; release(); scr.pauseScreen(); }; G.resume = () => { if (G.stay()) G.refreshMe(); G.paused = false; scr.hide(); clearPressed(); };
 // kết sổ đúng một lần mỗi trận: kinh nghiệm, bạc, đồ, sao, nhiệm vụ
 function settle() {
@@ -80,6 +88,9 @@ function settle() {
     if (m.kind === 'campaign' && m.result?.win) { save.stars[m.stageId] = Math.max(save.stars[m.stageId] || 0, m.result.stars); track(save, 'clear'); }
     if (m.kind === 'tower' && m.result?.win) { track(save, 'floor'); if (m.floor > save.tower.best) { if (m.floor % 5 === 0) { const g = milestone(m.floor, sect, c.lv); save.silver += g.silver; loot.push(give(save, g.it)); news.push(`Lần đầu qua tầng ${m.floor}: thưởng ${g.silver.toLocaleString('vi-VN')} bạc`); m.silver += g.silver; } save.tower.best = m.floor; } }
   } else if (m.result) { save[m.kind === 'congthanh' ? 'thanh' : m.kind][m.result.win ? 0 : 1]++; if (m.kind === 'duel' && m.result.win) track(save, 'duel'); if (m.kind === 'war' || m.kind === 'congthanh') track(save, 'war'); }
+  /* bang chiến và Biện Kinh: rời trận giữa chừng tính là thua */
+  const L0 = G.last, thang = !!m.result?.win; if (L0.bangChien) { const r = bh.xongBangChien(save, L0.bangChien, thang); if (r) news.push(r.win ? `Quỹ bang thêm ${r.quy.toLocaleString('vi-VN')}, bạn được ${r.bac} bạc, ${r.diem} điểm chiến` : `${bh.tenBang(L0.bangChien)} được một điểm chiến`); } if (L0.bk) { const c0 = save.bk.chu; bh.xongThanh(save, L0.bk, thang); news.push(save.bk.chu === 'nha' ? (L0.bk === 'cong' ? 'Biện Kinh từ nay là của bạn. Nhớ về thu thuế mỗi ngày.' : 'Giữ được Biện Kinh, quân địch đã rút.') : L0.bk === 'cong' ? `${bh.tenBang(c0)} vẫn giữ Biện Kinh.` : `Biện Kinh đã rơi vào tay ${bh.tenBang(save.bk.chu)}.`); } if ((L0.bangChien || L0.bk) && !m.result) scr.toast(news.at(-1), 3000);
+  for (const k of dh.xet(save)) news.push(`Danh hiệu mới: ${DANH[k].ten}, ${dh.chuCong(k)}`);
   if (!had && mainDone(save)) news.push(`Xong nhiệm vụ: ${mainQuest(save).name}`); if (save.quest.d.filter(d => dailyDone(save, d)).length > days) news.push('Xong một nhiệm vụ hằng ngày'); store();
   const prev = G.last.carry?.sum || { exp: 0, silver: 0, floors: 0 }, sum = m.kind === 'tower' ? { exp: prev.exp + m.exp, silver: prev.silver + m.silver, floors: prev.floors + (m.result?.win ? 1 : 0) } : null; return { up, loot, news, sum };
 }
@@ -105,7 +116,7 @@ function onEvent(e) {
     case 'wave': h.say(e.i === e.n ? 'Đợt cuối' : `Đợt ${e.i}`, '#ffd9a0', '', 1.2); audio.setMood('fight'); break; case 'clear': audio.setMood('field'); break; case 'round': h.say(`Hiệp ${e.n}`, '#f7dc92', '', 1.7); audio.play('gong'); break; case 'fight': h.say('Giao chiến!', '#ff9a6a', '', 1); audio.play('gong'); break;
     case 'roundEnd': h.say(e.win === 0 ? 'Thắng hiệp này' : 'Thua hiệp này', e.win === 0 ? '#a8f0b0' : '#ff9a84', '', 1.9); break; case 'frag': h.feed.push({ s: `${e.a.name} hạ ${e.t.name}`, c: e.a === me ? '#8df5a0' : e.a.team !== me.team ? '#ffb3a4' : '#b3d4ff', t: 0 }); if (e.a === me) h.say('Hạ gục!', '#ffe35a', e.t.name, 1.1); break;
     case 'floor': h.say(`Tầng ${e.n}`, '#f7dc92', e.boss || `Quái cấp ${w.mode.lv}`, 1.5); audio.play('gong'); break; case 'step': if (e.i) audio.play('up'); break;
-    case 'flag': h.feed.push({ s: `${e.t ? DATA.war.teamB : DATA.war.teamA} chiếm ${e.f.name}`, c: e.t ? '#ff8a76' : '#8fc4ff', t: 0 }); break; case 'win': audio.play('up'); if (!endT) endT = 1.5; break; case 'lose': audio.play('lost'); if (!endT) endT = 1.2; break;
+    case 'flag': h.feed.push({ s: `${w.mode.ten[e.t]} chiếm ${e.f.name}`, c: e.t ? '#ff8a76' : '#8fc4ff', t: 0 }); break; case 'win': audio.play('up'); if (!endT) endT = 1.5; break; case 'lose': audio.play('lost'); if (!endT) endT = 1.2; break;
     case 'die': if (e.t.kind === 'boss') { h.say('Đã hạ ' + e.t.name, '#f7dc92', '', 2.2); audio.setMood('field'); } break; case 'phase': h.say(e.a.name + ' nổi giận', '#ff8a6a', '', 1.5); break;
     case 'npc': e.tu ? trUi.toi(e.N) : trUi.thoai(e.N); break; case 'loi': giong.ho(e.k, 2); break; case 'xe': if (me.team === 1 || w.mode.t < 30) h.say('Xe húc xuất trận', '#ffce8a', me.team ? 'Phá trước khi tới cổng' : 'Đi cạnh để đẩy nhanh hơn', 1.7); audio.play('gong'); break; case 'vo': if (e.a.id !== 'xe') { h.say(e.a.id === 'soaiky' ? 'Soái kỳ đã hạ' : e.a.id[0] === 't' ? `${e.a.name} sập` : `${e.a.name} đã vỡ!`, me.team === e.a.team ? '#ff9a84' : '#a8f0b0', e.a.id === 'cong1' ? 'Trận địa dời vào trong thành' : e.a.id === 'cong2' ? 'Chỉ còn soái kỳ' : '', 2.2); audio.play('gong'); } break; case 'trum': h.say(e.a.name + ' xuất hiện', '#ffb08a', e.a.x > me.x ? 'Ở phía bên phải' : 'Ở phía bên trái', 2); audio.play('gong'); break; case 'ducap': if (w.mode.tuDong) gh.hoiBai(e.N); else scr.toast(`Đủ cấp sang ${e.N.name}. Mở Bãi luyện để đổi.`, 3200); break; case 'doibai': G.next = e.k; break;
   }

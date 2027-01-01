@@ -11,7 +11,7 @@ export const mainQuest = save => { const id = mains()[save.quest.i]; return id ?
 export function progress(save, need, n, sect = save.sect) {
   const [k, x, goal] = need, c = save.chars[sect]; let v = n; if (k === 'stage') v = (save.stars[x] || 0) > 0 ? 1 : 0; else if (k === 'skill') v = c ? Math.max(...Object.values(c.sk)) : 0; else if (k === 'plus') v = c ? Math.max(0, ...SLOTS.map(s => c.eq[s]?.p || 0), ...save.bag.map(i => i.p)) : 0; else if (k === 'tower') v = save.tower.best; else if (k === 'talent') v = c ? Object.keys(c.tal || {}).length : 0; else if (k === 'equip') v = Math.max(n, c && (c.eq.mu || c.eq.giay || c.eq.ngoc) ? 1 : 0); return Math.min(goal, v);
 }
-export function track(save, kind, n = 1) { const m = mainQuest(save); if (m && m.need[0] === kind) save.quest.n += n; for (const d of save.quest.d) { const q = Q().daily[d.id]; if (q && !d.c && q.need[0] === kind) d.n = Math.min(q.need[2], d.n + n); } }
+export function track(save, kind, n = 1) { if (save.dem && kind in save.dem) save.dem[kind] += n; const m = mainQuest(save); if (m && m.need[0] === kind) save.quest.n += n; for (const d of save.quest.d) { const q = Q().daily[d.id]; if (q && !d.c && q.need[0] === kind) d.n = Math.min(q.need[2], d.n + n); } }
 export const mainDone = save => { const m = mainQuest(save); return !!m && progress(save, m.need, save.quest.n) >= m.need[2]; };
 export const dailyDone = (save, d) => { const q = Q().daily[d.id]; return !!q && !d.c && d.n >= q.need[2]; };
 export const waiting = save => (mainDone(save) ? 1 : 0) + save.quest.d.filter(d => dailyDone(save, d)).length;

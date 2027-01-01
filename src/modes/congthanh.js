@@ -3,12 +3,13 @@ import { DATA } from '../data/registry.js';
 import { World, DT } from '../combat/world.js';
 import { makeBot } from '../ai/bot.js';
 import { BOTS } from '../data/giangho.js';
-import { botLook } from './modes.js';
+import { lookBot } from './modes.js';
+import { mang, dhBot } from '../core/danhhieu.js';
 const MAIN = ['cong1', 'cong2', 'soaiky'];
 export const PHE = () => [DATA.siege.teamA, DATA.siege.teamB];
 
-export function congthanh({ hero, phe = 0, level = 'caothu', seed = 1, all = false }) {
-  const C = DATA.siege, w = new World({ layout: C.layout, mapId: 'congthanh', seed, pvp: true }), W = w.layout.w, m = { kind: 'congthanh', state: 'fight', t: 0, clock: C.time, phe, level, result: null, me: null, ct: {}, xe: [], xeT: C.xeDau, linhT: 1, vo: 0 }; w.mode = m; w.idleX = null;
+export function congthanh({ hero, phe = 0, level = 'caothu', seed = 1, all = false, van = null }) { /* van: trận Biện Kinh giữa hai bang, cùng dạng với battlefield */
+  const C = DATA.siege, w = new World({ layout: C.layout, mapId: 'congthanh', seed, pvp: true }), W = w.layout.w, m = { kind: 'congthanh', state: 'fight', t: 0, clock: C.time, phe, level, result: null, me: null, ct: {}, xe: [], xeT: C.xeDau, linhT: 1, vo: 0, ten: van?.ten || [C.teamA, C.teamB], bangChien: !!van }, dh = all ? '' : hero?.dh; w.mode = m; w.idleX = null;
   /* công trình */
   const dung = (id, team) => { const a = w.congtrinh(id, team, C.ct[id].x); m.ct[id] = a; return a; };
   for (const id of MAIN) dung(id, 1); for (const id of ['thap1', 'thap2']) { const a = dung(id, 1); a.brain = thap; a.nhip = w.rnd() * C.thapNhip; } w.chan = [m.ct.cong1, m.ct.cong2];
@@ -19,7 +20,7 @@ export function congthanh({ hero, phe = 0, level = 'caothu', seed = 1, all = fal
   const xe = (w, a) => { const g = m.muc(); if (!g || m.vo > 1) { a.hp -= a.maxHp * DT / 8; if (a.hp <= 0) w.kill(a, null); return; } const tx = g.x - 118, gan = w.actors.some(t => t.kind === 'hero' && !t.dead && t.team === 0 && Math.abs(t.x - a.x) < 260); if (a.x < tx) { a.vx = C.ct.xe.speed * (gan ? 1.5 : 1); a.x = Math.min(tx, a.x + a.vx * DT); a.y = w.groundAt(a.x); a.lan = (a.lan || 0) + a.vx * DT; a.huc = 0; } else { a.vx = 0; a.huc = (a.huc || 0) + DT / C.xeNhip; if (a.huc >= 1) { a.huc = 0; const d = Math.round(g.maxHp * C.xeDam); w.hurt(g, d, a); g.flash = .12; w.emit('huc', { x: g.x - 30, y: g.y - 30, dmg: d, a }); } } };
   /* mười hai người: mỗi phe sáu */
   const nha = t => t ? [C.nhaB1, C.nhaB2, C.nhaB3][m.vo] : [C.nhaA1, C.nhaA2, C.nhaA3][m.vo]; m.nha = nha; const S = Object.keys(DATA.sects), P = [...BOTS].map(b => [b, w.rnd()]).sort((a, b) => a[1] - b[1]).map(q => q[0]);
-  for (let t = 0; t < 2; t++) for (let i = 0; i < C.nguoi; i++) { const me = !all && t === phe && !i, sect = me ? hero.sect : S[(i + seed + t * 2) % S.length], x = nha(t) + (t ? -1 : 1) * (i * 30 - 60), k = P.findIndex(b => b.phai === sect), B = me ? null : P.splice(Math.max(0, k), 1)[0]; const a = w.hero(sect, { name: me ? hero.name : B.ten, team: t, x, free: true, face: t ? -1 : 1, me, look: me && hero.look || botLook(level, w.rnd(), sect), brain: me ? null : makeBot(level), power: me ? 1 : DATA.ai[level].power, role: i, pha: 0, giu: 0 }); if (me) m.me = a; }
+  for (let t = 0; t < 2; t++) for (let i = 0; i < C.nguoi; i++) { const me = !all && t === phe && !i, V = me ? null : van?.doi[t][t === phe ? i - 1 : i], lv = van?.cap[t] || level, sect = me ? hero.sect : V ? V.phai : S[(i + seed + t * 2) % S.length], x = nha(t) + (t ? -1 : 1) * (i * 30 - 60), k = P.findIndex(b => b.phai === sect), B = me ? null : V || P.splice(Math.max(0, k), 1)[0]; const a = w.hero(sect, { name: me ? hero.name : B.ten, ...mang(me ? dh : dhBot(w.rnd, dh)), team: t, x, free: true, face: t ? -1 : 1, me, look: me && hero.look || lookBot(V, lv, w.rnd(), sect), brain: me ? null : makeBot(lv), power: me ? 1 : DATA.ai[lv].power * (V?.suc || 1), role: i, pha: 0, giu: 0 }); if (me) m.me = a; }
   m.me ||= w.actors.find(a => a.kind === 'hero'); w.emit('fight', {});
   const linh = t => { const L = w.actors.filter(a => a.kind === 'mob' && a.team === t && !a.dead).length, n = Math.min(C.linhDot, C.linhMax - L), K = t ? ['camve', 'cungthu'] : ['thophi', 'daokhach']; for (let i = 0; i < n; i++) { const a = w.mob(K[i % 2], 1, nha(t) + (t ? 1 : -1) * (20 + i * 34), t); a.hpMul = C.linhHp; a.power = C.linhAtk; a.angry = true; a.face = t ? -1 : 1; } };
   m.update = () => {
