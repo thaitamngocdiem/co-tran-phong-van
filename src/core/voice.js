@@ -9,12 +9,14 @@ export const bat = () => cfg.voiceOn !== false && cfg.voice > 0;
 export async function napDanhSach() { if (docXong) return cau; docXong = true; try { const r = await fetch(new URL('../../assets/voice/voice.json', import.meta.url)); if (r.ok) cau = (await r.json()).cau || {}; } catch { cau = {}; } return cau; }
 /** giới tính theo nhân vật: Nga Mi luôn nữ, Thiên Vương và Võ Đang theo lựa chọn, còn lại nam */
 export const gioi = a => a.sect === 'ngami' || NU.has(a.sect) && a.look?.nu ? 'nu' : 'nam';
-export const khoaChieu = (a, k) => `${a.sect}_${gioi(a)}_${k}`, khoaChung = (a, k) => `chung_${gioi(a)}_${k}`;
+export const khoaChieu = (a, k) => `${a.sect}_${gioi(a)}_${k}`, khoaChung = (a, k) => { const r = `${a.sect}_${gioi(a)}_${k}`; return r in cau ? r : `chung_${gioi(a)}_${k}`; }; /* phái nào có giọng riêng thì dùng, chưa có thì mượn giọng chung */
 const giaiMa = (ac, d) => new Promise((ok, no) => { const p = ac.decodeAudioData(d, ok, no); p?.catch?.(no); }); // Safari cũ chỉ nhận kiểu gọi lại
 function file(k) { if (!kho.has(k)) kho.set(k, (async () => { for (const e of ['mp3', 'm4a', 'wav']) try { const r = await fetch(new URL(`../../assets/voice/${k}.${e}`, import.meta.url)); if (r.ok) return await giaiMa(ctx(), await r.arrayBuffer()); } catch { /* thử đuôi khác */ } return null; })()); return kho.get(k); }
+/** lặng ngay, dùng khi rời hộp thoại */
+export function im() { try { nguon?.stop(); } catch { /* đã dừng */ } nguon = null; cuoi = -9; dangNoi = 0; }
 /** uu: 3 người chơi, 2 boss và loa báo, 1 người gần nhất. Trả về true nếu câu được nói */
 export function ho(k, uu = 1, chu = '') {
-  const ac = ctx(); if (!bat() || !ac) return false; const now = ac.currentTime; if (now < dangNoi && uu <= uuCu) return false; if (now - cuoi < CACH) return false; cuoi = now; uuCu = uu; dangNoi = now + .9; const ve = cuoi;
+  const ac = ctx(), npc = k.startsWith('npc_'); if (!bat() || !ac || npc && !(k in cau)) return false; const now = ac.currentTime; if (!npc && now < dangNoi && uu <= uuCu) return false; if (!npc && now - cuoi < CACH) return false; /* lời thoại: câu mới cắt câu cũ cho khớp chữ trên màn hình */ cuoi = now; uuCu = uu; dangNoi = now + .9; const ve = cuoi;
   (async () => { const b = k in cau ? await file(k) : null; if (ve !== cuoi) return; if (b) return phat(b); doc(chu || cau[k] || '', k); })(); return true;
 }
 function phat(b) { const ac = ctx(); if (!ac) return; try { nguon?.stop(); } catch { /* đã dừng */ } const s = ac.createBufferSource(); s.buffer = b; s.connect(kenhGiong()); s.start(); nguon = s; dangNoi = ac.currentTime + b.duration; cuoi = ac.currentTime; nhuong(b.duration); }

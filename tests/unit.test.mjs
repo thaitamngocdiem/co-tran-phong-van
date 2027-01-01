@@ -148,3 +148,8 @@ test('danh hiệu: đạt thì ghi và tự đeo cái mới, cộng đúng chỉ
   for (const [id, D] of Object.entries(DANH)) { assert.ok(D.cong[2] >= .01 && D.cong[2] <= .03, id); assert.ok(Object.values(DANH).filter(q => q.cong[2] === D.cong[2]).length >= 2); assert.ok(Number.isFinite(dh.giaTri(s, D.can)), id); }
   const A = duel({ mapId: 'town', seed: 5, teamA: [{ sect: 'vodang', me: true, dh: 'thanhchu' }], teamB: [{ sect: 'ngami' }] }), C = duel({ mapId: 'town', seed: 5, teamA: [{ sect: 'vodang', me: true }], teamB: [{ sect: 'ngami' }] }); assert.ok(Math.abs(A.mode.me.maxHp / C.mode.me.maxHp - 1.03) < .002); assert.equal(DANH[A.mode.B[0].dh].cong[2], .03); assert.ok(!C.mode.B[0].dh);
 });
+test('kịch bản thu giọng: 24 người 121 câu, lời người trong trấn khớp từng chữ với game, câu nào trong voice.json cũng có file', async () => {
+  const { readFileSync: R, existsSync: E } = await import('node:fs'), goc = new URL('../', import.meta.url), d = R(new URL('docs/thu-giong.md', goc), 'utf8'), K = {}; for (const m of d.matchAll(/^### \d+\. `(\w+)`[^\n]*\n```\n[\s\S]*?\n```\n```\n([\s\S]*?)\n```/gm)) K[m[1]] = m[2].split('\n').filter(Boolean);
+  assert.equal(Object.keys(K).length, 24); assert.equal(Object.values(K).flat().length, 121); for (const N of NPC) assert.deepEqual(K['npc_' + N.id], N.loi, N.id); for (const s of ['thienvuong_nam', 'thienvuong_nu', 'vodang_nam', 'vodang_nu', 'ngami_nu', 'duongmon_nam', 'caibang_nam']) assert.equal(K[s]?.length, 10, s);
+  for (const k of Object.keys(JSON.parse(R(new URL('assets/voice/voice.json', goc), 'utf8')).cau)) assert.ok(E(new URL(`assets/voice/${k}.mp3`, goc)), k);
+});

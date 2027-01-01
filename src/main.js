@@ -39,7 +39,7 @@ let chay = 1, saveT = 0, bankT = 0, acc = 0, prev = 0, endT = 0, settled = true,
 const hero = () => { const c = char(), L = loadout(c); return { sect: save.sect, name: save.name, lv: c.lv, ...L, dh: save.dh.deo, mods: [...L.mods, ...dh.congDH(save.dh.deo)], skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
 
-function mount(w, game) { chay = 1; G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; input.mode = game ? w.mode.kind : ''; endT = 0; acc = 0; release(); }
+function mount(w, game) { chay = 1; giong.im(); G.world = w; w.cheat = game ? G.cheat : {}; G.scene = new Scene(w); G.hud = new Hud(w, G.scene); G.scene.hideNames = !game || !!G.photo; G.scene.onEvent = game ? onEvent : null; G.inGame = game; input.on = game; input.mode = game ? w.mode.kind : ''; endT = 0; acc = 0; release(); }
 /** nền màn đầu: chính trấn Ba Lăng, máy quay lướt dọc phố */
 G.demo = () => { if (G.inGame) return; const w = tran({ hero: hero(), bang: save.bang, seed: Math.random() * 1e6 | 0, x: 120 }); for (let i = 0; i < 240; i++) { w.step(); w.events.length = 0; } const wait = [nap(w), ...w.actors.map(a => needLook(a.sect, a.look, !a.npc && !a.dan))]; mount(w, false); G.demoT = Math.random() * 60; G.scene.focus = quay(w, G.demoT); G.scene.snap(); audio.setMood('menu', 'balang'); return Promise.all(wait); };
 const quay = (w, t) => ({ x: w.layout.w / 2 + Math.sin(t * .045) * (w.layout.w / 2 - 560), y: -16, face: 1 });

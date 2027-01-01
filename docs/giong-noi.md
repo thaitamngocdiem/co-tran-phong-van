@@ -2,6 +2,8 @@
 
 Mỗi câu là một file `assets/voice/<tên>.mp3`. Muốn thay bằng giọng của bạn: thu câu đó, lưu đúng tên (mp3, m4a hoặc wav, một kênh, nên dưới 1,5 giây), chép đè vào thư mục rồi đẩy lên. Không cần sửa mã. Nếu thêm file đuôi khác thì xóa file mp3 cùng tên.
 
+**Giọng miền Nam:** câu lệnh tạo bằng Gemini ở `docs/thu-giong.md`, mỗi người một file đọc liền. Nhận file thì chạy `python3 -B tools/nhapgiong.py <mô hình nhận dạng> <thư mục file>`: tự cắt, ghép đúng câu, báo câu thiếu hoặc nghe không rõ. Câu đã thay ghi ở mục `moi` trong `voice.json`. Mỗi phái có câu chung riêng (`vodang_nu_don1`...), chưa có thì mượn `chung_nu_don1`.
+
 Thiếu file nào thì game dùng giọng đọc tiếng Việt có sẵn của máy, máy không có thì im lặng.
 
 **Giấy phép giọng hiện tại:** tạo bằng Piper với bộ giọng VIVOS (AILAB, ĐH Khoa học Tự nhiên TP.HCM), CC BY-NC-SA 4.0. Chỉ được dùng **phi thương mại**. Nếu kiếm tiền từ game thì phải thay hết giọng này.
