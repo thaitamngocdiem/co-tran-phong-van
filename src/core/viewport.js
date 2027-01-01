@@ -10,7 +10,7 @@ export function resize() {
   const cs = getComputedStyle(probe), s = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
   view.safe = rot ? { l: s.t, r: s.b, t: s.r, b: s.l } : s;
   const asp = Math.max(1.4, Math.min(2.35, w / h)), hh = Math.min(h, w / asp); view.w = w; view.h = h; view.VW = Math.round(VH * asp); view.k = hh / VH; view.top = (h - hh) / 2; view.left = (w - view.VW * view.k) / 2;
-  Object.assign(app.style, { width: w + 'px', height: h + 'px', transform: rot ? `translateX(${iw}px) rotate(90deg)` : 'none' }); app.classList.toggle('touch', view.touch); app.classList.toggle('short', h < 480); app.style.setProperty('--z', Math.max(1, Math.min(1.6, Math.min(h / 600, w / 1000))).toFixed(2));
+  Object.assign(app.style, { width: w + 'px', height: h + 'px', transform: rot ? `translateX(${iw}px) rotate(90deg)` : 'none' }); app.classList.toggle('touch', view.touch); app.classList.toggle('short', h < 480); app.style.setProperty('--z', (h < 372 || w < 790 ? Math.max(.84, Math.min(1, h / 372, w / 790)) : Math.max(1, Math.min(1.6, h / 600, w / 1000))).toFixed(3));
   for (const [k, v] of Object.entries(view.safe)) app.style.setProperty('--s' + k, v + 'px');
   world.width = view.VW; world.height = VH; const cw = view.VW * view.k;
   for (const c of [world, over]) Object.assign(c.style, { width: cw + 'px', height: hh + 'px', left: view.left + 'px', top: view.top + 'px' });
