@@ -174,7 +174,7 @@ const farm = { dan: 11, hoi: 3.5, thuong: 0.75, boss: 200, bossHp: 0.35, bossSuc
     b5: bai('Sườn tuyết Trường Bạch', 'truongbach', 20, 25, 239, 'tuyetvuong', ['tuyetlang', 3], ['tuyetkhach', 2]),
     b6: bai('Khe băng Trường Bạch', 'truongbach', 25, 30, 241, 'tuyetvuong', ['bangtang', 2], ['tuyetkhach', 2], ['tuyetlang', 2]),
   },
-  town: { bot: 6, layout: { w: 2460, ground: [[0, 520, 0], [520, 1120, -16], [1120, 1720, -32], [1720, 2020, -16], [2020, 2460, 0]], plats: [[740, -104, 160], [1360, -120, 160], [1650, -196, 128], [1960, -100, 160]] } } };
+  town: { bot: 6, lang: 8, layout: { w: 4920, ground: [[0, 520, 0], [520, 1280, -16], [1280, 2040, -32], [2040, 2420, -16], [2420, 3180, 0], [3180, 3560, -16], [3560, 4320, -32], [4320, 4700, -16], [4700, 4920, 0]], plats: [[860, -104, 160], [1600, -120, 160], [1790, -196, 128], [2360, -100, 160], [3120, -104, 160], [3520, -120, 160], [4240, -120, 160]] } } };
 // Công Thành Tống – Kim: nhaA/nhaB là chỗ hồi sinh của Kim, Tống theo từng chặng (chưa vỡ cổng, vỡ cổng ngoài, vỡ cổng trong)
 const siege = { time: 480, nguoi: 6, respawn: 6, teamA: 'Kim', teamB: 'Tống', linhMax: 8, linhDot: 2, linhNhip: 12, linhHp: 0.55, linhAtk: 0.8, thapNhip: 1.5, thapTam: 430, xeDau: 14, xeCach: 42, xeNhip: 2.4, xeDam: 0.035, diemHa: 20, diemPha: 100, diemGiu: 0.3,
   nhaA1: 150, nhaA2: 1380, nhaA3: 2420, nhaB1: 2250, nhaB2: 3200, nhaB3: 3960,

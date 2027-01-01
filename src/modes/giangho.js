@@ -1,6 +1,7 @@
 // Bot giang hồ: thả bot từ danh sách cố định và kênh trò chuyện có giãn cách. Thuần logic.
 import { DATA } from '../data/registry.js';
 import { BANG, BOTS, CAU, pheOf } from '../data/giangho.js';
+import { DAN_NOI } from '../data/thoai.js';
 import { make, loadout, tierFor, NU } from '../core/inventory.js';
 import { makeBot } from '../ai/bot.js';
 const DT = 1 / 60;
@@ -17,14 +18,14 @@ export function chonBot(w, n, bo = [], uu = null) { const L = BOTS.filter(b => !
 export class Kenh {
   constructor(w, o = {}) { this.w = w; this.me = o.me; this.o = o; this.log = []; this.hang = []; this.cuoi = -99; this.cu = []; this.ganLog = 0; }
   get now() { return this.w.time; }
-  cau(a, loai) { const C = CAU[loai] || CAU.farm, t = a.gh?.tinh, L = [...(C[t] || []), ...(C[t] && this.w.rnd() < .6 ? [] : C.chung)], M = L.filter(s => !this.cu.includes(s)), P = M.length ? M : L, s = P[Math.floor(this.w.rnd() * P.length)]; this.cu.push(s); if (this.cu.length > 14) this.cu.shift(); return s.replace(/\{(\w+)\}/g, (_, k) => this.o[k] ?? { ten: this.me?.name || 'các hạ' }[k] ?? '').slice(0, 90); }
+  cau(a, loai) { const C = a.dan ? { chung: DAN_NOI } : CAU[loai] || CAU.farm, t = a.gh?.tinh, L = [...(C[t] || []), ...(C[t] && this.w.rnd() < .6 ? [] : C.chung)], M = L.filter(s => !this.cu.includes(s)), P = M.length ? M : L, s = P[Math.floor(this.w.rnd() * P.length)]; this.cu.push(s); if (this.cu.length > 14) this.cu.shift(); return s.replace(/\{(\w+)\}/g, (_, k) => this.o[k] ?? { ten: this.me?.name || 'các hạ' }[k] ?? '').slice(0, 90); }
   /** còn phải im bao lâu nữa; 0 là nói được */
   cho(a) { const F = DATA.farm; return Math.max(0, this.cuoi + F.chatKenh - this.now, (a.noiLuc ?? -99) + F.chatBot - this.now); }
-  ghi(a, s, ep = 0) { s = String(s).slice(0, 90); a.bub = { s, den: this.now + 3.2 + s.length * .05 }; a.noiLuc = this.now; if (!ep) this.cuoi = this.now; this.log.push({ ten: a.name, s, bang: a.bang || '', me: a === this.me, t: this.now }); if (this.log.length > 5) this.log.shift(); this.w.emit('noi', { a, s }); }
+  ghi(a, s, ep = 0) { s = String(s).slice(0, 90); a.bub = { s, den: this.now + 3.2 + s.length * .05 }; a.noiLuc = this.now; if (!ep) this.cuoi = this.now; if (!a.npc) this.log.push({ ten: a.name, s, bang: a.bang || '', me: a === this.me, t: this.now }); if (this.log.length > 5) this.log.shift(); this.w.emit('noi', { a, s }); }
   noi(a, loai) { if (!a || a.dead || a === this.me || this.cho(a) > 0) return false; this.ghi(a, this.cau(a, loai)); return true; }
   /** hẹn một bot đáp lời; ai rảnh trước nói trước */
   hen(loai, { loc, n = 1, sau = .8, han = 9 } = {}) { this.hang.push({ loai, loc, n, tu: this.now + sau, den: this.now + han }); if (this.hang.length > 6) this.hang.shift(); }
-  bots(loc) { const m = this.me; return this.w.actors.filter(a => a.gh && !a.dead && (!loc || loc(a))).sort((a, b) => Math.abs(a.x - (m?.x || 0)) - Math.abs(b.x - (m?.x || 0))); }
+  bots(loc) { const m = this.me; return this.w.actors.filter(a => (a.gh || a.dan) && !a.dead && (!loc || loc(a))).sort((a, b) => Math.abs(a.x - (m?.x || 0)) - Math.abs(b.x - (m?.x || 0))); }
   /** người chơi nói: không bị giãn cách, kéo theo một câu đáp */
   toi(s, loai) { const m = this.me; if (!m || this.now - (this.toiLuc ?? -9) < 2) return false; this.toiLuc = this.now; this.ghi(m, s, 1); if (loai) this.hen(loai, { loc: a => a.team === m.team && Math.abs(a.x - m.x) < 620, sau: 1 }); return true; }
   update() {

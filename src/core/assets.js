@@ -11,14 +11,14 @@ const HERO = Object.keys(DATA.sects).flatMap(s => NU.has(s) ? [s, s + '_nu'] : [
 /* ---- nhân vật vẽ hai lớp: áo (ao1-3) và vũ khí (vk1-5). Lớp nào cần mới tải. ---- */
 const jobsOn = new Map(), ready = k => img[k] && meta[k];
 export function need(k) { if (ready(k)) return Promise.resolve(); let p = jobsOn.get(k); if (!p) { p = Promise.all([loadImg(k, `sprites/${k}.png`), loadJson(k, `sprites/${k}.json`)]).catch(e => { console.warn(e.message); if (/_nu_ao1$/.test(k) || k.includes('_nu_')) { hong.add(k.slice(0, k.indexOf('_nu_'))); need(k.replace('_nu_', '_')); } setTimeout(() => jobsOn.delete(k), 4000); }); jobsOn.set(k, p); } return p; }
-export const needLook = (sect, L, ride = true) => Promise.all([sect, ...(ride ? ['ride_' + sect] : [])].map(s => body(s, L)).flatMap(s => [need(`${s}_ao${L.ao}`), need(`${s}_vk${L.vk}`)]));
+export const needLook = (sect, L, ride = true) => Promise.all([sect, ...(ride ? ['ride_' + sect] : [])].map(s => body(s, L)).flatMap(s => [need(`${s}_ao${L.ao}`), ...(L.vk ? [need(`${s}_vk${L.vk}`)] : [])])); /* vk 0: tay không */
 /** tên bộ hình theo giới tính; bản nữ tải hỏng thì dùng bản nam */
 const hong = new Set(), body = (s, L) => L.nu && NU.has(s.replace('ride_', '')) && !hong.has(s) ? s + '_nu' : s;
 export const LOOK = { ao: 2, vk: 3 };
 function layer(s, t, n, max) { const k = `${s}_${t}${n}`; if (ready(k)) return k; need(k); for (let d = 1; d < max; d++) for (const q of [n - d, n + d]) if (q > 0 && q <= max && ready(`${s}_${t}${q}`)) return `${s}_${t}${q}`; return null; } // đang tải thì mượn lớp gần nhất
 /** tên các lớp hình của một dáng, cho máy vẽ WebGL tự tải bản nét hơn */
-export const tenLop = p => p[3] ? [`${body(p[0], p[3])}_ao${p[3].ao}`, `${body(p[0], p[3])}_vk${p[3].vk}`] : [p[0]];
-const layers = (s, L) => { const b = body(s, L); return [layer(b, 'ao', L.ao, aoMax(s.replace('ride_', ''))), layer(b, 'vk', L.vk, 5)]; };
+export const tenLop = p => p[3] ? [`${body(p[0], p[3])}_ao${p[3].ao}`, ...(p[3].vk ? [`${body(p[0], p[3])}_vk${p[3].vk}`] : [])] : [p[0]];
+const layers = (s, L) => { const b = body(s, L); return [layer(b, 'ao', L.ao, aoMax(s.replace('ride_', ''))), L.vk ? layer(b, 'vk', L.vk, 5) : null]; };
 /** trả về false khi hình chưa tải xong, để nơi gọi đừng lưu lại ảnh trống */
 export function drawHero(g, s, L, an, i, x, y) { let n = 0; for (const k of layers(s, L)) { const f = k && frame(k, an, i); if (f && f[2] > 1) { g.drawImage(img[k], f[0], f[1], f[2], f[3], x - f[4], y - f[5], f[2], f[3]); n++; } } return n > 0; }
 /** cắt tấm hiệu ứng thành từng khung nhỏ (f[6]): vẽ một khung không phải kéo theo cả tấm lớn, nhẹ hơn nhiều khi đông người */

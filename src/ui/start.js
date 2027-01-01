@@ -3,7 +3,7 @@ import { DATA, ELEMENTS } from '../data/registry.js';
 import { save, char, store } from '../core/save.js';
 import { needLook } from '../core/assets.js';
 import { NU } from '../core/inventory.js';
-import { show, esc, home, toast, sexOpts, NAV, ACT, G } from './screens.js';
+import { show, esc, toast, sexOpts, NAV, ACT, G } from './screens.js';
 let pickS = 'thienvuong', name = '', nu = false;
 export function start() {
   for (const s in DATA.sects) needLook(s, { ao: 1, vk: 1, ...(nu && NU.has(s) ? { nu: 1 } : null) }, false);
@@ -14,5 +14,5 @@ ACT.stpick = k => { keep(); pickS = k; start(); };
 ACT.stsex = k => { keep(); nu = k === 'nu'; start(); };
 ACT.stgo = () => { keep(); save.name = name || 'Đại Hiệp'; save.sect = pickS; char().nu = nu && NU.has(pickS); store(); G.play({ kind: 'tutorial' }); };
 ACT.skiptut = () => { G.endTutorial(true); };
-export function welcome(skipped) { home(); toast(skipped ? 'Đã bỏ qua hướng dẫn. Phím và nút xem trong Cài đặt.' : 'Xong phần nhập môn. Việc kế tiếp nằm ngay dưới tên game.', 3600); }
+export function welcome(skipped) { G.xTran = 940; G.veTran(); setTimeout(() => toast(skipped ? 'Đã bỏ qua hướng dẫn. Phím và nút xem trong Cài đặt.' : 'Tới gặp Thầy đồ Vạn Sự Thông để nhận việc đầu tiên.', 4200), 2600); }
 NAV.start = start;

@@ -7,7 +7,7 @@ import { track } from '../core/quests.js';
 import { needLook } from '../core/assets.js';
 import { play } from '../core/audio.js';
 import { show, back, esc, fmt, pic, heroOf, statGrid, toast, S, NAV, ACT, G } from './screens.js';
-const st = S.sel.bag = { f: 'all', u: null }, sName = s => DATA.items.slots[s].name, pct = v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(v * 100 % 1 ? 1 : 0).replace('.', ',')}%`;
+let may = false; /* mở từ thợ may: tập trung vào y phục */ const st = S.sel.bag = { f: 'all', u: null }, sName = s => DATA.items.slots[s].name, pct = v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(v * 100 % 1 ? 1 : 0).replace('.', ',')}%`;
 const find = u => { const c = char(); for (const s of SLOTS) if (c.eq[s]?.u === u) return { it: c.eq[s], on: true }; const it = save.bag.find(x => x.u === u); return it ? { it, on: false } : null; };
 function compare(it) { // chênh lệch thật của cả bộ khi thay món này vào
   const c = char(), cur = c.eq[it.s], a = heroOf(save.sect), b = heroOf(save.sect, { ...c.eq, [it.s]: cur && cur.p > it.p ? { ...it, p: cur.p } : it }); return ['hp', 'atk', 'def', 'crit', 'eva', 'acc', 'speed'].map(k => [k, stat(b, k) - stat(a, k)]).filter(([k, d]) => Math.abs(d) > (['crit', 'eva', 'acc'].includes(k) ? .0004 : .4)).map(([k, d]) => `<li class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${STAT[k]} ${['crit', 'eva', 'acc'].includes(k) ? pct(d) : (d > 0 ? '+' : '') + fmt(d)}</li>`).join('');
@@ -23,7 +23,7 @@ ${on ? '<p class="keys">Đang mặc.</p>' : wrong ? '' : `<ul class="ml cmp">${c
 export function bag() {
   const c = char(), id = save.sect, L = save.bag.filter(x => st.f === 'all' || x.s === st.f).sort((a, b) => SLOTS.indexOf(a.s) - SLOTS.indexOf(b.s) || (b.c === id) - (a.c === id) || score(b) - score(a)), hc = gearCost(c.horse), hm = DATA.items.drop.horseMax; if (st.u && !find(st.u)) st.u = null;
   const better = x => (x.s !== 'vukhi' || x.c === id) && c.lv >= needLv(x) && swapScore(x, c.eq[x.s]) > score(c.eq[x.s]);
-  show('bag', `<section class="scr veil"><header class="head">${back()}<h2>Túi đồ</h2><span class="coin">${fmt(save.silver)} bạc</span></header><div class="rule"></div><div class="body split"><div class="cols bag">
+  show('bag', `<section class="scr veil"><header class="head">${back()}<h2>${may ? 'Y phục' : 'Túi đồ'}</h2><span class="coin">${fmt(save.silver)} bạc</span></header><div class="rule"></div><div class="body split"><div class="cols bag">
 <div class="eqs" data-keep>${SLOTS.map(s => { const it = c.eq[s]; return it ? `<button class="eq ${st.u === it.u ? 'on' : ''}" data-a="pick" data-k="${it.u}">${pic(it)}<span><b class="t-${it.q}">${esc(fullName(it))}</b><small>${esc(sName(s))}, ${esc(qName(it))}</small></span></button>` : `<div class="eq none"><i></i><span><b>${esc(sName(s))}</b><small>Chưa có</small></span></div>`; }).join('')}<button class="eq" data-a="horse" ${c.horse < hm && save.silver >= hc ? '' : 'disabled'}><i class="hr">${c.horse}</i><span><b>Chiến mã</b><small>${c.horse < hm ? `Nâng, ${fmt(hc)} bạc` : 'Cấp tối đa'}</small></span></button></div>
 <div class="mid"><div class="tabs">${[['all', 'Tất cả'], ['vukhi', 'Vũ khí'], ['ao', 'Áo'], ['mu', 'Mũ'], ['giay', 'Giày'], ['ngoc', 'Ngọc']].map(([k, n]) => `<button class="btn ${st.f === k ? 'on' : ''}" data-a="bagf" data-k="${k}">${esc(n)}</button>`).join('')}</div><div class="grid" data-keep>${L.map(x => `<button class="cell ${st.u === x.u ? 'on' : ''}" data-a="pick" data-k="${x.u}">${pic(x)}<small>${x.p ? '+' + x.p : 'Bậc ' + x.t}</small>${x.k ? '<u>Khóa</u>' : better(x) ? '<u class="up">▲</u>' : ''}</button>`).join('') || '<p class="keys" style="grid-column:1/-1">Chưa có món nào ở mục này. Hạ quái, vượt ải và đánh boss để nhặt đồ.</p>'}</div><div class="foot"><span>${save.bag.length}/${DATA.items.drop.bag} ô</span><button class="btn" data-a="junk">Bán hết đồ thường</button><button class="btn go" data-a="best">Mặc đồ tốt nhất</button></div></div>
 <div data-keep>${detail()}</div></div></div></section>`);
@@ -40,4 +40,4 @@ Object.assign(ACT, {
   best: () => { const n = best(save, save.sect); if (n) track(save, 'equip'); toast(n ? `Đã thay ${n} món.` : 'Đang mặc đồ tốt nhất rồi.'); ok(n ? 'up' : 'tap'); },
   horse: () => { const c = char(), h = gearCost(c.horse); if (save.silver >= h && c.horse < DATA.items.drop.horseMax) { save.silver -= h; c.horse++; ok(); } },
 });
-NAV.bag = bag;
+NAV.bag = () => { may = false; if (st.f === 'ao' && !st.u) st.f = 'all'; bag(); }; NAV.may = () => { may = true; st.f = 'ao'; st.u = char().eq.ao?.u || null; bag(); };

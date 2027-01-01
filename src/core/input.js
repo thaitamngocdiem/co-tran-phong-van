@@ -15,15 +15,16 @@ export function layoutButtons() {
   b.push({ k: 'pause', x: W - 26 - view.safe.r, y: 26, r: 17 }, { k: 'auto', x: W - 70 - view.safe.r, y: 26, r: 17 }, { k: 'photo', x: W - 114 - view.safe.r, y: 26, r: 17 }, { k: 'bang', x: W - 158 - view.safe.r, y: 26, r: 17 }, { k: 'noi', x: W - 202 - view.safe.r, y: 26, r: 17 }); buttons = b; return b;
 }
 const hitBtn = p => { let best = null, bd = 1e9; for (const b of buttons) { if (an(b.k) || !view.touch && !SYS.includes(b.k)) continue; const d = Math.hypot(p.x - b.x, p.y - b.y) - b.r; if (d < 10 && d < bd) { bd = d; best = b; } } return best; };
-const el = document.getElementById('over');
+const el = document.getElementById('over'); let bam = null; // cú chạm đang giữ trong trấn
 el.addEventListener('pointerdown', e => {
   e.preventDefault(); if (!ui.on) return; const p = toView(e.clientX, e.clientY); if (ui.tap?.(p)) return; const b = hitBtn(p); try { el.setPointerCapture(e.pointerId); } catch { /* con trỏ đã nhả */ }
   if (b) { ptr.set(e.pointerId, b.k); pressed.add(b.k); held[b.k] = true; ui.last = 'touch'; return; }
-  if (!view.touch) { if (e.button === 0) { ptr.set(e.pointerId, 'atk'); pressed.add('atk'); held.atk = true; } return; }
+  if (ui.mode === 'tran') bam = { id: e.pointerId, t: performance.now(), x: p.x, y: p.y };
+  if (!view.touch) { if (e.button === 0 && ui.mode !== 'tran') { ptr.set(e.pointerId, 'atk'); pressed.add('atk'); held.atk = true; } return; }
   if (p.x < view.VW * view.k * .48 && stick.id == null) { Object.assign(stick, { id: e.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y, dx: 0, dy: 0 }); }
 });
 el.addEventListener('pointermove', e => { if (e.pointerId === stick.id) { const p = toView(e.clientX, e.clientY), R = 46; let dx = p.x - stick.x0, dy = p.y - stick.y0; const L = Math.hypot(dx, dy); if (L > R) { stick.x0 += dx * (1 - R / L); stick.y0 += dy * (1 - R / L); dx *= R / L; dy *= R / L; } stick.x = p.x; stick.y = p.y; const oy = stick.dy; stick.dx = dx / R; stick.dy = dy / R; if (stick.dy > .75 && oy <= .75) pressed.add('down'); } else if (ptr.has(e.pointerId)) { const b = hitBtn(toView(e.clientX, e.clientY)), k = ptr.get(e.pointerId); if (b && b.k !== k && view.touch && !SYS.includes(b.k)) { held[k] = false; ptr.set(e.pointerId, b.k); pressed.add(b.k); held[b.k] = true; } } });
-const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } const k = ptr.get(e.pointerId); if (k) { held[k] = false; ptr.delete(e.pointerId); } };
+const up = e => { if (bam?.id === e.pointerId) { const p = toView(e.clientX, e.clientY), q = bam; bam = null; if (e.type === 'pointerup' && performance.now() - q.t < 320 && Math.hypot(p.x - q.x, p.y - q.y) < 12) ui.cham?.(p); } if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } const k = ptr.get(e.pointerId); if (k) { held[k] = false; ptr.delete(e.pointerId); } };
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault());
 for (const t of ['touchstart', 'touchmove', 'gesturestart']) el.addEventListener(t, e => e.preventDefault(), { passive: false });
 export const consume = k => pressed.delete(k);
