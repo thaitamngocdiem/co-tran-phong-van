@@ -63,20 +63,22 @@ Hình trích từng lớp của máy vẽ: [bang-chung/bang-chung-do-hoa.webp](b
 
 ## Còn chờ bạn
 
+Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn chạy đủ bằng hình hiện tại.
+
 | Việc | Trạng thái |
 |---|---|
 | Ảnh quái | Còn Mãng Xà, Tuyết Lang, Băng Tăng (đang nhuộm tạm từ ảnh của bạn). Câu lệnh ở `docs/cau-lenh-anh.md`, mục 4 |
 | Ảnh trang bị | 38 trong 56 hình đã lấy từ ảnh AI của bạn: mũ nam đủ 5 bậc, vương miện, giày, áo choàng, đai, giáp chân, ngọc bội, vòng hào quang (cắt từ Tướng Quân, Tuyết Vương, Kim Cang, Cấm Vệ, Cung Thủ, Đao Khách, Thổ Phỉ, Bôn Lôi). Còn 18 hình tôi vẽ: 8 trâm hoa của nữ, 5 đôi cánh, 5 vạt vai. Gửi 5 tấm là thay được trâm và cánh |
 | Ảnh người trong trấn | Không có hình tôi tự vẽ: lính gác, thủ tháp, thợ rèn dựng từ ảnh Cấm Vệ, Đao Khách, Thổ Phỉ đổi màu áo; chín người kia mặc hình các phái của bạn với mũ áo khác nhau. Gửi 3 tấm thì mỗi người có dáng riêng |
-| Giọng miền Nam của bạn | Không bắt buộc nữa: đã có đủ 121 câu giọng Nam. Nếu bạn vẫn muốn giọng Gemini thì gửi 24 file theo `docs/thu-giong.md`, tôi thay vào |
+| Giọng miền Nam | Bạn đã duyệt 24 vai, 121 câu. Muốn đổi vai nào thì báo tên |
 | Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
-| Độ mượt trên iPhone | Bấm Đo máy rồi gửi ảnh chụp |
+| Độ mượt trên iPhone | Bạn báo chạy mượt (02/01/2027), giữ mức chất lượng Tự động |
 
 ## Số đo
 
 - `npm test`: 85 bài. `npm run e2e`: 18 kịch bản.
 - Cách vẽ nhẹ nhất: dưới 16 ms mỗi khung khi CPU chậm 4 lần, 5 đấu 5.
-- Mức Vừa nhẹ hơn Cao khoảng 9%, mức Thấp nhẹ hơn khoảng 30% (đo bằng máy không có card đồ họa, chỉ để so tương đối). Tốc độ thật trên iPhone tôi không đo được ở đây.
+- Mức Vừa nhẹ hơn Cao khoảng 9%, mức Thấp nhẹ hơn khoảng 30% (đo bằng máy không có card đồ họa, chỉ để so tương đối). Trên iPhone của bạn: mượt, theo lời bạn báo.
 
 ## Chỗ chính trong mã
 
