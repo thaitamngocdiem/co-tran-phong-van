@@ -13,7 +13,7 @@
     },
     {
       "files": "sprites/ngoaitrang.webp, tuido.webp",
-      "source": "Mũ, áo choàng, cánh, giày, ngọc bội, đai vẽ bằng SVG trong tools/bake/ngoaitrang.js",
+      "source": "23 hình (mũ nam, vương miện, giày, áo choàng, hào quang) cắt từ ảnh quái và boss AI của chủ dự án bằng tools/catmon.py; còn lại vẽ bằng SVG trong tools/bake/ngoaitrang.js",
       "license": "Thuộc dự án"
     },
     {
@@ -84,6 +84,11 @@
       "files": "hd/*",
       "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án; town, cave, oasis, hall là tranh AI đợt 1) và tools/bake, ở độ nét 1,5 đến 2 lần; đèn lồng vẽ bằng mã",
       "license": "Theo các mục tương ứng ở trên"
+    },
+    {
+      "files": "sprites/npc_{gacai,thap,ren}.png",
+      "source": "Đổi màu từ ảnh AI Cấm Vệ, Đao Khách, Thổ Phỉ của chủ dự án (tools/nhapanh.py nguoi)",
+      "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     }
   ]
 }

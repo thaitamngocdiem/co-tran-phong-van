@@ -20,6 +20,19 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 | Chất lượng hình | Tạm dừng, Cài đặt | Tự động, Cao, Vừa, Thấp, Nhẹ nhất |
 | Đo máy | Admin (F2 hoặc chạm tên game 5 lần), thẻ Hệ thống, **Đo máy** | Bảng thời gian từng mức, chụp gửi lại cho tôi |
 
+## Nền ba chiều
+
+Mỗi điểm ảnh có độ sâu thật: [bang-chung/nen-3-chieu.webp](bang-chung/nen-3-chieu.webp). Máy quay đi ngang 120 điểm thì vật gần trôi nhiều, vật xa trôi ít, đo trên bốn bản đồ:
+
+| Bản đồ | Mép đất trước | Nhân vật | Lớp giữa | Lớp xa |
+|---|---|---|---|---|
+| Ba Lăng | 129 | 120 | giếng 93 | nhà 61 |
+| Phế Trấn | 133 | 120 | phế tích 62 | phố xa 47 |
+| Trường Bạch | 129 | 120 | cây gần 95 | rừng xa 46 |
+| Ốc Đảo | 131 | 120 | cây bờ hồ 91 | nhà xa 43 |
+
+Chia mỗi cảnh thành 7 lớp, 28 lớp cả thảy: 23 lớp khớp phép phối cảnh trong khoảng 1 điểm, 5 lớp có quá ít điểm nhìn thấy để đo. Núi và trời là tranh ở vô cực; nhân vật vẫn là hình phẳng đứng trong cảnh.
+
 ## Kỹ thuật đồ họa đã dùng
 
 Hình trích từng lớp của máy vẽ: [bang-chung/bang-chung-do-hoa.webp](bang-chung/bang-chung-do-hoa.webp). So độ nét trước và sau: [bang-chung/so-do-net.webp](bang-chung/so-do-net.webp).
@@ -42,8 +55,8 @@ Hình trích từng lớp của máy vẽ: [bang-chung/bang-chung-do-hoa.webp](b
 | Việc | Trạng thái |
 |---|---|
 | Ảnh quái | Còn Mãng Xà, Tuyết Lang, Băng Tăng (đang nhuộm tạm từ ảnh của bạn). Câu lệnh ở `docs/cau-lenh-anh.md`, mục 4 |
-| Ảnh trang bị | Cả 5 tấm. Đang dùng hình tạm tôi vẽ, có ảnh là thay, không phải sửa mã |
-| Ảnh người trong trấn | Cả 3 tấm. Đang mượn hình các phái, mặc đồ khác nhau |
+| Ảnh trang bị | 23 trong 56 hình đã lấy từ ảnh AI của bạn: mũ nam đủ 5 bậc, vương miện, giày, áo choàng, vòng hào quang (cắt từ Tướng Quân, Tuyết Vương, Kim Cang, Cấm Vệ, Cung Thủ, Đao Khách, Thổ Phỉ, Bôn Lôi). Còn hình tôi vẽ: trâm hoa của nữ, cánh, ngọc bội, đai, giáp chân. Gửi 5 tấm là thay hết |
+| Ảnh người trong trấn | Không có hình tôi tự vẽ: lính gác, thủ tháp, thợ rèn dựng từ ảnh Cấm Vệ, Đao Khách, Thổ Phỉ đổi màu áo; chín người kia mặc hình các phái của bạn với mũ áo khác nhau. Gửi 3 tấm thì mỗi người có dáng riêng |
 | Giọng miền Nam của bạn | Không bắt buộc nữa: đã có đủ 121 câu giọng Nam. Nếu bạn vẫn muốn giọng Gemini thì gửi 24 file theo `docs/thu-giong.md`, tôi thay vào |
 | Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
 | Độ mượt trên iPhone | Bấm Đo máy rồi gửi ảnh chụp |

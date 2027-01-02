@@ -46,16 +46,21 @@ def o_luoi(im, cot, hang):
         y, x = np.where(lb == i); cx, cy = (x.min() + x.max()) / 2, (y.min() + y.max()) / 2; c, h = min(cot - 1, int(cx / cw)), min(hang - 1, int(cy / ch))
         if sz[i] > to * .1 and (x.max() - x.min() > cw * 1.25 or y.max() - y.min() > ch * 1.25): loi.append(f'hai hình dính nhau quanh hàng {h + 1}, cột {c + 1}')
         o[h * cot + c].append((sz[i], i))
-    out = []
+    lo, ls = label(~m[::z, ::z], False); out = [] # lo: các lỗ nền bên trong hình
     for k in range(cot * hang):
         ten = f'hàng {k // cot + 1}, cột {k % cot + 1}'
         if not o[k] or max(o[k])[0] < to * .04: loi.append(f'thiếu hình ở {ten}'); out.append(None); continue
         big = max(o[k])[0]; giu = [i for n, i in o[k] if n >= big * .012]; y, x = np.where(lb == max(o[k])[1]); bx = (x.min() - cw * .1, x.max() + cw * .1, y.min() - ch * .1, y.max() + ch * .1); co = {i: n for n, i in o[k]}; giu = [i for i in giu if co[i] >= big * .3 or sao_khong(im[::z, ::z], lb == i, bx)] # bỏ dấu sao, chấm rời
-        q = np.isin(lb, giu); ys, xs = np.where(q); y0, y1, x0, x1 = ys.min() * z, min(H, (ys.max() + 1) * z), xs.min() * z, min(W, (xs.max() + 1) * z); mm = np.repeat(np.repeat(q, z, 0), z, 1)[:H, :W]; mm = np.pad(mm, ((0, H - mm.shape[0]), (0, W - mm.shape[1]))) & m
+        q = np.isin(lb, giu); ys, xs = np.where(q)
+        for i in np.unique(lo[ys.min():ys.max() + 1, xs.min():xs.max() + 1]): # lòng trắng mắt, răng: lỗ nhỏ trên đầu, quanh nó là da mặt; khe giữa giáo và người thì quanh là giáp, vải
+            if i and 5 < ls[i] < 330 * (W / z / 1400) ** 2 and np.where(lo == i)[0].mean() < ys.min() + (ys.max() - ys.min()) * .44 and la_mat(im[::z, ::z], lo == i): v = lo == i; m |= np.pad(np.repeat(np.repeat(S.dil(v, 1), z, 0), z, 1), ((0, max(0, H - v.shape[0] * z)), (0, max(0, W - v.shape[1] * z))))[:H, :W]; q = q | v
+        ys, xs = np.where(q); y0, y1, x0, x1 = ys.min() * z, min(H, (ys.max() + 1) * z), xs.min() * z, min(W, (xs.max() + 1) * z); mm = np.repeat(np.repeat(q, z, 0), z, 1)[:H, :W]; mm = np.pad(mm, ((0, H - mm.shape[0]), (0, W - mm.shape[1]))) & m
         vien = (x0 < W * .004) + (x1 > W * .996) + (y0 < H * .004) + (y1 > H * .996)
         if vien: loi.append(f'hình ở {ten} bị cắt mép ảnh')
         out.append((im[y0:y1, x0:x1], mm[y0:y1, x0:x1], x0, y0))
     return out, loi, nen
+def la_mat(im, v): # phần da trong vành rộng quanh lỗ
+    y, x = np.where(v); a, b = max(0, y.min() - 14), max(0, x.min() - 14); q = v[a:y.max() + 15, b:x.max() + 15]; c = im[a:y.max() + 15, b:x.max() + 15]; r = S.dil(q, 11) & ~S.dil(q, 3); h, s, l = S.hsv(c); return ((h > 10) & (h < 42) & (s > .12) & (s < .6) & (l > .7) & (c.min(2) < 244))[r].mean() > .3
 def sao_khong(im, q, bx): # giữ khối rời nếu nó nằm sát thân và không phải chấm sáng nhạt như dấu sao
     y, x = np.where(q); cx, cy = x.mean(), y.mean(); c = im[q].mean(0); nhat = c.min() > 170 and c.max() - c.min() < 40; return bx[0] <= cx <= bx[1] and bx[2] <= cy <= bx[3] and not (nhat and len(x) < 900)
 def thu_nho(c, t):
@@ -87,20 +92,33 @@ def quai(k, im, thu):
             if hd: xem(k, fr)
         else: ghi(k, fr, hd, org)
     return loi, True
+def ghi_npc(xong): p = f'{ROOT}/assets/sprites/npc.json'; json.dump(sorted({*(json.load(open(p)) if os.path.exists(p) else []), *xong}), open(p, 'w'))
+def dung_npc(ten, c, thu): # c: đứng, đứng nhún, lúc nói
+    key = 'npc_' + ten; W, H, org = 170, 150, (80, 124)
+    for hd in (True, False):
+        z = 1.5 if hd else 1; t = 76 / c[0][1].shape[0] * z; v = [thu_nho(q, t) for q in c]; fr = []
+        for an, seq in (('idle', '0 0 0 0 0 0 0 1'), ('noi', '2 0 2 2')):
+            for n, o in enumerate(seq.split()): q = v[int(o)]; fr.append((an, n, dat(q, round(org[0] * z - q.shape[1] / 2), round(org[1] * z + z - q.shape[0]), round(W * z), round(H * z))))
+        if thu: hd and xem(key, fr)
+        else: ghi(key, fr, hd, org)
 def npc(k, im, thu):
     C, loi, _ = o_luoi(im, 4, 3); xong = []
     if any(c is None for c in C): return loi, None
-    for i, ten in enumerate(NPC[k]):
-        c = [C[i], C[4 + i], C[8 + i]]; key = 'npc_' + ten; W, H, org = 170, 150, (80, 124)
-        for hd in (True, False):
-            z = 1.5 if hd else 1; t = 76 / c[0][1].shape[0] * z; v = [thu_nho(q, t) for q in c]; fr = []
-            for an, seq in (('idle', '0 0 0 0 0 0 0 1'), ('noi', '2 0 2 2')):
-                for n, o in enumerate(seq.split()): q = v[int(o)]; fr.append((an, n, dat(q, round(org[0] * z - q.shape[1] / 2), round(org[1] * z + z - q.shape[0]), round(W * z), round(H * z))))
-            if thu: hd and xem(key, fr)
-            else: ghi(key, fr, hd, org)
-        xong.append(ten)
-    if not thu: p = f'{ROOT}/assets/sprites/npc.json'; json.dump(sorted({*(json.load(open(p)) if os.path.exists(p) else []), *xong}), open(p, 'w'))
+    for i, ten in enumerate(NPC[k]): dung_npc(ten, [C[i], C[4 + i], C[8 + i]], thu); xong.append(ten)
+    if not thu: ghi_npc(xong)
     return loi, True
+NGUOI = {'gacai': ('camve', (0, 1, 6)), 'thap': ('daokhach', (0, 1, 6)), 'ren': ('thophi', (0, 1, 6))} # người trong trấn chưa có ảnh riêng: lấy từ ảnh quái của chủ dự án, đổi màu áo
+def nguoi(thu):
+    R = lambda o, m, cs, a, b: o.__setitem__(m, S.ramp(np.clip((o[m] @ np.array([.3, .59, .11]) / 255 - a) / (b - a), 0, 1), cs)); xong = []
+    for ten, (k, I) in NGUOI.items():
+        if any(os.path.exists(f'{GOC}/{q}.webp') for q in NPC if ten in NPC[q]): continue
+        im = bo_sao(np.asarray(Image.open(f'{GOC}/{k}.webp').convert('RGB'))); h, s, v = S.hsv(im); o = im.astype(float); nen = im.min(2) > 246
+        if k == 'camve': R(o, ~nen & ((h > 342) | (h < 14)) & (s > .46) & (v > .16), ['#0c1834', '#1c3c70', '#2f62a8', '#5c94d8', '#a8ccf4'], .08, .5)
+        if k == 'daokhach': R(o, ~nen & (h > 290) & (h < 352) & (s > .12), ['#0a0a14', '#1a1c2c', '#2c3048', '#4a5070', '#7c84a4'], .1, .46); R(o, ~nen & (h > 31) & (h < 52) & (s > .3) & (v > .3), ['#120c0a', '#3a2620', '#64443a', '#8e6a58', '#bc9a80'], .2, .84)
+        if k == 'thophi': R(o, ~nen & ((h > 344) | (h < 10)) & (s > .42) & (v > .2), ['#0e1a24', '#24404e', '#3c6a78', '#6898a0', '#a8ccd0'], .1, .46)
+        C, _, _ = o_luoi(np.clip(o, 0, 255).astype(np.uint8), 4, 3); dung_npc(ten, [C[i] for i in I], thu); xong.append(ten)
+    if not thu: ghi_npc(xong)
+    return xong
 def trangbi(k, im, thu):
     C, loi, _ = o_luoi(im, 5, 2); os.makedirs(XEM if thu else DO, exist_ok=True); n = 0
     for i, c in enumerate(C):
@@ -108,6 +126,7 @@ def trangbi(k, im, thu):
         ten = TB[k][i // 5].format(i % 5 + 1); rgb, m, *_ = c
         if ten.startswith('canh_'): w = m.shape[1] // 2; rgb, m = rgb[:, :w], m[:, :w]; ys, xs = np.where(m); rgb, m = rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1] # một đôi vẽ cân: lấy cánh trái, game tự lật
         Image.fromarray(np.dstack([rgb, m * np.uint8(255)])).save(f'{XEM if thu else DO}/{ten}.png'); n += 1
+        if not thu: p = f'{DO}/neo.json'; J = json.load(open(p)) if os.path.exists(p) else {}; J[ten] = None; json.dump(J, open(p, 'w'), indent=0) # ảnh riêng: không dùng điểm neo của hình cắt tạm
     return loi, n > 0
 def xem(k, fr):
     os.makedirs(XEM, exist_ok=True); w, h = fr[0][2].shape[1::-1]; o = Image.new('RGB', (w * 8, h * ((len(fr) + 7) // 8)), (86, 98, 112))
@@ -127,6 +146,7 @@ def nhuom(k):
 def sua(k, loi): # câu lệnh nhắn lại cho banana theo ô hỏng
     o = sorted({tuple(map(int, m)) for m in re.findall(r'hàng (\d), cột (\d)', ' '.join(loi))}); return 'Keep everything else identical. Only redraw ' + ', '.join(f'cell (row {h}, column {c})' for h, c in o) + ': one complete figure, centred in its own cell with clear empty space around it, same character, same size, feet on the same baseline as its row.' if o else 'Create the image again: every cell must hold exactly one complete figure of the same size, nothing touching its neighbour.'
 def main(A):
+    if A[0] == 'nguoi': print(nguoi('--thu' in A)); return # người trong trấn từ ảnh quái
     if A[0] == 'nhuom': # python3 -B tools/nhapanh.py nhuom tuyetlang bangtang [--thu]
         for k in A[1:]: k.startswith('--') or print(k, *quai(k, nhuom(k), '--thu' in A))
         return
