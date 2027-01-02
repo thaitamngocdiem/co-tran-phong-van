@@ -136,9 +136,9 @@ function layout(seed, w, o = {}) {
 }
 const arena = (plats, w = 1060) => ({ w, ground: [[0, w, 0]], plats });
 const maps = {
-  town: { name: 'Phế Trấn', far: 'town_far', mid: 'town_mid', tile: 'town', light: '#6b5a50', dust: '#c9b79a', duel: arena([[180, -84, 160], [720, -84, 160], [450, -160, 160]]) },
+  town: { name: 'Phế Trấn', far: 'town_canh', mid: 'town_vat', tile: 'town', light: '#6b5a50', dust: '#c9b79a', duel: arena([[180, -84, 160], [720, -84, 160], [450, -160, 160]]) },
   cave: { name: 'Thạch Động Thiên Phật', far: 'cave_far', mid: 'cave_mid', tile: 'cave', light: '#4a342b', dust: '#ff9a4a', duel: arena([[140, -84, 128], [792, -84, 128], [370, -112, 128], [562, -112, 128]]) },
-  oasis: { name: 'Cổ Tháp Ốc Đảo', far: 'oasis_far', mid: 'oasis_mid', tile: 'oasis', light: '#c9a878', dust: '#f0dcb0', duel: arena([[430, -88, 200], [200, -164, 128], [732, -164, 128]]) },
+  oasis: { name: 'Cổ Tháp Ốc Đảo', far: 'oasis_canh', mid: 'oasis_vat', tile: 'oasis', light: '#c9a878', dust: '#f0dcb0', duel: arena([[430, -88, 200], [200, -164, 128], [732, -164, 128]]) },
   balang: { name: 'Ba Lăng Huyện', far: 'balang_canh', mid: 'balang_vat', tile: 'balang', light: '#b8c89a', dust: '#ffd0e0', duel: arena([[170, -84, 160], [730, -84, 160], [450, -156, 160]]) },
   truongbach: { name: 'Trường Bạch Sơn', far: 'truongbach_canh', mid: 'truongbach_vat', tile: 'truongbach', light: '#b0c4d4', dust: '#ffffff', duel: arena([[120, -84, 160], [450, -92, 160], [780, -84, 160], [290, -164, 128], [642, -164, 128]]) },
   congthanh: { name: 'Biện Kinh', far: 'congthanh_canh', mid: 'congthanh_vat', tile: 'congthanh', light: '#6a5a4c', dust: '#ffb070', rieng: 'congthanh', duel: arena([[180, -84, 160], [720, -84, 160]]) },

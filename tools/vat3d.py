@@ -6,6 +6,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canh import CANH, NEN, fill, poly, unstar
 from sheetlib import label
+import tranhcanh as T
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = f'{ROOT}/assets/hd'
 la_truc = lambda r, g, b, l: ~((g - b > 24) & (g > r - 6) | (l < 92) & (g > b + 4))
 VAT = {'balang': {
@@ -82,14 +83,10 @@ def xa_mem(a, line, y0, y1, k=1.):
 def bake2(n):
     """Phế Trấn, Thạch Động, Ốc Đảo, đại điện từ tranh gốc nét; Trường Bạch, Công Thành dùng vật đã tách ở assets/bg"""
     B = json.load(open(f'{ROOT}/assets/bg/bg.json')); den = den_long()
-    if n in CU:
-        a = raw(n + '_mid.webp'); old = np.asarray(Image.open(f'{ROOT}/assets/bg/{n}_mid.png').convert('RGBA')); L = []
-        for k, (dx, dy) in CU[n].items():
-            x, y, w, h = B[n + '_mid'][k]; t, b = CAT.get(k, (0, h)); m = to(old[y + t:y + b, x:x + w, 3] > 128, 2) > .5; X, Y = dx * 2, (dy + t) * 2; c = a[Y:Y + m.shape[0], X:X + m.shape[1]]; m = m[:c.shape[0], :c.shape[1]]; L.append((k, vien(c, m)))
-        f = raw(n + '_far.webp'); z = f.shape[1] / 770
-        if n == 'cave': xa = np.dstack([f, np.full(f.shape[:2], 255.)])[:, :]
-        else: P, t, b = XA2[n]; line = np.interp(np.arange(f.shape[1]) / z, *zip(*P)) * z; xa = xa_mem(f, line, int(t * z), int(b * z))
-        return ghi(n, L + den, xa, 1536)
+    if n in T.VAT: # tranh 21:9 của chủ dự án
+        L = []
+        for k, D in T.VAT[n].items(): c, m = T.thu(T.cat(n, k)[0], D.get('k', .66)); L.append((k, vien(c, m)))
+        return ghi(n, L + den, T.lop_xa(n, T.che_cua(n), .5) if n in T.XA else None, 2048)
     if n == 'hall':
         f = raw('hall_far.webp'); z = f.shape[1] / 770; L = []
         for k, P in HALL.items(): P = np.array(P) * z; x0, y0 = P.min(0).astype(int); x1, y1 = np.ceil(P.max(0)).astype(int); m = poly([(px - x0, py - y0) for px, py in P], (y1 - y0, x1 - x0)) > .5; L.append((k, vien(f[y0:y1, x0:x1], m)))

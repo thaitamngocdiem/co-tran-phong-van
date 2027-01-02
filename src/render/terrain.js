@@ -6,9 +6,9 @@ import { rng } from '../combat/world.js';
 import { Canh } from './canh.js';
 const CW = 512, TOP = -330, BOT = 170; const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const LOOK = {
-  town: { fog: '150,136,124', top: '#786c64', deco: ['co_town0', 'co_town1', 'co_town2', 'co_town0', 'co_town1', 'da_town0', 'da_town1', 'da_town2', 'so'], vig: '20,10,6' },
+  town: { fog: '196,140,96', top: '#786c64', fogA: .22, vat: [['cay', 2], ['cay2', 2], ['gieng', 1], ['rao', 2], ['quan', 1], ['thung', 1]], thua: [150, 330], deco: ['co_town0', 'co_town1', 'co_town2', 'co_town0', 'co_town1', 'da_town0', 'da_town1', 'da_town2', 'so'], vig: '20,10,6' },
   cave: { fog: '60,40,32', top: '#1a0e0a', deco: ['co_cave0', 'co_cave1', 'da_cave0', 'da_cave1', 'da_cave2', 'da_cave1', 'so', 'chum'], vig: '10,4,2' },
-  oasis: { fog: '214,190,148', top: '#cdb68f', deco: ['co_oasis0', 'co_oasis1', 'co_oasis2', 'co_oasis0', 'co_oasis1', 'da_oasis0', 'da_oasis2', 'chum'], vig: '50,28,10' },
+  oasis: { fog: '236,200,146', top: '#cdb68f', fogA: .16, vat: [['co', 2], ['co2', 2], ['leuxanh', 1], ['denda', 1], ['lau', 2], ['mang', 1], ['lu', 1], ['da', 2]], thua: [130, 320], deco: ['co_oasis0', 'co_oasis1', 'co_oasis2', 'co_oasis0', 'co_oasis1', 'da_oasis0', 'da_oasis2', 'chum'], vig: '50,28,10' },
   balang: { fog: '222,232,204', top: '#cfe3df', fogA: .2, deco: ['hoa0', 'hoa1', 'hoa2', 'co_balang0', 'co_balang1', 'co_balang2', 'hoa0', 'da_balang0', 'da_balang2'], vig: '30,44,20', vigA: .24, vat: [['lieu', 3], ['lieu2', 3], ['dao', 4], ['dinh', 1], ['bang', 1], ['gieng', 1], ['guong', 1.4]], thua: [90, 300] },
   truongbach: { fog: '222,234,244', top: '#a8bccc', fogA: .3, deco: ['tuyet0', 'tuyet1', 'tuyet0', 'canhkho0', 'canhkho1', 'da_truongbach0', 'da_truongbach1', 'tuyet1'], vig: '14,26,46', vigA: .36, vat: [['thong', 5], ['thapcanh', 1], ['lolua', 1.6], ['coc', 2]], thua: [110, 320] },
   congthanh: { fog: '70,54,44', top: '#4a4644', fogA: .34, deco: ['co_congthanh0', 'co_congthanh1', 'da_congthanh0', 'da_congthanh1', 'coc', 'ten', 'da_congthanh2', 'ten', 'so'], vig: '12,6,4', vigA: .5, vat: [['thapgo', 1], ['nemda', 1.6], ['xehuc', 1], ['lolua', 3]], thua: [200, 420], toi: .42 },

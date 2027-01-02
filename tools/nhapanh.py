@@ -66,7 +66,7 @@ def bo_sao(im):
 def go_sao(im, fy, fx, r):
     """dấu sao mờ ở góc dưới phải là lớp trắng có độ trong cố định (tools/sao.png đo trên nền xám): tính ngược ra màu gốc. Chỉ làm khi viền sao thật sự biến mất"""
     H, W, _ = im.shape; z = r / 54; y, x = int(H * fy), int(W * fx)
-    if r < 12 or abs(W / H - 16 / 9) > .03: return im
+    if r < 12 or min(abs(W / H - 16 / 9), abs(W / H - 7 / 3)) > .03: return im
     s = np.asarray(Image.open(f'{ROOT}/tools/sao.png').resize((r * 2, r * 2), Image.Resampling.BICUBIC)).astype(float) / 255 / 2.5; o = im.astype(float); best = None; vien = np.hypot(*np.gradient(s)) > .03 / max(z, .3)
     do = lambda q: np.abs(np.diff(q.mean(2), axis=0, append=0))[vien].mean() + np.abs(np.diff(q.mean(2), axis=1, append=0))[vien].mean()
     for dy in range(-4, 5):
