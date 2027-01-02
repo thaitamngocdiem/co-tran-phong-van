@@ -13,7 +13,7 @@
     },
     {
       "files": "sprites/ngoaitrang.webp, tuido.webp",
-      "source": "23 hình (mũ nam, vương miện, giày, áo choàng, hào quang) cắt từ ảnh quái và boss AI của chủ dự án bằng tools/catmon.py; còn lại vẽ bằng SVG trong tools/bake/ngoaitrang.js",
+      "source": "38 hình (mũ nam, vương miện, giày, áo choàng, đai, giáp chân, ngọc bội, hào quang) cắt từ ảnh quái và boss AI của chủ dự án bằng tools/catmon.py; còn lại vẽ bằng SVG trong tools/bake/ngoaitrang.js",
       "license": "Thuộc dự án"
     },
     {
