@@ -92,7 +92,7 @@ def thu_nho(c, t, cao=1):
     rgb, m, *_ = c; a = np.dstack([rgb.astype(float), m * 255.]); a[..., :3] *= a[..., 3:] / 255; w, h = max(1, round(m.shape[1] * t)), max(1, round(m.shape[0] * t * cao)); r = np.stack([np.asarray(Image.fromarray(a[..., i].astype(np.float32)).resize((w, h), Image.Resampling.BOX if t < .5 else Image.Resampling.LANCZOS)) for i in range(4)], -1); return S.harden(np.clip(r, 0, 255), soft=.45)
 def ghi(key, fr, hd, org):
     S.HD = 1.5 if hd else 1; S.OUT = f'{ROOT}/assets/' + ('hd' if hd else 'sprites'); S.pack(key, fr, org)
-def dat(im, x, y, W, H): o = np.zeros((H, W, 4), np.uint8); h, w = im.shape[:2]; X, Y = max(0, x), max(0, y); o[Y:y + h, X:x + w] = im[Y - y:Y - y + min(h, H - y), X - x:X - x + min(w, W - x)]; return o
+def dat(im, x, y, W, H): o = np.zeros((H, W, 4), np.uint8); h, w = im.shape[:2]; X, Y = max(0, x), max(0, y); o[Y:y + h, X:x + w] = im[Y - y:min(h, H - y), X - x:min(w, W - x)]; return o
 def quai(k, im, thu):
     boss = k in BOSS; A = RIENG.get(k, AB if boss else AQ); C, loi, _ = o_luoi(im, 4, 3); cu = json.load(open(f'{ROOT}/assets/sprites/{k}.json'))
     if any(c is None for c in C): return loi, None
@@ -125,25 +125,28 @@ def dung_npc(ten, c, thu, cao=None, di=False): # c: đứng, đứng nhún, lúc
             for n, o in enumerate(seq.split()): q = v[o]; fr.append((an, n, dat(q, round(org[0] * z - q.shape[1] / 2), round(org[1] * z + z - q.shape[0]), round(W * z), round(H * z))))
         if thu: hd and xem(key, fr)
         else: ghi(key, fr, hd, org)
+TRANG = {'gacai': (.8, .5, 1, .7), 'lam': (.5, .2, .9, .3), 'cout': (.48, .3, .66, .38), 'su': (.45, .48, .65, .58), 'batu': (.4, .36, .56, .5)} # chỗ trắng thật (mắt, răng, khăn, đèn) tính theo khung hình: trái, trên, phải, dưới
+def duc_khe(ten, c, nen):
+    """nền trắng kẹt trong khe tay, vòng tóc, quai ấm: đục hết, trừ chỗ trắng thật ghi ở TRANG"""
+    rgb, m, x0, y0 = c; h, w = m.shape; d = np.abs(rgb.astype(int) - nen).max(2); lo, sz = label((d <= 20) & m, False); g = TRANG.get(ten, (2, 2, 2, 2)); bo = np.zeros_like(m)
+    for j in range(1, len(sz)):
+        if sz[j] < 12: continue
+        v = lo == j; y, x = np.where(v); fx, fy = x.mean() / w, y.mean() / h
+        if not (g[0] <= fx <= g[2] and g[1] <= fy <= g[3]): bo |= v
+    return rgb, m & ~bo & ~(S.dil(bo, 1) & (d < 90)), x0, y0
+def mat_nguoi(ten, c, cao):
+    """khung mặt cho hộp thoại, bản đồ trấn: cắt thẳng từ ảnh gốc nên nét hơn hình trong trấn"""
+    rgb, m, *_ = c; m = m & ~(S.dil(~m, 2) & (rgb.min(2) > 120)); h, w = m.shape; a = round(cao * .6); cx = np.where(m[round(h * .12):round(h * .36)])[1]; cx = round((np.percentile(cx, 4) + np.percentile(cx, 96)) / 2); q = np.dstack([rgb, m * np.uint8(255)]); o = Image.fromarray(dat(q, a // 2 - cx, round(a * .05), a, a)); al = np.asarray(o.getchannel('A').resize((a * 4, a * 4), Image.Resampling.BICUBIC).resize((a, a), Image.Resampling.BOX)); o.putalpha(Image.fromarray(al)); os.makedirs(f'{ROOT}/assets/sprites/mat', exist_ok=True); o.save(f'{ROOT}/assets/sprites/mat/{ten}.webp', quality=92, method=6)
 def npc(k, im, thu):
-    C, loi, _ = o_luoi(im, 4, 3); xong = []
+    C, loi, nen = o_luoi(im, 4, 3); xong = []
     if any(c is None for c in C): return loi, None
+    C = [duc_khe(NPC[k][i % 4], c, nen) for i, c in enumerate(C)]
     cao = float(np.median([C[i][1].shape[0] for i in range(4)]))
-    for i, ten in enumerate(NPC[k]): dung_npc(ten, [C[i], C[4 + i], C[8 + i]], thu, cao, k.startswith('dan')); xong.append(ten)
+    for i, ten in enumerate(NPC[k]):
+        if not thu and not k.startswith('dan'): mat_nguoi(ten, C[i], cao)
+        dung_npc(ten, [C[i], C[4 + i], C[8 + i]], thu, cao, k.startswith('dan')); xong.append(ten)
     if not thu: ghi_npc(xong)
     return loi, True
-NGUOI = {'gacai': ('camve', (0, 1, 6)), 'thap': ('daokhach', (0, 1, 6)), 'ren': ('thophi', (0, 1, 6))} # người trong trấn chưa có ảnh riêng: lấy từ ảnh quái của chủ dự án, đổi màu áo
-def nguoi(thu):
-    R = lambda o, m, cs, a, b: o.__setitem__(m, S.ramp(np.clip((o[m] @ np.array([.3, .59, .11]) / 255 - a) / (b - a), 0, 1), cs)); xong = []
-    for ten, (k, I) in NGUOI.items():
-        if any(os.path.exists(f'{GOC}/{q}.webp') for q in NPC if ten in NPC[q]): continue
-        im = bo_sao(np.asarray(Image.open(f'{GOC}/{k}.webp').convert('RGB'))); h, s, v = S.hsv(im); o = im.astype(float); nen = im.min(2) > 246
-        if k == 'camve': R(o, ~nen & ((h > 342) | (h < 14)) & (s > .46) & (v > .16), ['#0c1834', '#1c3c70', '#2f62a8', '#5c94d8', '#a8ccf4'], .08, .5)
-        if k == 'daokhach': R(o, ~nen & (h > 290) & (h < 352) & (s > .12), ['#0a0a14', '#1a1c2c', '#2c3048', '#4a5070', '#7c84a4'], .1, .46); R(o, ~nen & (h > 31) & (h < 52) & (s > .3) & (v > .3), ['#120c0a', '#3a2620', '#64443a', '#8e6a58', '#bc9a80'], .2, .84)
-        if k == 'thophi': R(o, ~nen & ((h > 344) | (h < 10)) & (s > .42) & (v > .2), ['#0e1a24', '#24404e', '#3c6a78', '#6898a0', '#a8ccd0'], .1, .46)
-        C, _, _ = o_luoi(np.clip(o, 0, 255).astype(np.uint8), 4, 3); dung_npc(ten, [C[i] for i in I], thu); xong.append(ten)
-    if not thu: ghi_npc(xong)
-    return xong
 def trangbi(k, im, thu):
     C, loi, _ = o_luoi(im, 5, 2); os.makedirs(XEM if thu else DO, exist_ok=True); n = 0
     for i, c in enumerate(C):
@@ -159,7 +162,6 @@ def xem(k, fr):
 def sua(k, loi): # câu lệnh nhắn lại cho banana theo ô hỏng
     o = sorted({tuple(map(int, m)) for m in re.findall(r'hàng (\d), cột (\d)', ' '.join(loi))}); return 'Keep everything else identical. Only redraw ' + ', '.join(f'cell (row {h}, column {c})' for h, c in o) + ': one complete figure, centred in its own cell with clear empty space around it, same character, same size, feet on the same baseline as its row.' if o else 'Create the image again: every cell must hold exactly one complete figure of the same size, nothing touching its neighbour.'
 def main(A):
-    if A[0] == 'nguoi': print(nguoi('--thu' in A)); return # người trong trấn từ ảnh quái
     thu = '--thu' in A; A = [a for a in A if not a.startswith('--')]; do = False
     for f in A:
         k = re.sub(r'[ _]*\(\d+\)$', '', os.path.splitext(os.path.basename(f))[0].strip().lower()); k = k.replace('_', '-') if k.replace('_', '-') in (*NPC, *TB) else k; im = np.asarray(Image.open(f).convert('RGB')); im, goc = bo_sao(im), im

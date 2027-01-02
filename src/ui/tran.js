@@ -9,7 +9,7 @@ import { mainQuest, mainDone, waiting } from '../core/quests.js';
 import { NPC, npcOf } from '../modes/tran.js';
 import { meta } from '../core/assets.js';
 import { show, back, esc, fmt, toast, unlocked, NAV, ACT, S, G } from './screens.js';
-const mat = N => meta.npc?.includes(N.id) ? `<canvas data-nguoi="npc_${N.id}"></canvas>` : `<canvas data-face="${N.sect}" data-look="${N.look.ao}:${N.look.vk}:${N.look.nu ? 'nu' : ''}:${N.look.mu || 0}:${N.look.khoac || 0}"></canvas>`;
+const mat = N => meta.npc?.includes(N.id) ? `<img class="mat" src="assets/sprites/mat/${N.id}.webp" alt="">` : `<canvas data-face="${N.sect}" data-look="${N.look.ao}:${N.look.vk}:${N.look.nu ? 'nu' : ''}:${N.look.mu || 0}:${N.look.khoac || 0}"></canvas>`;
 /** tin ngắn của từng người: đang có gì cho bạn. [chữ, số huy hiệu, bị khoá] */
 export function tin(N) {
   const c = char(); switch (N.man) {
