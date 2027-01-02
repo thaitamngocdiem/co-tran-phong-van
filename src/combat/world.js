@@ -6,6 +6,8 @@ export const DT = 1 / 60;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const k0 = k => k[0] === 'a'; // đòn đánh thường
+/** chuỗi đánh thường của phái dài mấy đòn (a1, a2, ...) */
+export const soDon = M => { let n = 1; while (M['a' + (n + 1)]) n++; return n; };
 const KEYS = ['jump', 'atk', 's1', 's2', 's3', 's4', 'dash', 'mount', 'drop'];
 let uid = 1;
 
@@ -74,7 +76,7 @@ export class World {
     if (a.mountT > 0) { a.mountT -= DT; if (a.mountT <= 0) { a.riding = true; this.emit('ride', { x: a.x, y: a.y }); } this.physics(a, 0); return; }
     if (this.peek(a, 'dash') && !(a.cd.dash > 0) && this.take(a, 'dash')) return this.startDash(a);
     if (this.mode?.peace) { /* trong trấn không rút binh khí */ } else for (const k of ['s4', 's3', 's2', 's1']) if (this.peek(a, k) && this.ready(a, k) && this.take(a, k)) { a.riding = false; return this.startMove(a, k); }
-    if ((c.atkHeld || this.peek(a, 'atk')) && S.moves.a1 && !this.mode?.peace) { this.take(a, 'atk'); if (a.riding) return this.startMove(a, 'ra'); a.combo = a.combo % 3 + 1; return this.startMove(a, 'a' + a.combo); }
+    if ((c.atkHeld || this.peek(a, 'atk')) && S.moves.a1 && !this.mode?.peace) { this.take(a, 'atk'); if (a.riding) return this.startMove(a, 'ra'); a.combo = a.combo % soDon(S.moves) + 1; return this.startMove(a, 'a' + a.combo); }
     if (a.act) return;
     if (this.peek(a, 'mount') && a.ground && this.take(a, 'mount')) { if (a.riding) { a.riding = false; this.emit('ride', { x: a.x, y: a.y, off: 1 }); } else if (a.cd.mount > 0) { if (a.me) this.emit('text', { x: a.x, y: a.y - a.h, s: 'Ngựa chưa quay lại', c: '#e8d2a8' }); } else a.mountT = this.R.mountTime; }
     // nhảy: trễ mép, nhớ phím, nhảy lần hai
@@ -89,10 +91,10 @@ export class World {
     a.moveT = Math.abs(c.mx || 0) > .1 ? a.moveT + DT : 0;
     this.physics(a, clamp(c.mx || 0, -1, 1) * stat(a, 'speed'));
   }
-  canCancel(a, act) { const m = act.m; if (act.k === 'dash') return act.t > act.dur * .85; if (act.k === 'ra') return act.t > m.hits[0] + .16; if (act.k[0] === 'a') { const last = m.hits[m.hits.length - 1]; return act.t > last + .09 ; } return act.t >= act.dur; }
+  canCancel(a, act) { const m = act.m; if (act.k === 'dash') return act.t > act.dur * .85; if (act.k === 'ra') return act.t > m.hits[0] + .16; if (act.k[0] === 'a') { const last = m.hits[m.hits.length - 1]; return act.t > last + (m.lien || .09); } return act.t >= act.dur; }
   /** thông số chiêu sau khi áp nhánh kỹ năng; 'ra' là đòn đánh trên ngựa suy ra từ ba đòn thường */
   move(a, k) {
-    const M = DATA.sects[a.sect].moves, R = this.R; if (k === 'ra') { const m = M.a1, n = ['a1', 'a2', 'a3'].reduce((s, q) => s + M[q].mul * (M[q].shots || 1), 0) / 3, o = { ...m, name: 'Kỵ kích', mul: n * R.rideAtk, dur: .44, hits: [.16], step: 0, ride: 1, fx: m.fx || '' }; if (m.box) o.box = [m.box[0] + 10, -4, m.box[2] * R.rideReach, 104]; if (m.shots) o.shotLife = m.shotLife * R.rideReach; return o; }
+    const D = DATA.sects[a.sect], M = D.moves, R = this.R; if (k === 'ra') { const m = M.a1, N = soDon(M); let n = 0; for (let i = 1; i <= N; i++) n += M['a' + i].mul * (M['a' + i].shots || 1) / N; n *= D.ngua || 1; const o = { ...m, name: 'Kỵ kích', mul: n * R.rideAtk, dur: .44, hits: [.16], step: 0, ride: 1, fx: m.fx || '' }; if (m.box) o.box = [m.box[0] + 10, -4, m.box[2] * R.rideReach, 104]; if (m.shots) o.shotLife = m.shotLife * R.rideReach; return o; }
     const m = M[k], t = a.tal; if (!m || !t || k[0] !== 's') return m; let o = m; for (let i = 0; i < 2; i++) { const p = t[k + i], e = p == null ? null : DATA.talents[a.sect]?.[k]?.[i]?.[p]?.eff; if (!e) continue; if (o === m) o = { ...m }; for (const q in e) { const f = q.slice(2), v = e[q]; if (q[0] === 'x') o[f] = Array.isArray(o[f]) ? [o[f][0] * v, o[f][1], o[f][2] * v, o[f][3]] : (o[f] || 0) * v; else o[f] = (o[f] || 0) + v; } } return o;
   }
   ready(a, k) { if (a.locked?.[k]) return false; const m = this.move(a, k); if (!m) return false; if (m.rage) return a.rage >= m.rage; return !(a.cd[k] > 0); }
@@ -109,7 +111,7 @@ export class World {
   runAct(a) {
     const c = a.act, m = c.m, D = DATA.sects[a.sect]; c.t += DT;
     if (c.k === 'dash') { a.vx = c.dir * this.R.dashSpeed * (c.t < c.dur * .7 ? 1 : .55); a.vy = 0; this.physics(a, null, true); if (c.t >= c.dur) { a.act = null; a.vx *= .4; } return; }
-    const hit = (box, mul, o = {}) => this.boxHit(a, box, mul * c.mul, { kb: m.kb, lift: m.lift, stun: m.stun, status: m.status, statusT: m.statusT, dot: m.dot, stack: m.stack, heavy: m.heavy, ...o });
+    const hit = (box, mul, o = {}) => this.boxHit(a, box, mul * c.mul, { kb: m.kb, lift: m.lift, stun: m.stun, status: m.status, statusT: m.statusT, dot: m.dot, stack: m.stack, heavy: m.heavy, no: k0(c.k) ? D.noThuong : 1, stunPk: m.stunPk, ...o });
     let float = false;
     if (m.dash) { // lao xuyên
       const half = m.back && c.t > c.dur * .64; if (half && !c.turn) { c.turn = 1; c.seen.clear(); a.face *= -1; this.emit('swing', { a, k: c.k, x: a.x, y: a.y, fx: m.fx }); }
@@ -143,13 +145,16 @@ export class World {
   }
   /** có địch ngay trước mặt trong tầm r không */
   facing(a, r) { return this.actors.some(t => t.team !== a.team && !t.dead && Math.abs(t.y - a.y) < 90 && (t.x - a.x) * a.face > -10 && Math.abs(t.x - a.x) < r); }
-  /** phân thân: bóng đứng lệch, đánh theo sau một nhịp ngắn. Không có thân thể nên không bị nhắm, không làm choáng */
+  /** bóng mờ nối đuôi sau lưng: bóng thứ i lặp lại đòn của chủ trễ thêm một nhịp và bám theo chủ. Không có thân thể nên không bị nhắm, không làm choáng */
   clones(a, c, m) {
-    const L = a.clones ||= [], n = Math.min(m.clone, this.R.cloneMax); while (L.length + n > this.R.cloneMax) L.shift();
-    const B = m.box, near = [-44, -86]; for (let i = 0; i < n; i++) { const back = i === 2, off = back ? B[2] + 26 : near[i], x = this.clampX(a, a.x + a.face * off); L.push({ k: c.k, m, mul: c.mul, face: back ? -a.face : a.face, x, y: this.floorBelow(x, a.y - 8), box: [B[0], B[1], B[2] + (back ? 10 : -off), B[3]], t: -(.07 + i * .06), dur: m.dur, hit: m.hits[0], i }); } // hai bóng sau lưng, bóng thứ ba vòng ra phía bên kia địch
+    const L = a.clones ||= [], n = Math.min(m.clone, this.R.cloneMax); for (let i = 0; i < n; i++) L.push({ k: c.k, m, mul: c.mul, i, t: -this.R.cloneTre * (i + 1), dur: m.dur, hi: 0, noi: L.some(q => q.i === i && q.t > 0), ride: a.riding });
   }
   stepClones(a) {
-    const L = a.clones; for (let i = L.length - 1; i >= 0; i--) { const q = L[i], t0 = q.t; q.t += DT; if (t0 < q.hit - .07 && q.t >= q.hit - .07) this.emit('echo', { a, x: q.x, y: q.y, face: q.face, fx: q.m.fx }); if (t0 < q.hit && q.t >= q.hit && !a.dead) this.boxHit({ ...a, x: q.x, y: q.y, face: q.face, sure: 0, stop: 0 }, q.box, q.m.mul * q.mul * (this.pvp ? this.R.cloneMul : this.R.cloneFoe), { kb: 0, lift: 0, stun: 0, src: a, ghost: 1 }); if (q.t >= q.dur || a.dead) L.splice(i, 1); }
+    const L = a.clones, f = this.pvp ? this.R.cloneMul : this.R.cloneFoe; if (a.dead) { L.length = 0; return; }
+    for (const q of L) { const t0 = q.t, H = q.m.hits; q.t += DT; if (t0 < 0 && q.t >= 0) for (const p of L) if (p !== q && p.i === q.i && p.t > q.t) p.het = 1; if (q.t < 0 || q.het) continue;
+      const xa = this.R.cloneXa * (q.i + 1), x = a.x - a.face * xa; if (t0 < H[0] - .07 && q.t >= H[0] - .07) this.emit('echo', { a, x, y: a.y, face: a.face, fx: q.m.fx, i: q.i, ride: q.ride });
+      while (q.hi < H.length && q.t >= H[q.hi]) { q.hi++; const B = q.m.box; this.boxHit({ ...a, x, sure: 0, stop: 0 }, [Math.max(0, B[0] - xa), B[1], B[2] + xa, B[3]], q.m.mul * q.mul * f, { kb: 0, lift: 0, stun: 0, src: a, ghost: 1, no: DATA.sects[a.sect]?.noThuong }); } }
+    for (let i = L.length - 1; i >= 0; i--) if (L[i].het || L[i].t >= L[i].dur) L.splice(i, 1);
   }
   /** tích nội lực (Võ Đang) */
   focus(a, n) { const M = DATA.sects[a.sect].noiMax; if (M) a.noi = Math.min(M, (a.noi || 0) + n); }
@@ -212,16 +217,17 @@ export class World {
   applyHit(src, t, o) {
     if (t.dead || t.inv > 0 || (this.cheat.god && t.me)) return false; const R = this.R;
     if (t.kind === 'decoy') { t.life = 0; return true; }
+    if (o.stunPk && t.kind === 'hero') o = { ...o, stun: o.stunPk }; /* chuỗi đòn dày: đối thủ là người thì khựng ngắn để còn lối thoát */
     const sure = !o.ghost && src.sure > this.time, chance = clamp(stat(src, 'acc') - stat(t, 'eva'), .2, 1);
     if (!sure && !o.zone && this.rnd() > chance) { if (!o.ghost) this.emit('miss', { x: t.x, y: t.y - t.h }); return true; }
     const stunned = t.stunT > 0 || t.st.choang > 0; if (!o.ghost) t.hitN = stunned ? t.hitN + 1 : Math.max(0, t.hitN); if (!stunned && t.calm > .4) t.hitN = 0;
     let el = 1; if (!this.pvp) { const b = R.elemBonus * (src.kind === 'boss' || t.kind === 'boss' ? .5 : 1); if (ELEMENTS[src.elem]?.beats === t.elem) el += b; else if (ELEMENTS[t.elem]?.beats === src.elem) el -= b; }
-    const ward = o.shot && t.kind === 'hero' ? 1 - (DATA.sects[t.sect].ward || 0) : 1; const pk = this.pvp || src.kind === 'hero' && t.kind === 'hero'; let scale = pk ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) / (this.pvp ? 1 : R.pvpHp) : 1; /* ngoài bãi máu không nhân như tỷ võ nên chia lại sát thương */ if (this.cheat.onehit && src.me) scale = 1e4;
+    const pk = this.pvp || src.kind === 'hero' && t.kind === 'hero', Dt = t.kind === 'hero' && DATA.sects[t.sect], ward = o.shot && Dt ? 1 - (Dt.ward || 0) - (pk ? Dt.wardPk || 0 : 0) : 1; let scale = pk ? R.pvpDamage * Math.max(.35, 1 - t.hitN * .06) / (this.pvp ? 1 : R.pvpHp) : 1; /* ngoài bãi máu không nhân như tỷ võ nên chia lại sát thương */ if (this.cheat.onehit && src.me) scale = 1e4;
     const heat = src.kind === 'hero' && t.st.bong > 0 ? 1 + (DATA.sects[src.sect].burn || 0) : 1, r = rollDamage({ atk: stat(src, 'atk'), mul: o.mul * heat, def: stat(t, 'def'), crit: sure ? 1 : stat(src, 'crit'), critDmg: stat(src, 'critDmg'), elem: el, scale: scale * ward, rnd: this.rnd }); if (sure) src.sure = 0;
     const gi = t.mods.length ? Math.min(.8, bonus(t, 'giam')) : 0; if (gi) r.dmg = Math.max(1, Math.round(r.dmg * (1 - gi)));
-    this.hurt(t, r.dmg, src); t.flash = .1;
+    this.hurt(t, r.dmg, src); if (!o.ghost) t.flash = .1; /* bóng mờ đánh dồn dập, không làm chớp trắng */
     this.emit('hit', { x: t.x, y: t.y - t.h * .6, top: t.y - t.h, dmg: r.dmg, crit: r.crit, elem: src.elem, a: src, t, dir: o.dir, heavy: o.heavy || r.crit, by: o.by, ghost: o.ghost });
-    if (src.kind === 'hero') { this.addRage(src, R.rageHit * (o.ghost ? .2 : o.shot ? .55 : 1)); const L = bonus(src, 'leech'); if (L > 0 && !src.dead) src.hp = Math.min(src.maxHp, src.hp + r.dmg * L); } if (t.kind === 'hero') this.addRage(t, R.rageHurt);
+    if (src.kind === 'hero') { this.addRage(src, R.rageHit * (o.no ?? 1) * (o.ghost ? .2 : o.shot ? .55 : 1)); const L = bonus(src, 'leech'); if (L > 0 && !src.dead) src.hp = Math.min(src.maxHp, src.hp + r.dmg * L); } if (t.kind === 'hero') this.addRage(t, R.rageHurt);
     if (t.dead) return true;
     const armor = t.guard > 0 || t.act?.m?.armor || t.kind === 'boss' || t.kind === 'congtrinh' || (t.weight > 2 && !o.heavy && (o.stun || 0) < .4);
     // trên ngựa: đòn nhẹ chỉ làm khựng ngựa, đòn nặng mới hất xuống

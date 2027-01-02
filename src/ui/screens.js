@@ -3,7 +3,7 @@
 import { openMaps, DATA, ELEMENTS } from '../data/registry.js';
 import { save, char, store, cfg, storeCfg, wipe, MAXLV, slotName, opened, openLv } from '../core/save.js';
 import { expNeed, stat } from '../combat/stats.js';
-import { src, img, count, frame, need, drawHeroNet, needLook } from '../core/assets.js';
+import { src, img, count, frame, need, drawHeroNet, needLook, tuThe, soKhung } from '../core/assets.js'; import { soDon } from '../combat/world.js';
 import { oMon } from '../render/scene.js';
 import { nhip } from '../render/ngoai.js';
 import { TEN } from '../core/chatluong.js';
@@ -35,8 +35,16 @@ export function show(name, html) {
   if (!view.touch) $ui.querySelector('[data-focus]')?.focus({ preventScroll: true });
 }
 const lookOf = c => { const th = c.dataset.thu && save.bag.find(x => x.u === c.dataset.thu); if (th) { const h = char(c.dataset.hero); return look({ ...h, eq: { ...h.eq, [th.s]: th } }); } const q = c.dataset.look?.split(':'); return q ? { ao: +q[0], vk: +q[1], mu: +q[3] || 0, khoac: +q[4] || 0, ...(q[2] ? { nu: 1 } : null) } : look(char(c.dataset.hero || c.dataset.face)); };
-const DEMO = ['a1', 'a2', 'a3', 's1', 's2', 's3', 's4a'];
-export function animate(dt) { for (const p of S.previews) { p.t += dt; const n = count(p.s, p.a) || 1, loop = ['idle', 'run', 's4a', 's2'].includes(p.a), fps = p.a === 'idle' ? 6 : p.a === 's4a' ? 20 : p.a === 's3' ? 7 : 12; let i = Math.floor(p.t * fps); if (p.a !== 'idle' && p.t > (loop ? .9 : n / fps + .2)) { p.a = 'idle'; p.t = 0; i = 0; } else if (p.auto && p.a === 'idle' && p.t > 1 + p.n * .25) { p.k = ((p.k ?? -1) + 1) % DEMO.length; p.a = DEMO[p.k]; p.t = 0; i = 0; } const g = p.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 276, 213); g.setTransform(1.5, 0, 0, 1.5, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0503a0'; g.fillRect(55, 133, 54, 3); g.fillRect(61, 132, 42, 5); p.v ||= { vx: 0, vy: 0, face: 1, ground: true }; p.v.vx = p.a === 'run' ? 260 : p.a[0] === 'a' ? 90 : 0; p.v.ground = p.a !== 's4a'; drawHeroNet(g, p.s, p.L, p.a, loop || p.a === 'idle' ? i % (count(p.s, p.a) || 1) : Math.min((count(p.s, p.a) || 1) - 1, i), 82, 135, nhip(p.v, p.tt = (p.tt || 0) + dt)); } }
+const demo = s => [...Array(soDon(DATA.sects[s].moves))].map((_, i) => 'a' + (i + 1)).concat('s1', 's2', 's3', 's4a');
+export function animate(dt) {
+  for (const p of S.previews) {
+    p.t += dt; let m = DATA.sects[p.s]?.moves[p.a], n = soKhung(p.s, m, p.a); const loop = ['idle', 'run', 's4a', 's2'].includes(p.a), fps = p.a === 'idle' ? 6 : p.a === 's4a' ? 20 : p.a === 's3' ? 7 : m?.lien ? 20 : 12; let i = Math.floor(p.t * fps);
+    if (p.a !== 'idle' && p.t > (loop ? .9 : n / fps + (m?.lien ? 0 : .2))) { const ke = m?.lien && 'a' + (+p.a[1] + 1); if (ke && DATA.sects[p.s].moves[ke]) { p.a = ke; p.k++; } else p.a = 'idle'; p.t = 0; i = 0; } /* đòn có `lien` thì nối thẳng sang đòn sau như khi đánh thật */
+    else if (p.auto && p.a === 'idle' && p.t > 1 + p.n * .25) { const L = demo(p.s); p.k = ((p.k ?? -1) + 1) % L.length; p.a = L[p.k]; p.t = 0; i = 0; }
+    m = DATA.sects[p.s]?.moves[p.a]; n = soKhung(p.s, m, p.a); const g = p.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 276, 213); g.setTransform(1.5, 0, 0, 1.5, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0503a0'; g.fillRect(55, 133, 54, 3); g.fillRect(61, 132, 42, 5);
+    p.v ||= { vx: 0, vy: 0, face: 1, ground: true }; p.v.vx = p.a === 'run' ? 260 : p.a[0] === 'a' ? 90 : 0; p.v.ground = p.a !== 's4a'; const f = loop || p.a === 'idle' ? i % n : Math.min(n - 1, i), [an, o] = m?.tuthe ? tuThe(p.s, m, p.a, (f + .01) / n) : [p.a, f]; drawHeroNet(g, p.s, p.L, an, o, 82, 135, nhip(p.v, p.tt = (p.tt || 0) + dt));
+  }
+}
 
 export const unlocked = id => { const ks = Object.keys(DATA.stages), i = ks.indexOf(id); return i <= 0 || G.cheat.unlock || (save.stars[ks[i - 1]] || 0) > 0; };
 export const nextStage = id => { const ks = Object.keys(DATA.stages); return ks[ks.indexOf(id) + 1] || null; };

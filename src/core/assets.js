@@ -41,4 +41,9 @@ export function bounds(p) { const L = p[3] ? layers(p[0], p[3]) : [p[0]]; let a 
 /** ghép các lớp của một dáng lên giấy nháp, tuỳ chọn in thành bóng một màu (chớp trắng, băng). Chỉ đụng vùng b cho nhẹ máy */
 let pad = null; export function stamp(color, draw, b) { if (!pad || pad.width < b[2] || pad.height < b[3]) { const o = pad; pad = document.createElement('canvas'); pad.width = Math.max(200, b[2], o?.width || 0); pad.height = Math.max(180, b[3], o?.height || 0); } const g = pad.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, b[2], b[3]); g.imageSmoothingEnabled = false; draw(g, -b[0], -b[1]); if (color) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, b[2], b[3]); } return pad; }
 export function frame(k, anim, i) { const a = meta[k]?.[anim]; return a ? a[Math.max(0, Math.min(a.length - 1, i | 0))] : null; }
+const MUON = {};
+/** khung hình của một chiêu ở tiến độ p (0..1): chiêu có `tuthe` thì mượn tư thế, là tên một bộ ('a3') hoặc dãy khung ('a1.3 a3.0'); trả về [bộ, khung] */
+export function tuThe(s, m, k, p) { const t = m?.tuthe; if (t && t.includes('.')) { const L = MUON[t] ||= t.split(' ').map(q => { const [a, i] = q.split('.'); return [a, +i || 0]; }); return L[Math.max(0, Math.min(L.length - 1, Math.floor(p * L.length)))]; } const a = t || k, n = count(s, a); return [a, Math.max(0, Math.min(n - 1, Math.floor(p * n)))]; }
+/** chiêu này có mấy khung hình */
+export const soKhung = (s, m, k) => m?.tuthe?.includes('.') ? m.tuthe.split(' ').length : count(s, m?.tuthe || k) || 1;
 export const count = (k, anim) => (meta[k] || meta[k + '_ao1'])?.[anim]?.length || 0;

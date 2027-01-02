@@ -11,7 +11,7 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 | Ngắm cảnh | Nút máy ảnh góc phải trên, hoặc phím V | Ẩn nút và thanh máu, vẫn chạy được |
 | Võ Đang, choáng quần thể | Nhân vật, chọn Võ Đang, **Theo phái này**. Vào Tỷ võ 3 đấu 3, bấm chiêu 3 | Vòng bát quái hiện 0,6 giây rồi choáng; choáng liên tiếp thì ngắn dần |
 | Nam, nữ | Nhân vật, chọn Thiên Vương hoặc Võ Đang, nút Nam / Nữ | Đổi hình và giọng, không đổi chỉ số |
-| Thiên Vương không tự lướt, phân thân | Thiên Vương, bấm đánh thường khi đứng xa địch | Đứng yên tại chỗ, hai tới ba bóng vàng đánh theo |
+| Thiên Vương không tự lướt, phân thân | Thiên Vương, bấm đánh thường khi đứng xa địch | Đứng yên tại chỗ, ba bóng vàng sát lưng đánh theo (từ đợt 7 là chuỗi năm đòn) |
 | Nga Mi trên ngựa | Nga Mi, bấm nút ngựa | Người cân với ngựa |
 | Giọng nói, nhạc, tiếng đòn | Cài đặt, ba ô bật tắt riêng; rồi vào trận bấm chiêu | Hô tên chiêu đúng giọng nam, nữ |
 | Tống – Kim | Chiến trường, **Công Thành Tống – Kim**, chọn phe | Cổng, tháp canh, xe húc, soái kỳ; nút ba gạch xem công trạng |

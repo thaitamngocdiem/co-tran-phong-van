@@ -8,6 +8,8 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 |---|---|---|
 | Màn vào game | Mở link | Chỉ có tên game và nút **Bắt đầu**, bấm là vào Ba Lăng Huyện |
 | Chọn NPC để di chuyển | Chạm vào một người, hoặc nút ba gạch mở bản đồ trấn rồi chọn tên | Nhân vật tự chạy tới, người đó chào rồi mở đúng việc |
+| Người trong trấn | Đi dọc Ba Lăng Huyện, chạm từng người | 12 người có việc và 8 dân làng, mỗi người một hình từ ảnh của bạn; chớp mắt, mở miệng và đưa tay khi nói, dân làng đi bộ thật. Ảnh: [bang-chung/nguoi-trong-tran.webp](bang-chung/nguoi-trong-tran.webp) |
+| Thiên Vương liên hoàn | Chọn Thiên Vương, giữ nút Đánh | Năm đòn nối liền: Trảm, Đâm, Hồi Trảm, Toàn Phong, Bổ; ba bóng mờ dán sát sau lưng. Ảnh: [bang-chung/lien-hoan.webp](bang-chung/lien-hoan.webp) |
 | Bảy cảnh 3 chiều | Đi ải: Phế Trấn, Thạch Động, Ốc Đảo, Trường Bạch Sơn. Chiến trường: Công Thành | Nắng, bóng, phản chiếu, sương, lửa; đi trên tuyết có dấu chân, đánh mạnh đất nứt |
 | Hiệu ứng chiêu | Nhân vật, chọn phái, chạm biểu tượng chiêu; hoặc vào ải bấm chiêu | Trận pháp nằm trên mặt đất, lốc, lửa, sét phát sáng, không khí méo |
 | Quái và boss mới | Đi ải bất kỳ | Đủ 12 quái và 4 boss bằng ảnh của bạn |
@@ -82,20 +84,22 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 
 | Việc | Trạng thái |
 |---|---|
-| Ảnh trang bị | 6 tấm, mục 2 trong `docs/cau-lenh-anh.md`. Mũ nam, giày, áo choàng, đai, giáp chân, ngọc bội đang cắt từ ảnh quái và boss của bạn. Hình tôi vẽ: 8 trâm hoa của nữ, hình thêu và cổ lông của phi phong, 5 vạt vai. Nên làm `choang`, `vai`, `mu-nu` trước |
-| Ảnh người trong trấn | 3 tấm cho 12 người có việc, 2 tấm cho 8 dân làng (có dáng đi), mục 1 trong `docs/cau-lenh-anh.md`. Tạm thời họ mượn hình các phái và ảnh quái đổi màu |
+| Ảnh trang bị | Còn 3 tấm: `mu-nam`, `giay`, `ngoc-dai`, câu lệnh ở `docs/cau-lenh-anh.md`. Tạm dùng hình cắt từ ảnh quái và boss của bạn. Áo choàng, phi phong, áo khoác vai, trâm nữ đã dùng ảnh bạn gửi: [bang-chung/trang-bi-moi.webp](bang-chung/trang-bi-moi.webp) |
+| Ảnh người trong trấn | Đủ 20 người |
 | Giọng miền Nam | Bạn đã duyệt 24 vai, 121 câu. Muốn đổi vai nào thì báo tên |
 | Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
 | Độ mượt trên iPhone | Bạn báo chạy mượt (02/01/2027), giữ mức chất lượng Tự động |
 
 ## Số đo
 
-- `npm test`: 87 bài. `npm run e2e`: 19 kịch bản.
+- `npm test`: 91 bài. `npm run e2e`: 20 kịch bản.
+- Thiên Vương trước và sau khi đổi sang năm đòn: sức đánh quái mỗi giây lệch 1%; tỷ võ 1.000 trận mỗi cặp thắng Đường Môn 50%, Cái Bang 51%, Nga Mi 56%, Võ Đang 51% (trước: 50, 52, 48, 53).
 - Cách vẽ nhẹ nhất: dưới 16 ms mỗi khung khi CPU chậm 4 lần, 5 đấu 5.
 - Mức Vừa nhẹ hơn Cao khoảng 9%, mức Thấp nhẹ hơn khoảng 30% (đo bằng máy không có card đồ họa, chỉ để so tương đối). Trên iPhone của bạn: mượt, theo lời bạn báo.
 
 ## Chỗ chính trong mã
 
+- `src/combat/world.js`: chuỗi đòn (`soDon`), bóng mờ (`clones`, `stepClones`); `bongMo()` trong `src/render/scene.js` vẽ bóng cho cả hai cách vẽ.
 - `src/gl`: máy vẽ WebGL2. `src/render/scene3d.js`: cầu nối.
 - `src/core/ngoai.js`, `src/render/ngoai.js`, `tools/neo.py`, `tools/ngoaitrang.mjs`: ngoại trang.
 - `tools/nhapanh.py`: nhập ảnh. `tools/giongnam.py`: tạo giọng Nam. `tools/nhapgiong.py`: nhập giọng bạn gửi.

@@ -14,18 +14,20 @@ const rules = {
   dashSpeed: 470, dashTime: 0.22, dashCd: 1.1, dashInv: 0.2, rideMul: 1.9, mountTime: 0.35, rideAtk: 0.8, rideReach: 1.35, rideFall: 4, openS2: 3, openS3: 5, openS4: 8,
   defK: 220, variance: 0.1, elemBonus: 0.25, pvpDamage: 0.62, pvpHp: 1.6, critCap: 0.8,
   rageHit: 4, rageHurt: 3, rageKill: 8, stunGuard: 2.6, drWin: 15, dr2: 0.6, dr3: 0.35, bossJolt: 0.8, comboWindow: 0.45,
-  levelGrow: 0.07, mobGrow: 0.03, mobAtk: 0.022, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, cloneMul: 0.08, cloneFoe: 0.22, cloneMax: 3, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
+  levelGrow: 0.07, mobGrow: 0.03, mobAtk: 0.022, skillGrow: 0.06, gearGrow: 0.05, horseGrow: 0.04, expBase: 120, expPow: 1.3, cloneMul: 0.08, cloneFoe: 0.18, cloneMax: 3, cloneXa: 12, cloneTre: 0.05, gearCost: 130, gearPow: 1.55, dropPotion: 0.12, potion: 0.18,
 };
 
 // Chiêu: box = [sau, dưới, trước, trên] tính từ chân; hits = thời điểm gây sát thương
 const sects = {
   thienvuong: {
     name: 'Thiên Vương', elem: 'kim', weapon: 'Phương thiên họa kích', style: 'Cận chiến, trâu bò, khống chế', desc: 'Đòn rộng và nặng. Lao thẳng vào đám đông, choáng rồi quét sạch.',
-    hp: 6200, atk: 470, def: 90, crit: 0.14, critDmg: 1.85, acc: 0.92, eva: 0.04, speed: 158,
+    hp: 6200, atk: 470, def: 90, crit: 0.14, critDmg: 1.85, acc: 0.92, eva: 0.04, speed: 158, wardPk: 0.08, ngua: 1.19, noThuong: 0.68,
     moves: {
-      a1: { name: 'Trảm', mul: 0.72, dur: 0.36, hits: [0.13], box: [12, -4, 98, 84], kb: 50, lift: 0, stun: 0.24, fx: 'chem', step: 8, clone: 2 },
-      a2: { name: 'Đâm', mul: 0.86, dur: 0.36, hits: [0.13], box: [0, 6, 126, 58], kb: 70, lift: 0, stun: 0.24, fx: 'dam', step: 10, clone: 2 },
-      a3: { name: 'Bổ', mul: 1.4, dur: 0.52, hits: [0.26], box: [16, -8, 122, 104], kb: 200, lift: 250, stun: 0.42, fx: 'chem', step: 10, heavy: 1, clone: 3 },
+      a1: { name: 'Trảm', mul: 0.6, dur: 0.3, hits: [0.11], box: [12, -4, 98, 84], kb: 34, lift: 0, stun: 0.24, stunPk: 0.08, fx: 'chem', step: 8, clone: 3, lien: 0.07 },
+      a2: { name: 'Đâm', mul: 0.66, dur: 0.3, hits: [0.1], box: [0, 6, 126, 58], kb: 44, lift: 0, stun: 0.24, stunPk: 0.08, fx: 'dam', step: 10, clone: 3, lien: 0.07 },
+      a3: { name: 'Hồi Trảm', mul: 0.7, dur: 0.3, hits: [0.1], box: [12, -4, 104, 100], kb: 34, lift: 0, stun: 0.24, stunPk: 0.08, fx: 'hoi', tuthe: 'a1.3 a1.1 a3.0 a3.0 a3.0', step: 8, clone: 3, lien: 0.07 },
+      a4: { name: 'Toàn Phong', mul: 0.5, dur: 0.44, hits: [0.1, 0.22], box: [92, -6, 106, 82], kb: 24, lift: 0, stun: 0.24, stunPk: 0.18, fx: 'quay', tuthe: 's1.0 s1.1 s1.2 s1.3 s1.4', step: 8, clone: 3, lien: 0.07 },
+      a5: { name: 'Bổ', mul: 1.5, dur: 0.5, hits: [0.24], box: [16, -8, 122, 104], kb: 200, lift: 250, stun: 0.42, stunPk: 0.36, fx: 'chem', tuthe: 'a3', step: 10, heavy: 1, clone: 3 },
       s1: { name: 'Hoành Tảo', info: 'Xoay kích quét cả hai phía, đòn cuối hất tung.', cd: 6, mul: 0.8, dur: 0.62, hits: [0.12, 0.27, 0.44], box: [98, -6, 98, 74], kb: 120, lift: 330, stun: 0.42, fx: 'xoay', armor: 1 },
       s2: { name: 'Phá Trận', info: 'Lao xuyên hàng địch, gây choáng.', cd: 8, mul: 1.9, dur: 0.42, dash: 590, box: [6, 0, 70, 66], kb: 60, lift: 90, stun: 0.3, status: 'choang', statusT: 1.1, fx: 'dam', armor: 1 },
       s3: { name: 'Thiên Nhãn', info: 'Mở thiên nhãn: tăng chính xác, phòng thủ và công.', cd: 18, dur: 0.5, buffT: 8, buffAcc: 0.4, buffDef: 0.3, buffAtk: 0.15 },

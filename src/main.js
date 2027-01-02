@@ -31,7 +31,7 @@ import { tran } from './modes/tran.js';
 import * as gh from './ui/giangho.js';
 import * as trUi from './ui/tran.js';
 import { makeBot } from './ai/bot.js';
-import { DT } from './combat/world.js';
+import { DT, soDon } from './combat/world.js';
 
 export const G = { world: null, scene: null, hud: null, inGame: false, paused: false, auto: false, speed: 1, stepOnce: 0, showBox: false, showAI: false, fps: false, cheat: { god: false, nocd: false, onehit: false, unlock: false, speed: 1 }, last: null, adminOpen: false, meter: { fps: 60, ms: 0 } };
 const tuHa = new TuHa(), tuDong = () => cfg.net === 'tudong' || cfg.net === 'cu' /* mức tự chọn thì không tự hạ */, datMuc = m => { if (m == null) return; if (m === 3) { boMay('máy quá yếu với ánh sáng thật'); tuHa.gl = false; m = 0; scr.toast('Máy đuối với ánh sáng thật, đã chuyển sang hình nhẹ nhất.', 2600); } const ha = m > view.muc; view.muc = m; net(); if (ha) scr.toast(m === 1 ? 'Máy đang nặng, đã giảm độ nét chữ.' : 'Đã giảm bớt hạt và bóng cho mượt.', 1800); };
@@ -110,7 +110,7 @@ let donT = 0, dauT = 0;
 function hoLoi(e, w, me) {
   const t = w.time, ho = giong.ho; switch (e.e) {
     case 'skill': if (e.a === me) ho(giong.khoaChieu(me, e.k), 3, e.name); else if (e.a.kind === 'hero' && Math.abs(e.a.x - me.x) < 260 && Math.random() < (e.k === 's4' ? .7 : .25)) ho(giong.khoaChieu(e.a, e.k), 1, e.name); break;
-    case 'swing': if (e.a === me && e.k === 'a3' && t - donT > 7 && Math.random() < .5) { donT = t; ho(giong.khoaChung(me, Math.random() < .5 ? 'don1' : 'don2'), 1); } break; case 'hit': if (e.t === me && e.crit && t - dauT > 12) { dauT = t; ho(giong.khoaChung(me, 'dau'), 1); } break;
+    case 'swing': if (e.a === me && e.k === 'a' + soDon(DATA.sects[me.sect].moves) && t - donT > 7 && Math.random() < .5) { donT = t; ho(giong.khoaChung(me, Math.random() < .5 ? 'don1' : 'don2'), 1); } break; case 'hit': if (e.t === me && e.crit && t - dauT > 12) { dauT = t; ho(giong.khoaChung(me, 'dau'), 1); } break;
     case 'die': if (e.t === me) ho(giong.khoaChung(me, 'nga'), 3); break; case 'lencap': ho(giong.khoaChung(me, 'cap'), 3); break; case 'win': if (!me.dead) ho(giong.khoaChung(me, 'thang'), 3); break; case 'round': case 'fight': donT = dauT = 0; break;
     case 'bossIntro': case 'trum': ho(`boss_${e.a.id}_den`, 2); break; case 'phase': ho(`boss_${e.a.id}_no`, 2); break; case 'vo': if (e.a.id === 'cong1' || e.a.id === 'cong2') ho('loa_' + e.a.id, 2); break; case 'xe': ho('loa_xe', 2); break;
   }
