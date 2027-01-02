@@ -1,380 +1,157 @@
-# Câu lệnh tạo 27 ảnh
+# Câu lệnh tạo ảnh còn thiếu
 
-Mỗi mục là một ảnh. Mở banana, đính kèm đúng các ảnh ghi ở dòng "Đính kèm" (đều nằm trong `docs/khung-anh`), dán nguyên khối chữ, tạo, rồi gửi ảnh cho tôi. Gửi dần cũng được, ảnh nào về trước tôi lắp trước.
+12 quái và 4 boss đã đủ ảnh. Còn 11 tấm dưới đây, thêm 3 tranh nền nếu bạn thích.
+
+**Cách làm:** đính kèm `khung-anh/mau-phong-cach.png` làm ảnh 1, dán nguyên khối chữ vào banana, tạo, đặt đúng tên file rồi gửi tôi. Gửi dần cũng được. Nên làm thử `npc-1` và `choang` trước.
 
 ## Xem nhanh trước khi gửi
 
 - Đủ số ô, mỗi ô một hình, không hình nào chạm hình bên cạnh.
-- Cùng một con, cùng áo, cùng vũ khí ở mọi ô, và quay mặt sang **phải**.
-- Không có vệt chém, khói, bóng đổ dưới chân, chữ, đường kẻ ô.
-- Nền phẳng một màu. Dấu sao nhỏ ở góc thì không sao, tôi xóa.
+- Mọi người quay mặt sang **phải**. Cùng một người thì cùng áo, cùng cỡ ở cả cột.
+- Không có chữ, đường kẻ ô, bóng đổ dưới chân. Nền phẳng một màu. Dấu sao nhỏ ở góc thì không sao, tôi xóa.
+- Người trong trấn mà giống nhân vật của bạn thì nhắn thêm: `These people look too much like IMAGE 1. Redraw them as clearly different people: other faces, hairstyles, body shapes and clothes. Keep the layout.`
+- Sai một hai ô thì nhắn: `Keep everything else identical. Only redraw cell (row 2, column 3): ...`. Sai nhiều thì tạo lại.
 
-Sai một hai ô thì nhắn thêm với banana: `Keep everything else identical. Only redraw cell (row 2, column 3): ...`. Sai nhiều thì tạo lại.
+## 1. Năm tấm người trong trấn
 
-Nên làm theo thứ tự: 4 boss, rồi trang bị, NPC, quái, cuối cùng là nền.
+Tuổi và tính cách viết khớp với giọng đọc bạn đã duyệt.
 
-## 1. Bốn boss
-
-### Cửu U Mãng Vương (`mangvuong.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/mangvuong.png`
-
+### Lính gác, Thủ tháp, Chủ lôi đài, Tướng tuyển quân (`npc-1.png`)
 ```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: BOSS: an ancient DRAGON-SERPENT KING, dark emerald scales with golden belly plates, curved ivory horns, spiny crest down the back, long whiskers, glowing orange eyes, massive coiled body, scars and moss on old scales.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle, menacing; (2) idle, slight breathing variation; (3) heavy walk, contact step; (4) heavy walk, opposite step.
-Row 2: (1) wind-up just before a heavy attack; (2) attack, middle of the swing; (3) attack, fully extended follow-through; (4) second attack, crouched before leaping.
-Row 3: (1) second attack, slamming down; (2) roaring, chest out, power gathering (no effects drawn); (3) hurt, staggered; (4) defeated, collapsed on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
+Create a game sprite sheet of 4 different town characters, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one person, each ROW is a pose.
+IMAGE 1 is ONLY a reference for line quality, shading and pixel-art style. Do NOT copy the person in IMAGE 1: nobody here may share his face, long black hair, hair crown, blue-white robe or golden sword.
+Column 1: male city gate guard, about 30, stocky, square jaw, tired eyes, short beard stubble, round felt cap with ear flaps, padded ochre coat with a wooden badge, holding a lantern on a short pole.
+Column 2: mysterious male tower keeper, tall and thin, face wrapped in dark cloth showing only the eyes, shaved head, long plum-grey monk-like robe, big ring of iron keys at the waist, both hands in his sleeves.
+Column 3: female arena champion, about 35, broad shoulders, short cropped hair with one white streak, scar on the cheek, mustard-yellow sleeveless vest over black trousers, very wide champion belt, holding a gong mallet.
+Column 4: male recruiting officer, about 40, big belly, thick moustache, olive-green officer coat with brass buttons and a sash, flat-topped officer hat, holding an open recruitment scroll.
+Chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left.
+Row 1: standing relaxed. Row 2: same pose, slight breathing variation, eyes closed in a blink. Row 3: talking, mouth open, one hand raised in a welcoming gesture.
+RULES: four clearly different silhouettes, heights and body shapes. The same person, colours, clothes and size down each column. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching a neighbour. NO wings, NO weapons drawn for combat, NO effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF). Wide 16:9 image, highest resolution.
 ```
 
-### Kim Cang Hộ Pháp (`kimcang.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/kimcang.png`
-
+### Sứ giả, Quản sự bang hội, Phu xe, Thợ rèn (`npc-2.png`)
 ```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: BOSS: a golden temple GUARDIAN DEITY statue come alive, fierce face, blue-and-gold crown, halo of flames behind the head, muscular gold-bronze body, red and teal silk skirts, holding a heavy vajra staff in one hand and a round blue shield in the other.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle, menacing; (2) idle, slight breathing variation; (3) heavy walk, contact step; (4) heavy walk, opposite step.
-Row 2: (1) wind-up just before a heavy attack; (2) attack, middle of the swing; (3) attack, fully extended follow-through; (4) second attack, crouched before leaping.
-Row 3: (1) second attack, slamming down; (2) roaring, chest out, power gathering (no effects drawn); (3) hurt, staggered; (4) defeated, collapsed on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
+Create a game sprite sheet of 4 different town characters, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one person, each ROW is a pose.
+IMAGE 1 is ONLY a reference for line quality, shading and pixel-art style. Do NOT copy the person in IMAGE 1: nobody here may share his face, long black hair, hair crown, blue-white robe or golden sword.
+Column 1: male imperial envoy, about 35, slim, thin pencil moustache, sly smile, tall black gauze official cap with two flat side flaps, burgundy silk robe with a square embroidered badge on the chest, holding a rolled edict of yellow silk.
+Column 2: female guild steward, about 30, round friendly face, brown hair in two looped braids with coral pins, coral-pink jacket over a teal long skirt, abacus hanging at the waist, holding an account book and a brush.
+Column 3: old male cart driver, about 60, hunched back, deep wrinkles, white wispy beard, no teeth in front, faded checked scarf tied around the head, patched short brown jacket, rolled-up trousers, bare feet in sandals, holding a coiled whip.
+Column 4: male blacksmith, about 45, huge muscular arms, bald with a thick black beard, soot on the cheeks, heavy leather apron over a bare chest, thick gloves, holding a big square hammer.
+Chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left.
+Row 1: standing relaxed. Row 2: same pose, slight breathing variation, eyes closed in a blink. Row 3: talking, mouth open, one hand raised in a welcoming gesture.
+RULES: four clearly different silhouettes, heights and body shapes. The same person, colours, clothes and size down each column. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching a neighbour. NO wings, NO effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF). Wide 16:9 image, highest resolution.
 ```
 
-### Trấn Sa Tướng Quân (`tuongquan.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/tuongquan.png`
-
+### Thợ may, Thầy đồ, Sư phụ, Sử quan (`npc-3.png`)
 ```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: BOSS: an undead DESERT GENERAL, black lacquered armour with gold trim, horned helmet with a red plume, tattered dark red cape, shadowed face with two glowing eyes, holding a huge crescent glaive.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle, menacing; (2) idle, slight breathing variation; (3) heavy walk, contact step; (4) heavy walk, opposite step.
-Row 2: (1) wind-up just before a heavy attack; (2) attack, middle of the swing; (3) attack, fully extended follow-through; (4) second attack, crouched before leaping.
-Row 3: (1) second attack, slamming down; (2) roaring, chest out, power gathering (no effects drawn); (3) hurt, staggered; (4) defeated, collapsed on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
+Create a game sprite sheet of 4 different town characters, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one person, each ROW is a pose.
+IMAGE 1 is ONLY a reference for line quality, shading and pixel-art style. Do NOT copy the person in IMAGE 1: nobody here may share his face, long black hair, hair crown, blue-white robe or golden sword.
+Column 1: female tailor, about 28, playful smile, beauty mark, auburn hair in a low side bun with a pincushion clip, lilac blouse and apricot skirt, measuring tape around the neck, folded bright silk over one arm.
+Column 2: old male village teacher, about 65, very thin, long white beard and bushy white eyebrows, small round cap, moss-green scholar gown with ink stains, holding an open book and a thin bamboo pointer.
+Column 3: female martial master, about 45, calm stern face, salt-and-pepper hair in a tight high bun with a plain wooden stick, loose maroon robe with a grey over-vest and prayer beads, one hand behind the back, the other holding a horsetail whisk.
+Column 4: male court historian, about 50, short and round, double chin, proud raised eyebrows, tiny goatee, dark green official robe, flat square scholar hat, a huge scroll under one arm and a brush behind the ear.
+Chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left.
+Row 1: standing relaxed. Row 2: same pose, slight breathing variation, eyes closed in a blink. Row 3: talking, mouth open, one hand raised in a welcoming gesture.
+RULES: four clearly different silhouettes, heights and body shapes. The same person, colours, clothes and size down each column. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching a neighbour. NO wings, NO swords, NO effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF). Wide 16:9 image, highest resolution.
 ```
 
-### Tuyết Sơn Ma Tướng (`tuyetvuong.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/tuyetvuong.png`
-
+### Bác Tư bán trà, Chị Ba Sen, Thư sinh họ Lâm, Cô Út chèo đò (`dan-1.png`)
 ```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: BOSS: a FROST DEMON GENERAL, steel-blue armour crusted with ice, helmet crowned with ice spikes, white fur collar, tattered navy cape rimed with frost, pale blue glowing eyes, holding a huge frozen crescent glaive.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle, menacing; (2) idle, slight breathing variation; (3) heavy walk, contact step; (4) heavy walk, opposite step.
-Row 2: (1) wind-up just before a heavy attack; (2) attack, middle of the swing; (3) attack, fully extended follow-through; (4) second attack, crouched before leaping.
-Row 3: (1) second attack, slamming down; (2) roaring, chest out, power gathering (no effects drawn); (3) hurt, staggered; (4) defeated, collapsed on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background flat neutral mid grey (#808080), because the subject is white everywhere. Wide 16:9 image, highest resolution.
+Create a game sprite sheet of 4 different ordinary villagers, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one person, each ROW is a pose.
+IMAGE 1 is ONLY a reference for line quality, shading and pixel-art style. Do NOT copy the person in IMAGE 1: nobody here may share his face, long black hair, hair crown, blue-white robe or golden sword.
+Column 1: middle-aged male tea seller, round belly, bald on top, rosy cheeks, towel over the shoulder, beige shirt and dark apron, carrying a clay teapot.
+Column 2: young woman selling lotus, tanned skin, hair under a checked headscarf, leaf-green blouse and black trousers, a flat basket of pink lotus flowers on the hip.
+Column 3: skinny young male student, nervous look, messy topknot with a cloth band, pale yellow gown too big for him, a wooden book box on his back.
+Column 4: teenage ferry girl, short ponytail, sun-browned face, big grin, sleeveless indigo shirt, trousers rolled to the knee, bare feet, a wooden oar on the shoulder.
+Chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left.
+Row 1: standing relaxed. Row 2: walking, contact step, legs apart. Row 3: walking, passing step, legs together and one knee bent.
+RULES: four clearly different silhouettes, heights and body shapes. The same person, colours, clothes, carried object and size down each column. Everyone faces RIGHT, pure side-walking view. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching a neighbour. NO weapons, NO effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF). Wide 16:9 image, highest resolution.
 ```
 
-## 2. Năm ảnh trang bị
-
-### Mũ nam, khăn, trâm (`mu-nam.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
+### Chú Năm đốn củi, Dì Bảy bán bánh, Khách buôn, Thằng Cò giữ ngựa (`dan-2.png`)
 ```
-Create an item sheet of men’s wuxia headgear, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is the style reference for line, shading and proportions: the items must fit that chibi character.
-Row 1: (1) plain grey cloth headband with two short tails; (2) dark leather headband with a bronze plate; (3) silver topknot crown with a pin; (4) black and gold general’s crown with small wings; (5) legendary golden dragon crown with a glowing blue gem.
-Row 2: (1) rough straw conical hat; (2) blue scholar cloth cap; (3) steel half-helm with a cheek strap; (4) jade crown with long ribbons; (5) phoenix-flame helm of dark steel and gold.
-Each item is drawn ALONE, no head and no hair, three-quarter view facing RIGHT, exactly as it would sit on the head of the character in IMAGE 1, with the opening for the hair bun visible.
+Create a game sprite sheet of 4 different ordinary villagers, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one person, each ROW is a pose.
+IMAGE 1 is ONLY a reference for line quality, shading and pixel-art style. Do NOT copy the person in IMAGE 1: nobody here may share his face, long black hair, hair crown, blue-white robe or golden sword.
+Column 1: strong male woodcutter, about 40, curly beard, fur vest over a rust-red shirt, straw rope belt, a tall bundle of firewood on his back.
+Column 2: plump older woman selling cakes, kind smile, grey hair in a bun with a red flower, purple blouse, white apron, holding a round bamboo steamer with both hands.
+Column 3: foreign male merchant from the western desert, olive skin, curled black beard, big striped turban, long turquoise coat with gold trim, rings on the fingers, a rolled carpet on the shoulder.
+Column 4: small stable boy, about 10, half the height of the others, messy short hair with straw in it, missing tooth, oversized brown tunic, carrying a bucket of carrots.
+Chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left.
+Row 1: standing relaxed. Row 2: walking, contact step, legs apart. Row 3: walking, passing step, legs together and one knee bent.
+RULES: four clearly different silhouettes, heights and body shapes. The same person, colours, clothes, carried object and size down each column. Everyone faces RIGHT, pure side-walking view. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching a neighbour. NO weapons, NO effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF). Wide 16:9 image, highest resolution.
+```
+
+## 2. Sáu tấm trang bị
+
+Không món nào có cánh. Bậc thấp giản dị ở bên trái, bậc cao ở bên phải. Nên làm `choang`, `vai`, `mu-nu` trước, vì ba nhóm này đang là hình tôi vẽ.
+
+### Áo choàng và phi phong thêu (`choang.png`)
+```
+Create an item sheet of classic wuxia cloaks, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
+IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
+Row 1, plain cloaks: (1) short torn brown travel cloak; (2) dark green wool cloak; (3) deep blue silk cape with thin silver trim; (4) crimson war cape with a gold border; (5) black cape with a rich gold border.
+Row 2, grand embroidered cloaks, longer and heavier, with a fur collar and silk tassels at the hem: (1) brown cloth embroidered with a white crane; (2) green cloth embroidered with bamboo; (3) blue silk embroidered with silver clouds; (4) crimson brocade embroidered with a golden tiger; (5) black brocade embroidered with one large golden dragon.
+Every cloak hangs straight down, seen from the BACK, symmetrical, collar on top, fully spread so the whole embroidery is visible. Drawn ALONE, no person, no hanger.
+Traditional Chinese martial-arts look. NO wings, NO feathers, NO bird or butterfly shapes attached, NO fantasy glow.
+Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 75% of its cell height, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
+```
+
+### Cổ áo và vạt vai đi kèm (`vai.png`)
+```
+Create an item sheet of wuxia cloak collars and shoulder drapes, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
+IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
+Row 1: (1) rough brown cloth knotted at the chest; (2) dark green wool shoulder drape with a bronze brooch; (3) blue silk drape with silver edge and a small jade clasp; (4) crimson drape with gold border and a lion clasp; (5) black drape with gold border and a dragon clasp.
+Row 2, with thick fur: (1) grey rabbit-fur collar with a wooden toggle; (2) brown fox-fur collar with a green cord; (3) white fox-fur collar with a silver chain; (4) tiger-fur collar with a gold chain; (5) black sable collar with a golden dragon clasp and red gem.
+Each item is ONLY the collar and shoulder part, as worn, front three-quarter view facing RIGHT, wide and low like a crescent that wraps the neck and both shoulders. Drawn ALONE, no person, no body, no cloak below.
+Traditional Chinese martial-arts look. NO wings, NO feathers, NO spikes.
 Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
 ```
 
-### Mũ nữ, trâm, bộ diêu (`mu-nu.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
+### Trâm, hoa, mũ của nữ (`mu-nu.png`)
 ```
-Create an item sheet of women’s wuxia hair ornaments, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is the style reference for line, shading and proportions: the items must fit that chibi character.
-Row 1: (1) simple wooden hairpin; (2) pink cloth flower with a ribbon; (3) silver hairpin with dangling pearls; (4) golden phoenix tiara; (5) legendary lotus crown of white jade with glowing petals.
-Row 2: (1) light blue hair ribbon; (2) bronze butterfly pin; (3) jade comb with green tassels; (4) moon-shaped silver headpiece with a thin veil; (5) sun-ray golden crown with red gems.
-Each item is drawn ALONE, no head and no hair, three-quarter view facing RIGHT, exactly as it would sit on the head of a chibi woman.
+Create an item sheet of women's wuxia hair ornaments, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
+IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
+Row 1: (1) simple wooden hairpin; (2) pink cloth flower with a short ribbon; (3) silver hairpin with dangling pearls; (4) golden openwork tiara with red beads; (5) white jade lotus crown with a thin silver band.
+Row 2: (1) light blue hair ribbon bow; (2) bronze comb with plum blossoms; (3) green jade comb with tassels; (4) silver crescent headpiece with a thin veil; (5) tall golden court crown with red gems and side tassels.
+Each item is drawn ALONE, no head and no hair, three-quarter view facing RIGHT, exactly as it would sit on a chibi woman's head.
+Traditional Chinese martial-arts look. NO wings, NO butterfly, NO halo, NO glow.
 Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
 ```
 
-### Áo choàng và cánh (`choang-canh.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
+### Khăn, nón, mũ của nam (`mu-nam.png`)
 ```
-Create an item sheet of back accessories, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is the style reference for line, shading and proportions: the items must fit that chibi character.
-Row 1: (1) short torn brown travel cloak; (2) dark green wool cloak with a hood; (3) deep blue silk cape with silver trim; (4) crimson war cape with gold embroidery and fur collar; (5) legendary black cape with a glowing golden dragon.
-Row 2: (1) folded pair of white crane wings; (2) bamboo and paper glider wings; (3) blue crystal butterfly wings; (4) dark raven wings with purple sheen; (5) legendary golden phoenix wings with glowing feather tips.
-First row: capes hanging straight down, seen from the back, collar on top. Second row: ONE complete pair of wings each, half open, seen from the back, symmetrical. Drawn ALONE, no person.
+Create an item sheet of men's wuxia headgear, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
+IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
+Row 1: (1) plain grey cloth headband with two short tails; (2) dark leather headband with a bronze plate; (3) silver topknot crown with a pin; (4) black and gold general's helmet with a red plume; (5) golden dragon topknot crown with a blue gem.
+Row 2: (1) rough straw conical hat; (2) blue scholar cloth cap; (3) steel helmet with cheek guards; (4) green jade topknot crown with long ribbons; (5) dark steel helmet with gold flame-shaped crest.
+Each item is drawn ALONE, no head and no hair, three-quarter view facing RIGHT, exactly as it would sit on a chibi head, with the opening for the hair bun visible.
+Traditional Chinese martial-arts look. NO wings, NO horns, NO glow.
 Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
 ```
 
-### Giày và bảo vệ chân (`giay.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
+### Giày và giáp chân (`giay.png`)
 ```
 Create an item sheet of wuxia footwear, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is the style reference for line, shading and proportions: the items must fit that chibi character.
-Row 1: (1) straw sandals; (2) black cloth shoes; (3) brown leather boots; (4) steel-plated boots with red lining; (5) legendary cloud-treading boots with glowing blue soles.
-Row 2: (1) cloth leg wraps; (2) bamboo shin guards; (3) leather greaves with bronze studs; (4) silver engraved greaves; (5) legendary golden dragon-scale greaves.
+IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
+Row 1: (1) straw sandal; (2) black cloth shoe with white sole; (3) brown leather boot; (4) steel-plated boot with red lining; (5) black brocade boot with golden cloud embroidery and an upturned toe.
+Row 2: (1) cloth leg wrap; (2) bamboo shin guard; (3) leather greave with bronze studs; (4) engraved silver greave; (5) golden dragon-scale greave.
 Each item is a SINGLE piece (one shoe or one shin guard), pure side view, toe pointing RIGHT. Drawn ALONE, no leg.
+Traditional Chinese martial-arts look. NO wings, NO glow.
 Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
 ```
 
 ### Ngọc bội và đai lưng (`ngoc-dai.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
 ```
-Create an item sheet of waist accessories, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is the style reference for line, shading and proportions: the items must fit that chibi character.
-Row 1: (1) plain wooden charm on a cord; (2) white jade ring pendant with a green tassel; (3) carved green jade fish pendant with a blue tassel; (4) red gem pendant in gold with a gold tassel; (5) legendary glowing blue dragon pearl pendant with a silver tassel.
-Row 2: (1) rope belt; (2) leather belt with an iron buckle; (3) blue silk sash with a jade clasp; (4) armoured belt with a lion-face buckle; (5) legendary golden belt with glowing runes.
-First row: pendants hanging straight down. Second row: belts seen from the front, as worn, slightly curved. Drawn ALONE, no person.
+Create an item sheet of wuxia waist accessories, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
+IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
+Row 1: (1) plain wooden charm on a cord; (2) white jade ring pendant with a green tassel; (3) carved green jade fish pendant with a blue tassel; (4) red agate pendant in a gold frame with a gold tassel; (5) white jade dragon-and-phoenix pendant with a red silk tassel.
+Row 2: (1) rope belt; (2) leather belt with an iron buckle; (3) blue silk sash with a jade clasp; (4) armoured belt with a lion-face buckle; (5) golden belt with carved dragon plates.
+Row 1: pendants hanging straight down. Row 2: belts seen from the front, as worn, slightly curved. Drawn ALONE, no person.
+Traditional Chinese martial-arts look. NO wings, NO glow.
 Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
 ```
 
-## 3. Ba ảnh NPC
-
-### Người gác ải, Thủ tháp, Chủ lôi đài, Tướng tuyển quân (`npc-1.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
-```
-Create a game sprite sheet of 4 different town characters, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one character, each ROW is a pose.
-IMAGE 1 is the style reference.
-Column 1: a sturdy middle-aged male gatekeeper in a leather cap and padded brown armour, holding a lantern.
-Column 2: an old male tower keeper with a long white beard, grey-blue robe, leaning on a bamboo cane with a ring of keys.
-Column 3: a confident female arena host, high ponytail, red and black sleeveless martial outfit, holding a small gong.
-Column 4: a male recruiting general, dark iron armour, red cape, short beard, holding a scroll.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: standing relaxed. Row 2: the same character, slight breathing variation, eyes closed in a blink. Row 3: the same character talking with a welcoming hand gesture, mouth open.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Sứ giả Biện Kinh, Quản sự bang hội, Phu xe, Thợ rèn (`npc-2.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
-```
-Create a game sprite sheet of 4 different town characters, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one character, each ROW is a pose.
-IMAGE 1 is the style reference.
-Column 1: an elegant male imperial envoy, tall black official hat, deep blue silk robe with gold embroidery, holding a jade tablet.
-Column 2: a graceful female guild steward, hair in two loops with gold pins, teal hanfu, holding an account book and brush.
-Column 3: a cheerful old male cart driver, conical straw hat, patched brown short jacket, rolled trousers, holding a whip.
-Column 4: a muscular male blacksmith, bare arms, soot-stained leather apron, headband, holding a heavy hammer.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: standing relaxed. Row 2: the same character, slight breathing variation, eyes closed in a blink. Row 3: the same character talking with a welcoming hand gesture, mouth open.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Thợ may, Thầy đồ, Sư phụ, Sử quan (`npc-3.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`
-
-```
-Create a game sprite sheet of 4 different town characters, exactly 4 columns x 3 rows = 12 cells. Each COLUMN is one character, each ROW is a pose.
-IMAGE 1 is the style reference.
-Column 1: a gentle female tailor, pink and cream hanfu, measuring ribbon around the neck, holding folded silk.
-Column 2: a thin male scholar with a goatee, grey scholar robe and square cap, holding an open book.
-Column 3: a calm elderly female martial master, silver hair in a bun, white and lavender robe, one hand behind her back.
-Column 4: a plump male court historian, green official robe, black winged hat, holding a long scroll and a brush.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: standing relaxed. Row 2: the same character, slight breathing variation, eyes closed in a blink. Row 3: the same character talking with a welcoming hand gesture, mouth open.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-## 4. Mười hai quái
-
-### Mãng Xà (`mangxa.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/mangxa.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a large venomous PURPLE python with cream belly scales, amber slit eyes, glossy overlapping scales, coiled lower body, upper body reared up.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Bọ Cạp (`bocap.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/bocap.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a giant desert SCORPION, rust-brown chitin plates with pale orange edges, two heavy pincers, high curled segmented tail with a dark glossy stinger.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Thổ Phỉ (`thophi.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/thophi.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a stocky mountain BANDIT man, dark red head scarf, sleeveless worn brown leather vest over bare arms, bandaged forearms, rough trousers, holding a broad chipped sabre in his right hand.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Ngân Lang (`nganlang.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/nganlang.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a lean SILVER-GREY WOLF, thick ruffled neck fur, icy blue eyes, bared fangs, bushy tail.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Thạch Tăng (`thachtang.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/thachtang.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a STONE MONK golem, bald cracked grey stone head with glowing thin cracks, heavy rust-orange monk robe over one shoulder, large wooden prayer beads, holding a long wooden staff with bronze end caps.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Bôn Lôi (`bonloi.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/bonloi.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a red-skinned FIRE DEMON warrior, flaming orange hair, two short cream horns, black and dark-blue martial clothes with yellow trim, holding a long-handled spiked iron mace glowing like embers.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Cấm Vệ Quân (`camve.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/camve.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: an imperial GUARD soldier, grey steel lamellar armour over a dark red skirt, rounded steel helmet with a red plume, holding a long spear with a red tassel.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Cung Thủ (`cungthu.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/cungthu.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a forest ARCHER, brown felt cap with a red feather, olive-brown tunic, quiver on the back, red neckerchief, holding a wooden recurve bow.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Đao Khách (`daokhach.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/daokhach.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a wandering BLADESMAN, wide conical straw hat hiding the eyes, long black hair, dark plum robe, holding a slim curved sabre.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background pure flat white (#FFFFFF) everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Tuyết Lang (`tuyetlang.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/tuyetlang.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a big SNOW WOLF, pure white thick winter fur with pale blue shadows, frost on the muzzle, glowing blue eyes.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background flat neutral mid grey (#808080), because the subject is white everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Băng Tăng (`bangtang.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/bangtang.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: an ICE MONK golem, translucent pale-blue ice skin with inner glow, crown of ice spikes, deep blue monk robe, holding a long staff with frozen bronze caps.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background flat neutral mid grey (#808080), because the subject is white everywhere. Wide 16:9 image, highest resolution.
-```
-
-### Tuyết Sơn Khách (`tuyetkhach.png`)
-
-Đính kèm: ảnh 1 `mau-phong-cach.png`, ảnh 2 `khung-anh/tuyetkhach.png`
-
-```
-Create a game sprite sheet, exactly 4 columns x 3 rows = 12 cells.
-IMAGE 1 is the style reference. IMAGE 2 is the pose layout: redraw the same 12 poses at the same positions, but replace the crude grey dummy with a richly detailed character.
-SUBJECT: a SNOW MOUNTAIN swordsman, wide hat covered in snow, long white hair, white and grey fur-trimmed robe with a blue sash, holding a slim curved sabre.
-Match EXACTLY the art style of IMAGE 1: chibi wuxia pixel-art sprite, big head and small body, crisp dark outline, soft cel shading with fine detail, light from the upper left, same level of detail and same eye style.
-Row 1: (1) idle; (2) idle, slight breathing variation; (3) walk, contact step; (4) walk, passing step.
-Row 2: (1) walk, opposite contact step; (2) walk, opposite passing step; (3) wind-up just before attacking, weight pulled back; (4) attack, middle of the swing.
-Row 3: (1) attack, fully extended follow-through; (2) second attack, a different lunging strike; (3) hurt, knocked backwards; (4) defeated, lying on the ground.
-RULES: same character, same colours, same outfit, same weapon and same size in every cell. Everyone faces RIGHT. Feet on the same invisible baseline inside each row. Full body inside its cell with clear empty space around it, nothing touching or overlapping a neighbour. NO motion trails, NO slash effects, NO shadows on the ground, NO grid lines, NO text, NO numbers, NO watermark. Background flat neutral mid grey (#808080), because the subject is white everywhere. Wide 16:9 image, highest resolution.
-```
-
-## 5. Ba tranh nền
+## 3. Ba tranh nền (không bắt buộc)
 
 ### Phế Trấn (`nen-phetran.png`)
 

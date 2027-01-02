@@ -1,6 +1,6 @@
 // Cầu nối Scene với máy vẽ WebGL: gom người, đèn, hiệu ứng rồi giao cho máy vẽ. Hiệu ứng cũ vẽ bằng Canvas trên hai lớp phụ (dưới chân, trên người).
 import { view, themLop, anThe, lop } from '../core/viewport.js';
-import { img, meta, tenLop, LOOK, count } from '../core/assets.js';
+import { img, meta, tenLop, hinhNpc, LOOK, count } from '../core/assets.js';
 import { cfg } from '../core/save.js';
 import { DATA } from '../data/registry.js';
 import { aura, shot, LUM } from './skillfx.js';
@@ -19,7 +19,7 @@ export const tenGpu = () => { const g = cv?.getContext('webgl2'); if (!g || !may
 export const choXong = () => { const g = may && !epCu && cv?.getContext('webgl2'); if (g) g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); };
 function tat(vi) { console.warn('Tắt máy vẽ mới: ' + vi); hong = true; anThe(false); if (cv) { cv.style.visibility = 'hidden'; const i = lop.indexOf(cv); if (i > 0) lop.splice(i, 1); } mo?.quenHet(); may = null; }
 /** tải trước hình nét và cảnh của trận; trả về lời hứa để màn tải chờ */
-export function nap(w) { if (!coMay()) return Promise.resolve(); const key = khoa(w), L = [...w.actors].flatMap(a => a.kind === 'hero' ? (a.npc || a.dan ? tenLop([a.sect, 'idle', 0, a.look]) : ten(a)) : a.kind === 'mob' || a.kind === 'boss' ? [(a.kind === 'boss' ? DATA.bosses : DATA.monsters)[a.id].sprite] : []); mo.don(); mo.canDo(img.ngoaitrang, meta.ngoaitrang); const phai = new Set(['fx', ...[...w.actors].filter(a => a.kind === 'hero' && !a.npc && !a.dan && !w.mode?.peace).map(a => 'fx_' + a.sect)]); return Promise.all([may.chieu.nap(phai), ...(mo.MayVe.co(key) ? [may.nap(key)] : []), ...new Set(L)].map(k => typeof k === 'string' ? mo.can(k) : k)).catch(e => console.warn(e.message)); }
+export function nap(w) { if (!coMay()) return Promise.resolve(); const key = khoa(w), L = [...w.actors].flatMap(a => a.kind === 'hero' ? (a.npc || a.dan ? (hinhNpc((a.npc || a.dan).id) ? ['npc_' + (a.npc || a.dan).id] : tenLop([a.sect, 'idle', 0, a.look])) : ten(a)) : a.kind === 'mob' || a.kind === 'boss' ? [(a.kind === 'boss' ? DATA.bosses : DATA.monsters)[a.id].sprite] : []); mo.don(); mo.canDo(img.ngoaitrang, meta.ngoaitrang); const phai = new Set(['fx', ...[...w.actors].filter(a => a.kind === 'hero' && !a.npc && !a.dan && !w.mode?.peace).map(a => 'fx_' + a.sect)]); return Promise.all([may.chieu.nap(phai), ...(mo.MayVe.co(key) ? [may.nap(key)] : []), ...new Set(L)].map(k => typeof k === 'string' ? mo.can(k) : k)).catch(e => console.warn(e.message)); }
 const MayCo = key => mo?.MayVe.co(key); const khoa = w => w.hall ? 'hall' : w.mapId; const ten = a => { const k = tenLop([a.sect, 'idle', 0, a.look || LOOK]), r = tenLop(['ride_' + a.sect, 'idle', 0, a.look || LOOK]); return [...k, ...r]; };
 /** hiệu ứng nào làm đất nứt, hiệu ứng nào để lại vết cháy: [bán kính nứt, bán kính cháy] */
 const DAT = { no: [70, 0], nut: [52, 46], song: [44, 0], say: [34, 30], an: [40, 0], tran: [0, 0], cot_hoa: [0, 30], cot_tho: [34, 0], cot_mau: [30, 0], rong: [0, 40], hoa: [0, 34], tranno: [60, 0] };

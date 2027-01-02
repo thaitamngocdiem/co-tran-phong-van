@@ -12,8 +12,8 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 | Hiệu ứng chiêu | Nhân vật, chọn phái, chạm biểu tượng chiêu; hoặc vào ải bấm chiêu | Trận pháp nằm trên mặt đất, lốc, lửa, sét phát sáng, không khí méo |
 | Quái và boss mới | Đi ải bất kỳ | Đủ 12 quái và 4 boss bằng ảnh của bạn |
 | Menu khi đi ải | Đang đánh ải, bấm nút ba gạch góc trên bên phải (Esc hoặc M trên máy tính) | Thấy tiến độ, ba sao còn hay mất, đồ vừa nhặt. Mở Túi đồ mặc được ngay món vừa nhặt, nâng chiêu, nhận thưởng nhiệm vụ, rồi đánh tiếp đúng chỗ |
-| Ngoại trang theo trang bị | Thợ rèn hoặc Túi đồ, chọn món, xem ô mặc thử rồi bấm **Mặc** | Mũ, áo choàng, giày, ngọc bội hiện trên người. Hàng Quý và Hiếm: áo choàng thành cánh |
-| Xem hết ngoại trang | Admin, thẻ Nhân vật, mục Xem nhanh ngoại hình | Nút thử từng bậc mũ, choàng, cánh, giày, ngọc, đai |
+| Ngoại trang theo trang bị | Thợ rèn hoặc Túi đồ, chọn món, xem ô mặc thử rồi bấm **Mặc** | Mũ, áo choàng, giày, ngọc bội hiện trên người. Hàng Quý và Hiếm: áo choàng thành phi phong thêu lớn, có cổ lông và tua |
+| Xem hết ngoại trang | Admin, thẻ Nhân vật, mục Xem nhanh ngoại hình | Nút thử từng bậc mũ, choàng, phi phong thêu, giày, ngọc, đai |
 | Lập bang | Quản sự Ôn Nhu, **Lập bang** | Đặt tên, màu cờ, huy hiệu; chiêu mộ, phong chức, tuyên chiến |
 | Làm chủ Biện Kinh | Sứ giả Biện Kinh, **Xuất quân** (cần bang và quỹ) | Thắng thì làm chủ, thu thuế mỗi ngày, vài ngày bị vây một lần |
 | Giọng miền Nam | Nói chuyện với người trong trấn; vào trận ra chiêu; gặp boss | 24 vai, mỗi vai một giọng, nam và nữ khác nhau |
@@ -68,15 +68,15 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 
 | Việc | Trạng thái |
 |---|---|
-| Ảnh trang bị | 38 trong 56 hình đã lấy từ ảnh AI của bạn: mũ nam đủ 5 bậc, vương miện, giày, áo choàng, đai, giáp chân, ngọc bội, vòng hào quang (cắt từ Tướng Quân, Tuyết Vương, Kim Cang, Cấm Vệ, Cung Thủ, Đao Khách, Thổ Phỉ, Bôn Lôi). Còn 18 hình tôi vẽ: 8 trâm hoa của nữ, 5 đôi cánh, 5 vạt vai. Gửi 5 tấm là thay được trâm và cánh |
-| Ảnh người trong trấn | Không có hình tôi tự vẽ: lính gác, thủ tháp, thợ rèn dựng từ ảnh Cấm Vệ, Đao Khách, Thổ Phỉ đổi màu áo; chín người kia mặc hình các phái của bạn với mũ áo khác nhau. Gửi 3 tấm thì mỗi người có dáng riêng |
+| Ảnh trang bị | 6 tấm, mục 2 trong `docs/cau-lenh-anh.md`. Mũ nam, giày, áo choàng, đai, giáp chân, ngọc bội đang cắt từ ảnh quái và boss của bạn. Hình tôi vẽ: 8 trâm hoa của nữ, hình thêu và cổ lông của phi phong, 5 vạt vai. Nên làm `choang`, `vai`, `mu-nu` trước |
+| Ảnh người trong trấn | 3 tấm cho 12 người có việc, 2 tấm cho 8 dân làng (có dáng đi), mục 1 trong `docs/cau-lenh-anh.md`. Tạm thời họ mượn hình các phái và ảnh quái đổi màu |
 | Giọng miền Nam | Bạn đã duyệt 24 vai, 121 câu. Muốn đổi vai nào thì báo tên |
 | Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
 | Độ mượt trên iPhone | Bạn báo chạy mượt (02/01/2027), giữ mức chất lượng Tự động |
 
 ## Số đo
 
-- `npm test`: 85 bài. `npm run e2e`: 19 kịch bản.
+- `npm test`: 86 bài. `npm run e2e`: 19 kịch bản.
 - Cách vẽ nhẹ nhất: dưới 16 ms mỗi khung khi CPU chậm 4 lần, 5 đấu 5.
 - Mức Vừa nhẹ hơn Cao khoảng 9%, mức Thấp nhẹ hơn khoảng 30% (đo bằng máy không có card đồ họa, chỉ để so tương đối). Trên iPhone của bạn: mượt, theo lời bạn báo.
 

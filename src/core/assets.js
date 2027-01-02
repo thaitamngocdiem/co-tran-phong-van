@@ -16,7 +16,7 @@ export const needLook = (sect, L, ride = true) => Promise.all([sect, ...(ride ? 
 /** tên bộ hình theo giới tính; bản nữ tải hỏng thì dùng bản nam */
 const hong = new Set(), body = (s, L) => L.nu && NU.has(s.replace('ride_', '')) && !hong.has(s) ? s + '_nu' : s;
 export const LOOK = { ao: 2, vk: 3 };
-/** người trong trấn đã có ảnh riêng (tools/nhapanh.py ghi npc.json): trả về tên tấm hình khi tải xong */
+/** người trong trấn, dân làng đã có ảnh riêng (tools/nhapanh.py ghi npc.json): trả về tên tấm hình khi tải xong */
 export const hinhNpc = id => { if (!meta.npc?.includes(id)) return null; const k = 'npc_' + id; if (ready(k)) return k; need(k); return null; };
 function layer(s, t, n, max) { const k = `${s}_${t}${n}`; if (ready(k)) return k; need(k); for (let d = 1; d < max; d++) for (const q of [n - d, n + d]) if (q > 0 && q <= max && ready(`${s}_${t}${q}`)) return `${s}_${t}${q}`; return null; } // đang tải thì mượn lớp gần nhất
 /** tên các lớp hình của một dáng, cho máy vẽ WebGL tự tải bản nét hơn */
@@ -37,7 +37,7 @@ export async function loadAll(onP, own) {
   let n = 0; const tot = jobs.length; await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) { await jobs.shift()(); onP(++n / tot); } })); await Promise.all(SPR.filter(k => k.startsWith('fx')).map(slice));
 }
 /** khung bao (lệch so với điểm neo) của một dáng, tính cả hai lớp áo và vũ khí */
-export function bounds(p) { const L = p[3] ? layers(p[0], p[3]) : [p[0]]; let a = 0, b = 0, c = 1, d = 1; for (const k of L) { const f = k && frame(k, p[1], p[2]); if (!f) continue; a = Math.min(a, -f[4]); b = Math.min(b, -f[5]); c = Math.max(c, f[2] - f[4]); d = Math.max(d, f[3] - f[5]); } if (p[3]?.khoac || p[3]?.mu) { a = Math.min(a, p[3].khoac ? -66 : -46); b -= p[3].canh ? 24 : 16; c = Math.max(c, p[3].canh ? 44 : 32); d = Math.max(d, 6); } return [Math.floor(a) - 1, Math.floor(b) - 1, Math.ceil(c - a) + 2, Math.ceil(d - b) + 2]; }
+export function bounds(p) { const L = p[3] ? layers(p[0], p[3]) : [p[0]]; let a = 0, b = 0, c = 1, d = 1; for (const k of L) { const f = k && frame(k, p[1], p[2]); if (!f) continue; a = Math.min(a, -f[4]); b = Math.min(b, -f[5]); c = Math.max(c, f[2] - f[4]); d = Math.max(d, f[3] - f[5]); } if (p[3]?.khoac || p[3]?.mu) { a = Math.min(a, p[3].khoac ? -72 : -46); b -= 16; c = Math.max(c, 32); d = Math.max(d, 6); } return [Math.floor(a) - 1, Math.floor(b) - 1, Math.ceil(c - a) + 2, Math.ceil(d - b) + 2]; }
 /** ghép các lớp của một dáng lên giấy nháp, tuỳ chọn in thành bóng một màu (chớp trắng, băng). Chỉ đụng vùng b cho nhẹ máy */
 let pad = null; export function stamp(color, draw, b) { if (!pad || pad.width < b[2] || pad.height < b[3]) { const o = pad; pad = document.createElement('canvas'); pad.width = Math.max(200, b[2], o?.width || 0); pad.height = Math.max(180, b[3], o?.height || 0); } const g = pad.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, b[2], b[3]); g.imageSmoothingEnabled = false; draw(g, -b[0], -b[1]); if (color) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, b[2], b[3]); } return pad; }
 export function frame(k, anim, i) { const a = meta[k]?.[anim]; return a ? a[Math.max(0, Math.min(a.length - 1, i | 0))] : null; }

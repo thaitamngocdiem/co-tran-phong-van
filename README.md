@@ -11,7 +11,7 @@ Game kiếm hiệp pixel 2D nhìn ngang, chơi trên trình duyệt điện tho�
 - **Bang hội:** vào sáu bang có sẵn hoặc lập bang riêng với cờ, huy hiệu; chiêu mộ, phong chức, tuyên chiến, đánh chiếm Biện Kinh để thu thuế và giữ thành khi bị vây. 19 danh hiệu cộng nhẹ 1-3%.
 - **Ngắm cảnh:** nút máy ảnh (phím V) ẩn hết nút và thanh máu, vẫn chạy nhảy được.
 - **4 chế độ:** Đi ải (16 màn, 4 boss), Tháp thử thách vô tận, Tỷ võ với bot (1v1, 3v3, 3 độ khó), Chiến trường 5v5 tranh cờ.
-- **Trang bị:** 6 ô, 5 bậc, 4 phẩm chất. Mọi món đều hiện trên người: mũ, áo, áo choàng hoặc cánh, giày, ngọc bội, vũ khí. Cường hóa tới +10, thay món mới thì cấp cường hóa đi theo.
+- **Trang bị:** 6 ô, 5 bậc, 4 phẩm chất. Mọi món đều hiện trên người: mũ, áo, áo choàng hoặc phi phong thêu, giày, ngọc bội, vũ khí. Cường hóa tới +10, thay món mới thì cấp cường hóa đi theo.
 - **Hành trình:** 17 nhiệm vụ chính, 3 nhiệm vụ mỗi ngày, chiêu mở dần ở cấp 1, 3, 5, 8, cây kỹ năng 16 lựa chọn mỗi phái.
 - **Admin:** sửa số liệu, thả quái, chỉnh bản đồ, chỉnh bot ngay khi đang chơi.
 

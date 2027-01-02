@@ -39,8 +39,8 @@ def khu_khoi(k, C, W):
             p = v & (l > T) & m; n = S.dil(~m, 1) | (rgb.min(2) > 236); lb, sz = label(p, False); ok = np.unique(lb[p & n]); b = np.isin(lb, ok[ok > 0]); m = m & ~(S.dil(b, 1) & (l > T * .8) & v if T < .85 else b)
         lb, sz = label(m); m = lb == int(np.argmax(sz)); ys, xs = np.where(m); C[i] = (rgb[ys.min():ys.max() + 1], m[ys.min():ys.max() + 1], x0, y0 + ys.min())
     return C
-NPC = {'npc-1': ('gacai', 'thap', 'loi', 'quan'), 'npc-2': ('sugia', 'bang', 'phuxe', 'ren'), 'npc-3': ('may', 'cao', 'su', 'suquan')}
-TB = {'mu-nam': ('mu_nam_1_{}', 'mu_nam_2_{}'), 'mu-nu': ('mu_nu_1_{}', 'mu_nu_2_{}'), 'choang-canh': ('choang_{}', 'canh_{}'), 'giay': ('giay_{}', 'ong_{}'), 'ngoc-dai': ('ngoc_{}', 'dai_{}')}
+NPC = {'npc-1': ('gacai', 'thap', 'loi', 'quan'), 'npc-2': ('sugia', 'bang', 'phuxe', 'ren'), 'npc-3': ('may', 'cao', 'su', 'suquan'), 'dan-1': ('batu', 'basen', 'lam', 'cout'), 'dan-2': ('namcui', 'bay', 'khach', 'co')} # dan: dân làng, hàng 2 và 3 là hai bước đi
+TB = {'mu-nam': ('mu_nam_1_{}', 'mu_nam_2_{}'), 'mu-nu': ('mu_nu_1_{}', 'mu_nu_2_{}'), 'choang': ('choang_{}', 'choangq_{}'), 'vai': ('vai_{}', 'vaiq_{}'), 'giay': ('giay_{}', 'ong_{}'), 'ngoc-dai': ('ngoc_{}', 'dai_{}')}
 def tach(im):
     """mặt nạ vật: loang màu nền từ mép vào, thêm các lỗ kín phẳng đúng màu nền"""
     a = im.astype(int); H, W, _ = a.shape; v = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)]); nen = np.median(v, 0); d = np.abs(a - nen).max(2); sai = 20 if nen.mean() > 225 else 26
@@ -117,18 +117,19 @@ def quai(k, im, thu):
         else: ghi(k, fr, hd, org)
     return loi, True
 def ghi_npc(xong): p = f'{ROOT}/assets/sprites/npc.json'; json.dump(sorted({*(json.load(open(p)) if os.path.exists(p) else []), *xong}), open(p, 'w'))
-def dung_npc(ten, c, thu): # c: đứng, đứng nhún, lúc nói
+def dung_npc(ten, c, thu, cao=None, di=False): # c: đứng, đứng nhún, lúc nói; dân làng: đứng, hai bước đi. cao: chiều cao người lớn trong tấm, để trẻ con vẫn thấp
     key = 'npc_' + ten; W, H, org = 170, 150, (80, 124)
     for hd in (True, False):
-        z = 1.5 if hd else 1; t = 76 / c[0][1].shape[0] * z; v = [thu_nho(q, t) for q in c]; fr = []
-        for an, seq in (('idle', '0 0 0 0 0 0 0 1'), ('noi', '2 0 2 2')):
-            for n, o in enumerate(seq.split()): q = v[int(o)]; fr.append((an, n, dat(q, round(org[0] * z - q.shape[1] / 2), round(org[1] * z + z - q.shape[0]), round(W * z), round(H * z))))
+        z = 1.5 if hd else 1; t = 76 / (cao or c[0][1].shape[0]) * z; v = {str(i): thu_nho(q, t) for i, q in enumerate(c)}; v['~'] = thu_nho(c[0], t, .985); fr = []
+        for an, seq in ((('idle', '0 0 0 0 ~ ~ ~ ~'), ('run', '1 1 0 2 2 0')) if di else (('idle', '0 0 0 0 0 0 0 1'), ('noi', '2 0 2 2'))):
+            for n, o in enumerate(seq.split()): q = v[o]; fr.append((an, n, dat(q, round(org[0] * z - q.shape[1] / 2), round(org[1] * z + z - q.shape[0]), round(W * z), round(H * z))))
         if thu: hd and xem(key, fr)
         else: ghi(key, fr, hd, org)
 def npc(k, im, thu):
     C, loi, _ = o_luoi(im, 4, 3); xong = []
     if any(c is None for c in C): return loi, None
-    for i, ten in enumerate(NPC[k]): dung_npc(ten, [C[i], C[4 + i], C[8 + i]], thu); xong.append(ten)
+    cao = float(np.median([C[i][1].shape[0] for i in range(4)]))
+    for i, ten in enumerate(NPC[k]): dung_npc(ten, [C[i], C[4 + i], C[8 + i]], thu, cao, k.startswith('dan')); xong.append(ten)
     if not thu: ghi_npc(xong)
     return loi, True
 NGUOI = {'gacai': ('camve', (0, 1, 6)), 'thap': ('daokhach', (0, 1, 6)), 'ren': ('thophi', (0, 1, 6))} # người trong trấn chưa có ảnh riêng: lấy từ ảnh quái của chủ dự án, đổi màu áo
@@ -148,7 +149,6 @@ def trangbi(k, im, thu):
     for i, c in enumerate(C):
         if c is None: continue
         ten = TB[k][i // 5].format(i % 5 + 1); rgb, m, *_ = c
-        if ten.startswith('canh_'): w = m.shape[1] // 2; rgb, m = rgb[:, :w], m[:, :w]; ys, xs = np.where(m); rgb, m = rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1] # một đôi vẽ cân: lấy cánh trái, game tự lật
         Image.fromarray(np.dstack([rgb, m * np.uint8(255)])).save(f'{XEM if thu else DO}/{ten}.png'); n += 1
         if not thu: p = f'{DO}/neo.json'; J = json.load(open(p)) if os.path.exists(p) else {}; J[ten] = None; json.dump(J, open(p, 'w'), indent=0) # ảnh riêng: không dùng điểm neo của hình cắt tạm
     return loi, n > 0
