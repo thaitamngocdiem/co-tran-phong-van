@@ -2,13 +2,8 @@
   "note": "Nguồn gốc hình ảnh. Không dùng hình cắt từ game khác.",
   "assets": [
     {
-      "files": "sprites/{thophi,daokhach,cungthu,camve,thachtang,bonloi,nganlang,bocap,tuyetkhach,mangvuong,kimcang,tuongquan,tuyetvuong}.png",
+      "files": "sprites/{thophi,daokhach,cungthu,camve,thachtang,bonloi,nganlang,bocap,mangxa,tuyetlang,bangtang,tuyetkhach,mangvuong,kimcang,tuongquan,tuyetvuong}.png",
       "source": "Ảnh quái và boss do chủ dự án tự tạo bằng AI (bản gốc ở tools/anh-goc), cắt bằng tools/nhapanh.py",
-      "license": "Theo điều khoản dịch vụ AI của chủ dự án"
-    },
-    {
-      "files": "sprites/{tuyetlang,bangtang,mangxa}.png",
-      "source": "Nhuộm màu từ ảnh Ngân Lang, Thạch Tăng, Cửu U Mãng Vương của chủ dự án (tools/nhapanh.py nhuom)",
       "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     },
     {

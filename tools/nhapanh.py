@@ -5,7 +5,7 @@ Dùng: python3 -B tools/nhapanh.py <ảnh...> [--thu]     tên file quyết đ�
 import json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from sheetlib import label
 import sheets as S
 from khunganh import QUAI, BOSS
@@ -14,7 +14,31 @@ ROOT = S.ROOT; XEM = f'{ROOT}/.shots/nhap'; GOC = f'{ROOT}/tools/anh-goc'; DO = 
 AQ = {'idle': '0 0 1 1', 'run': '2 3^1 3 4 5^1 5', 'wind': '6', 'a1': '6 7 8 8', 'a2': '6 9 9 9 9', 'hurt': '10', 'down': '11'}
 AB = {'idle': '0 0 1 1', 'run': '2 2^2 2^1 3 3^2 3^1', 'wind': '4', 'a1': '4 5 6 6', 'a2': '7 7^6 8 8 8', 'hurt': '10', 'down': '11'}
 CUNG = {**AQ, 'wind': '6 6 7', 'a1': '8 8', 'a2': '9 9'}; RAN = {**AQ, 'idle': '0 0 0 1 1 1', 'a2': '6 9 9 9', 'down': '10 11'}; RANB = {**AB, 'idle': '0 0 0 1 1 1', 'a2': '7 7^6 8 8', 'down': '10 11'}; BON = {**AQ, 'a2': '6 9 9 9'}
-RIENG = {'cungthu': CUNG, 'mangxa': RAN, 'mangvuong': RANB, 'bocap': BON, 'nganlang': BON, 'tuyetlang': BON}
+# ~: co thân 1,5% cho có nhịp thở (ảnh chỉ có một ô đứng yên)
+RIENG = {'cungthu': CUNG, 'mangxa': {'idle': '0 0 0 6 6 6', 'run': '2 2^1 2^1 3 3^1 3^1', 'wind': '1', 'a1': '4 10 5 5', 'a2': '8 7 7 7', 'hurt': '9', 'down': '9 11'}, 'bangtang': {'idle': '0 0 0~ 0~', 'run': '1 2 2^1 3 3^1 1', 'wind': '4', 'a1': '4 5 7 7', 'a2': '8 6 6 6 6', 'hurt': '9', 'down': '10 11'}, 'mangvuong': RANB, 'bocap': BON, 'nganlang': BON, 'tuyetlang': BON}
+# ảnh có tư thế riêng, không theo khung mẫu: hoành độ điểm đứng trong từng ô, tính theo ảnh rộng 1344
+DUNG = {'mangxa': [126, 126, 146, 150, 126, 126, 126, 126, 126, 126, 126, 142], 'tuyetlang': [143, 143, 148, 148, 148, 148, 148, 150, 143, 150, 150, 138], 'bangtang': [101, 76, 75, 69, 158, 112, 78, 78, 131, 142, 142, 150]}
+# khói, băng, vệt chém vẽ liền vào hình: (ô, ngưỡng sáng, vùng). Phần nhạt thông với nền trong vùng bị gỡ, gặp viền đậm thì dừng. ngưỡng 0: cắt hết vùng
+h_ = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
+KHOI = {
+    'mangxa': [(5, .55, [(256, 40), (324, 40), (324, 100), (292, 100), (282, 76), (258, 72)]), (7, .5, [(126, 217), (148, 205), (185, 193), (222, 180), (246, 160), (262, 164), (262, 217)]), (7, .6, [(167, 160), (180, 140), (206, 134), (216, 118), (223, 118), (222, 140), (210, 148), (190, 154)]), (7, .9, h_(52, 160, 90, 178)), (1, .9, h_(90, 110, 125, 140)), (5, .9, h_(92, 124, 120, 138)), (7, 0, [(128, 217), (150, 210), (185, 200), (205, 190), (225, 180), (246, 165), (262, 165), (262, 217)])],
+    'tuyetlang': [(0, 0, [(287, 60), (312, 60), (312, 94), (279, 94), (279, 71)]), (5, .7, [(56, 112), (97, 116), (100, 128), (106, 140), (56, 140)]), (5, .9, h_(100, 112, 116, 128)), (8, .74, [(286, 15), (318, 15), (318, 130), (252, 132), (224, 128), (200, 142), (196, 132), (226, 116), (244, 100), (262, 90), (266, 70), (283, 56)]), (8, .9, h_(196, 116, 218, 136))],
+    'bangtang': [(0, 0, h_(0, 178, 55, 234)), (0, .8, h_(80, 192, 174, 228)), (8, .8, h_(100, 192, 228, 226)), (5, .8, h_(60, 166, 94, 190)), (0, 0, h_(160, 184, 210, 234)), (0, 0, [(84, 207), (109, 209), (108, 222), (84, 223)]), (0, 0, h_(0, 228, 210, 234)), (5, 0, h_(0, 148, 61, 190)), (5, 0, h_(91, 172, 132, 190)), (8, 0, h_(22, 178, 69, 232)), (8, 0, [(109, 209), (155, 211), (155, 224), (109, 224)]), (8, 0, h_(194, 182, 230, 232)), (8, 0, h_(22, 224, 230, 232)), (0, .6, [(18, 38), (78, 50), (80, 62), (87, 72), (86, 84), (18, 84)]), (0, .6, h_(129, 60, 154, 86)), (0, .9, [(62, 112), (74, 120), (76, 156), (64, 158)]), (0, .6, h_(0, 176, 56, 234)), (0, .6, [(82, 201), (112, 204), (110, 224), (82, 228)]), (0, .6, h_(159, 176, 210, 234)), (0, .6, h_(0, 224, 210, 234)), (0, .6, h_(140, 221, 160, 234)), (0, .9, h_(158, 14, 208, 76)),
+        (1, .6, [(0, 38), (48, 48), (56, 64), (68, 70), (62, 78), (0, 78)]), (1, .9, h_(134, 14, 186, 76)), (2, .6, [(0, 48), (40, 52), (50, 64), (62, 70), (60, 79), (0, 79)]), (2, .9, h_(128, 14, 186, 78)), (3, .6, [(0, 48), (40, 54), (48, 66), (58, 70), (54, 79), (0, 79)]), (3, .9, h_(126, 14, 180, 76)),
+        (4, .6, [(96, 20), (128, 32), (136, 50), (137, 62), (96, 58)]), (4, .72, h_(0, 6, 86, 104)), (5, .55, [(0, 148), (63, 148), (66, 178), (62, 188), (0, 188)]), (5, .6, h_(60, 179, 126, 188)), (5, .66, [(200, 112), (246, 120), (250, 134), (262, 150), (200, 150)]), (5, .9, h_(238, 88, 304, 148)), (6, 0, h_(140, 192, 294, 206)), (7, .9, h_(202, 56, 264, 114)),
+        (8, .72, [(0, 0), (80, 0), (80, 64), (74, 100), (0, 100)]), (8, .6, [(22, 176), (74, 186), (73, 232), (22, 232)]), (8, .62, [(106, 198), (122, 184), (130, 201), (152, 205), (160, 208), (156, 222), (110, 224)]), (8, .6, [(190, 180), (230, 180), (230, 232), (168, 232), (192, 220)]), (8, .6, h_(22, 222, 230, 232)), (9, .9, h_(0, 24, 58, 78)), (10, .9, h_(0, 12, 64, 74)), (11, .74, h_(0, 0, 320, 128))]}
+def khu_khoi(k, C, W):
+    z = W / 1344
+    for i, c in enumerate(C):
+        L = [q for q in KHOI.get(k, []) if q[0] == i]
+        if k not in KHOI or c is None: continue
+        rgb, m, x0, y0 = c; l = rgb.astype(float) @ np.array([.3, .59, .11]) / 255
+        for _, T, P in L:
+            v = Image.new('L', m.shape[::-1], 0); ImageDraw.Draw(v).polygon([(x * z, y * z) for x, y in P], fill=255); v = np.asarray(v) > 0
+            if not T: m = m & ~v; continue
+            p = v & (l > T) & m; n = S.dil(~m, 1) | (rgb.min(2) > 236); lb, sz = label(p, False); ok = np.unique(lb[p & n]); b = np.isin(lb, ok[ok > 0]); m = m & ~(S.dil(b, 1) & (l > T * .8) & v if T < .85 else b)
+        lb, sz = label(m); m = lb == int(np.argmax(sz)); ys, xs = np.where(m); C[i] = (rgb[ys.min():ys.max() + 1], m[ys.min():ys.max() + 1], x0, y0 + ys.min())
+    return C
 NPC = {'npc-1': ('gacai', 'thap', 'loi', 'quan'), 'npc-2': ('sugia', 'bang', 'phuxe', 'ren'), 'npc-3': ('may', 'cao', 'su', 'suquan')}
 TB = {'mu-nam': ('mu_nam_1_{}', 'mu_nam_2_{}'), 'mu-nu': ('mu_nu_1_{}', 'mu_nu_2_{}'), 'choang-canh': ('choang_{}', 'canh_{}'), 'giay': ('giay_{}', 'ong_{}'), 'ngoc-dai': ('ngoc_{}', 'dai_{}')}
 def tach(im):
@@ -63,17 +87,17 @@ def la_mat(im, v): # phần da trong vành rộng quanh lỗ
     y, x = np.where(v); a, b = max(0, y.min() - 14), max(0, x.min() - 14); q = v[a:y.max() + 15, b:x.max() + 15]; c = im[a:y.max() + 15, b:x.max() + 15]; r = S.dil(q, 11) & ~S.dil(q, 3); h, s, l = S.hsv(c); return ((h > 10) & (h < 42) & (s > .12) & (s < .6) & (l > .7) & (c.min(2) < 244))[r].mean() > .3
 def sao_khong(im, q, bx): # giữ khối rời nếu nó nằm sát thân và không phải chấm sáng nhạt như dấu sao
     y, x = np.where(q); cx, cy = x.mean(), y.mean(); c = im[q].mean(0); nhat = c.min() > 170 and c.max() - c.min() < 40; return bx[0] <= cx <= bx[1] and bx[2] <= cy <= bx[3] and not (nhat and len(x) < 900)
-def thu_nho(c, t):
+def thu_nho(c, t, cao=1):
     """thu về cỡ game, cạnh cứng, viền tối như các hình khác"""
-    rgb, m, *_ = c; a = np.dstack([rgb.astype(float), m * 255.]); a[..., :3] *= a[..., 3:] / 255; w, h = max(1, round(m.shape[1] * t)), max(1, round(m.shape[0] * t)); r = np.stack([np.asarray(Image.fromarray(a[..., i].astype(np.float32)).resize((w, h), Image.Resampling.BOX if t < .5 else Image.Resampling.LANCZOS)) for i in range(4)], -1); return S.harden(np.clip(r, 0, 255), soft=.45)
+    rgb, m, *_ = c; a = np.dstack([rgb.astype(float), m * 255.]); a[..., :3] *= a[..., 3:] / 255; w, h = max(1, round(m.shape[1] * t)), max(1, round(m.shape[0] * t * cao)); r = np.stack([np.asarray(Image.fromarray(a[..., i].astype(np.float32)).resize((w, h), Image.Resampling.BOX if t < .5 else Image.Resampling.LANCZOS)) for i in range(4)], -1); return S.harden(np.clip(r, 0, 255), soft=.45)
 def ghi(key, fr, hd, org):
     S.HD = 1.5 if hd else 1; S.OUT = f'{ROOT}/assets/' + ('hd' if hd else 'sprites'); S.pack(key, fr, org)
 def dat(im, x, y, W, H): o = np.zeros((H, W, 4), np.uint8); h, w = im.shape[:2]; X, Y = max(0, x), max(0, y); o[Y:y + h, X:x + w] = im[Y - y:Y - y + min(h, H - y), X - x:X - x + min(w, W - x)]; return o
 def quai(k, im, thu):
     boss = k in BOSS; A = RIENG.get(k, AB if boss else AQ); C, loi, _ = o_luoi(im, 4, 3); cu = json.load(open(f'{ROOT}/assets/sprites/{k}.json'))
     if any(c is None for c in C): return loi, None
-    h = [c[1].shape[0] for c in C]; dung = [0, 1, 2, 3] if boss else [0, 1, 2, 3, 4, 5]
-    if max(h[i] for i in dung[:2]) / min(h[i] for i in dung[:2]) > 1.12: loi.append('hai ô đứng yên khác cỡ nhau')
+    C = khu_khoi(k, C, im.shape[1]); D = DUNG.get(k); h = [c[1].shape[0] for c in C]; dung = [0, 1, 2, 3] if boss else [0, 1, 2, 3, 4, 5]
+    if not D and max(h[i] for i in dung[:2]) / min(h[i] for i in dung[:2]) > 1.12: loi.append('hai ô đứng yên khác cỡ nhau')
     cao = cu['idle'][0][3]; ref = {'idle': 0, 'run': 2}; W, H = (340, 300) if boss else (220, 190); org = (W // 2, H - 34); so = [A['idle'].split()[0]]
     def goc(o): # điểm đứng của ô này theo hình cũ cùng động tác: lệch so với tâm khung
         for an, seq in A.items():
@@ -85,9 +109,9 @@ def quai(k, im, thu):
         z = 1.5 if hd else 1; t = cao / h[0] * z; ve = {}; fr = []
         for an, seq in A.items():
             for n, tok in enumerate(seq.split()):
-                o, _, l = tok.partition('^'); o = int(o)
-                if o not in ve: ve[o] = thu_nho(C[o], t)
-                q = ve[o]; dx, dy = goc(o); x = round(org[0] * z - q.shape[1] / 2 - dx * z); y = round(org[1] * z + min(dy, 3) * z - q.shape[0] - float(l or 0) * z); fr.append((an, n, dat(q, x, y, round(W * z), round(H * z))))
+                o, _, l = tok.partition('^'); tho = o.endswith('~'); ma = o; o = int(o.rstrip('~'))
+                if ma not in ve: ve[ma] = thu_nho(C[o], t, .985 if tho else 1)
+                q = ve[ma]; dx, dy = (0, 2) if D else goc(o); x = round(org[0] * z - (D[o] * im.shape[1] / 1344 * t if D else q.shape[1] / 2 + dx * z)); y = round(org[1] * z + min(dy, 3) * z - q.shape[0] - float(l or 0) * z); fr.append((an, n, dat(q, x, y, round(W * z), round(H * z))))
         if thu:
             if hd: xem(k, fr)
         else: ghi(k, fr, hd, org)
@@ -132,24 +156,10 @@ def xem(k, fr):
     os.makedirs(XEM, exist_ok=True); w, h = fr[0][2].shape[1::-1]; o = Image.new('RGB', (w * 8, h * ((len(fr) + 7) // 8)), (86, 98, 112))
     for i, (_, _, a) in enumerate(fr): q = Image.fromarray(a); o.paste(q, (i % 8 * w, i // 8 * h), q)
     o.save(f'{XEM}/{k}.png')
-def nhuom(k):
-    """hình tạm khi chưa có ảnh riêng: nhuộm từ ảnh anh em của nó. Tuyết Lang từ Ngân Lang, Băng Tăng từ Thạch Tăng, Mãng Xà từ Cửu U Mãng Vương"""
-    im = np.asarray(Image.open(f"{GOC}/{ {'tuyetlang': 'nganlang', 'bangtang': 'thachtang', 'mangxa': 'mangvuong'}[k]}.webp").convert('RGB')); h, s, v = S.hsv(im); l = im @ np.array([.3, .59, .11]) / 255; nen = (im.min(2) > 246); o = im.astype(float); net = l < .24
-    R = lambda m, cs, a, b: o.__setitem__(m, S.ramp(np.clip((l[m] - a) / (b - a), 0, 1), cs))
-    if k == 'tuyetlang': R(~nen & ~net & (s < .3), ['#3c5c8c', '#7c9cc8', '#b8d0ec', '#e6f2ff', '#f8fcff'], .24, .86)
-    elif k == 'mangxa': R(~nen & (h > 88) & (h < 205) & (s > .12), ['#1c0c2c', '#45205e', '#763a98', '#aa68cc', '#dca8f0'], .06, .66)
-    else:
-        da = ~nen & ~net & (s < .2); ao = ~net & (h > 8) & (h < 30) & (s > .55); nut = (h > 32) & (h < 56) & (s > .3) & (v > .74); R(da, ['#1c4c84', '#3c84c0', '#78bce8', '#b8e6fc', '#effcff'], .2, .74); R(ao, ['#101c44', '#1e3670', '#3054a0', '#5480cc', '#8cb4ec'], .2, .66); R(nut, ['#58d8ff', '#a8f4ff', '#ffffff'], .5, .95)
-    if k == 'mangxa': # xếp lại ô của bảng boss cho khớp bảng quái
-        H, W = im.shape[0] // 3, im.shape[1] // 4; c = np.clip(o, 0, 255).astype(np.uint8); return np.vstack([np.hstack([c[i // 4 * H:(i // 4 + 1) * H, i % 4 * W:(i % 4 + 1) * W] for i in r]) for r in ((0, 1, 2, 3), (2, 3, 4, 5), (6, 8, 10, 11))])
-    o[net & ~nen] = o[net & ~nen] * np.array([.8, .9, 1.25]); return np.clip(o, 0, 255).astype(np.uint8)
 def sua(k, loi): # câu lệnh nhắn lại cho banana theo ô hỏng
     o = sorted({tuple(map(int, m)) for m in re.findall(r'hàng (\d), cột (\d)', ' '.join(loi))}); return 'Keep everything else identical. Only redraw ' + ', '.join(f'cell (row {h}, column {c})' for h, c in o) + ': one complete figure, centred in its own cell with clear empty space around it, same character, same size, feet on the same baseline as its row.' if o else 'Create the image again: every cell must hold exactly one complete figure of the same size, nothing touching its neighbour.'
 def main(A):
     if A[0] == 'nguoi': print(nguoi('--thu' in A)); return # người trong trấn từ ảnh quái
-    if A[0] == 'nhuom': # python3 -B tools/nhapanh.py nhuom tuyetlang bangtang [--thu]
-        for k in A[1:]: k.startswith('--') or print(k, *quai(k, nhuom(k), '--thu' in A))
-        return
     thu = '--thu' in A; A = [a for a in A if not a.startswith('--')]; do = False
     for f in A:
         k = re.sub(r'[ _]*\(\d+\)$', '', os.path.splitext(os.path.basename(f))[0].strip().lower()); k = k.replace('_', '-') if k.replace('_', '-') in (*NPC, *TB) else k; im = np.asarray(Image.open(f).convert('RGB')); im, goc = bo_sao(im), im
