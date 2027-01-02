@@ -3,7 +3,9 @@
 import { openMaps, DATA, ELEMENTS } from '../data/registry.js';
 import { save, char, store, cfg, storeCfg, wipe, MAXLV, slotName, opened, openLv } from '../core/save.js';
 import { expNeed, stat } from '../combat/stats.js';
-import { src, img, count, drawHero, needLook } from '../core/assets.js';
+import { src, img, count, frame, need, drawHeroNet, needLook } from '../core/assets.js';
+import { oMon } from '../render/scene.js';
+import { nhip } from '../render/ngoai.js';
 import { loadout, look, fullName, qName, SLOTS, NU } from '../core/inventory.js';
 import { icon } from './hud.js';
 import { veHieu, bien } from '../render/co.js';
@@ -16,7 +18,7 @@ const X = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-wid
 export const S = { name: '', sel: { duel: { map: 'town', size: 1, level: 'caothu', foe: 'any' }, war: { map: 'town', level: 'caothu', che: 'co', phe: 0 }, sect: null, tab: 'sk' }, previews: [] }; export let G = null; let taps = 0, tapT = 0; export const NAV = {}, ACT = {};
 export const init = g => { G = g; };
 /** ô hình một món đồ; viền theo phẩm chất, nhãn cho máy đọc màn hình */
-export const pic = (it, cls = '') => `<canvas class="pic q-${it.q} ${cls}" data-item="${it.s}:${it.t}:${it.c || (it.s === 'ao' ? save.sect : '')}" role="img" aria-label="${esc(fullName(it))}, ${esc(qName(it))}"></canvas>`;
+export const pic = (it, cls = '') => `<canvas class="pic q-${it.q} ${cls}" data-item="${it.s}:${it.t}:${it.c || save.sect}:${it.q}${it.s === 'mu' && char().nu ? ':nu' : ''}" role="img" aria-label="${esc(fullName(it))}, ${esc(qName(it))}"></canvas>`;
 export const heroOf = (sect, eq) => { const c = char(sect), L = loadout(eq ? { ...c, eq } : c); return { kind: 'hero', sect, id: sect, lv: c.lv, st: { cham: 0 }, gear: L.gear, mods: [...L.mods, ...congDH(save.dh.deo)] }; };
 export function toast(s, ms = 1900) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.role = 'status'; d.textContent = s; $ui.append(d); setTimeout(() => d.remove(), ms); }
 export function hide() { S.name = ''; S.previews = []; $ui.replaceChildren(); }
@@ -24,15 +26,16 @@ export function show(name, html) {
   const top = S.name === name ? [...$ui.querySelectorAll('[data-keep]')].map(e => e.scrollTop) : []; S.name = name; S.previews = []; $ui.innerHTML = html; $ui.querySelectorAll('[data-keep]').forEach((e, i) => { e.scrollTop = top[i] || 0; });
   const cv = (q, w, h, f) => $ui.querySelectorAll(q).forEach(c => { c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(c, g); });
   cv('canvas[data-icon]', 48, 48, (c, g) => { const [k, q] = c.dataset.icon.split(':'); g.drawImage(icon(k, q), 0, 0); });
-  cv('canvas[data-item]', 40, 40, (c, g) => { const [k, t, p] = c.dataset.item.split(':'); g.drawImage(k === 'vukhi' ? img.vukhi : img.trangbi, 40 * (t - 1), 40 * (k === 'vukhi' ? Object.keys(DATA.sects).indexOf(p) : k === 'ao' && p === 'caibang' ? 4 : k === 'ao' && p === 'vodang' ? 5 : SLOTS.indexOf(k) - 1), 40, 40, 0, 0, 40, 40); });
-  cv('canvas[data-face]', 40, 40, (c, g) => { const k = c.dataset.face, L = lookOf(c); needLook(k, L, false).then(() => { g.clearRect(0, 0, 40, 40); drawHero(g, k, L, 'idle', 0, 20, 79); }); });
+  cv('canvas[data-item]', 96, 96, (c, g) => { const [s, t, p, q, nu] = c.dataset.item.split(':'); g.drawImage(...oMon({ s, t: +t, c: p, q }, p, !!nu), 96, 96, 0, 0, 96, 96); });
+  cv('canvas[data-face]', 84, 84, (c, g) => { const k = c.dataset.face, L = lookOf(c), ve = (n = 0) => { if (!c.isConnected) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 84, 84); g.setTransform(1.5, 0, 0, 1.5, 0, 0); drawHeroNet(g, k, L, 'idle', 0, 27, 90); if (n < 5) setTimeout(ve, 300 * (n + 1), n + 1); }; needLook(k, L, false).then(() => ve()); });
+  cv('canvas[data-nguoi]', 84, 84, (c, g) => { const k = c.dataset.nguoi; need(k).then(() => { const f = frame(k, 'idle', 0); if (f) g.drawImage(img[k], f[0], f[1], f[2], f[3], 42 - f[4] * 1.5, 130 - f[5] * 1.5, f[2] * 1.5, f[3] * 1.5); }); });
   cv('canvas[data-co]', 90, 90, c => veHieu(c, ...c.dataset.co.split(':'))); $ui.querySelectorAll('canvas[data-dh]').forEach(c => { const b = bien(c.dataset.dh, 30, "'Alegreya',Georgia,serif"); if (b) { c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); c.style.aspectRatio = b.width / b.height; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Danh hiệu'); } });
-  cv('canvas[data-hero]', 164, 126, c => S.previews.push({ c, s: c.dataset.hero, L: lookOf(c), a: 'idle', t: 0, auto: c.dataset.auto != null, n: S.previews.length }));
+  cv('canvas[data-hero]', 276, 213, c => S.previews.push({ c, s: c.dataset.hero, L: lookOf(c), a: 'idle', t: 0, auto: c.dataset.auto != null, n: S.previews.length }));
   if (!view.touch) $ui.querySelector('[data-focus]')?.focus({ preventScroll: true });
 }
-const lookOf = c => { const q = c.dataset.look?.split(':'); return q ? { ao: +q[0], vk: +q[1], ...(q[2] ? { nu: 1 } : null) } : look(char(c.dataset.hero || c.dataset.face)); };
+const lookOf = c => { const th = c.dataset.thu && save.bag.find(x => x.u === c.dataset.thu); if (th) { const h = char(c.dataset.hero); return look({ ...h, eq: { ...h.eq, [th.s]: th } }); } const q = c.dataset.look?.split(':'); return q ? { ao: +q[0], vk: +q[1], mu: +q[3] || 0, khoac: +q[4] || 0, ...(q[2] ? { nu: 1 } : null) } : look(char(c.dataset.hero || c.dataset.face)); };
 const DEMO = ['a1', 'a2', 'a3', 's1', 's2', 's3', 's4a'];
-export function animate(dt) { for (const p of S.previews) { p.t += dt; const n = count(p.s, p.a) || 1, loop = ['idle', 'run', 's4a', 's2'].includes(p.a), fps = p.a === 'idle' ? 6 : p.a === 's4a' ? 20 : p.a === 's3' ? 7 : 12; let i = Math.floor(p.t * fps); if (p.a !== 'idle' && p.t > (loop ? .9 : n / fps + .2)) { p.a = 'idle'; p.t = 0; i = 0; } else if (p.auto && p.a === 'idle' && p.t > 1 + p.n * .25) { p.k = ((p.k ?? -1) + 1) % DEMO.length; p.a = DEMO[p.k]; p.t = 0; i = 0; } const g = p.c.getContext('2d'); g.clearRect(0, 0, 164, 126); g.fillStyle = '#0a0503a0'; g.fillRect(43, 117, 54, 3); g.fillRect(49, 116, 42, 5); drawHero(g, p.s, p.L, p.a, loop || p.a === 'idle' ? i % (count(p.s, p.a) || 1) : Math.min((count(p.s, p.a) || 1) - 1, i), 70, 119); } }
+export function animate(dt) { for (const p of S.previews) { p.t += dt; const n = count(p.s, p.a) || 1, loop = ['idle', 'run', 's4a', 's2'].includes(p.a), fps = p.a === 'idle' ? 6 : p.a === 's4a' ? 20 : p.a === 's3' ? 7 : 12; let i = Math.floor(p.t * fps); if (p.a !== 'idle' && p.t > (loop ? .9 : n / fps + .2)) { p.a = 'idle'; p.t = 0; i = 0; } else if (p.auto && p.a === 'idle' && p.t > 1 + p.n * .25) { p.k = ((p.k ?? -1) + 1) % DEMO.length; p.a = DEMO[p.k]; p.t = 0; i = 0; } const g = p.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 276, 213); g.setTransform(1.5, 0, 0, 1.5, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0503a0'; g.fillRect(55, 133, 54, 3); g.fillRect(61, 132, 42, 5); p.v ||= { vx: 0, vy: 0, face: 1, ground: true }; p.v.vx = p.a === 'run' ? 260 : p.a[0] === 'a' ? 90 : 0; p.v.ground = p.a !== 's4a'; drawHeroNet(g, p.s, p.L, p.a, loop || p.a === 'idle' ? i % (count(p.s, p.a) || 1) : Math.min((count(p.s, p.a) || 1) - 1, i), 82, 135, nhip(p.v, p.tt = (p.tt || 0) + dt)); } }
 
 export const unlocked = id => { const ks = Object.keys(DATA.stages), i = ks.indexOf(id); return i <= 0 || G.cheat.unlock || (save.stars[ks[i - 1]] || 0) > 0; };
 export const nextStage = id => { const ks = Object.keys(DATA.stages); return ks[ks.indexOf(id) + 1] || null; };

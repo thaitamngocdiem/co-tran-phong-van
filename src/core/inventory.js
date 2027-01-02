@@ -2,18 +2,19 @@
 // Món đồ: { u: mã, s: ô, c: phái (chỉ vũ khí), t: bậc 1-5, q: phẩm chất, p: cường hoá, b: [[chỉ số, giá trị]], k: khoá }
 import { DATA } from '../data/registry.js';
 import { gearCost } from '../combat/stats.js';
-export const SLOTS = ['vukhi', 'ao', 'mu', 'giay', 'ngoc'], QS = ['trang', 'xanh', 'tim', 'vang'], MAXPLUS = 10;
+import { ngoaiLook, quy } from './ngoai.js';
+export const SLOTS = ['vukhi', 'ao', 'mu', 'giay', 'ngoc', 'khoac'], QS = ['trang', 'xanh', 'tim', 'vang'], MAXPLUS = 10;
 export const STAT = { atk: 'Công', hp: 'Máu', def: 'Thủ', crit: 'Chí mạng', acc: 'Chính xác', eva: 'Né tránh', speed: 'Tốc độ' };
 const I = () => DATA.items, T = it => I().tiers['t' + it.t], Q = it => I().quality[it.q];
 let seq = 0; const uid = () => Date.now().toString(36) + (seq++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
 export function make(s, t, q = 'trang', c = '', rnd = Math.random) {
   const it = { u: uid(), s, t, q, p: 0, b: [] }; if (s === 'vukhi') it.c = c; const pool = Object.keys(I().subs); for (let i = 0; i < I().quality[q].subs; i++) { const k = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; it.b.push([k, +(I().subs[k] * (.6 + rnd() * .8) * (1 + (t - 1) * .18)).toFixed(4)]); } return it;
 }
-export const nameOf = it => it.s === 'vukhi' ? T(it)[it.c] : I().slots[it.s]['t' + it.t]; export const fullName = it => nameOf(it) + (it.p ? ` +${it.p}` : ''); export const qName = it => Q(it).name; export const tName = it => T(it).name; export const needLv = it => T(it).lv;
+export const nameOf = it => it.s === 'vukhi' ? T(it)[it.c] : I().slots[it.s][(it.s === 'khoac' && quy(it.q) ? 'c' : 't') + it.t]; export const fullName = it => nameOf(it) + (it.p ? ` +${it.p}` : ''); export const qName = it => Q(it).name; export const tName = it => T(it).name; export const needLv = it => T(it).lv;
 /** các dòng chỉ số của một món: [chỉ số, loại, giá trị] */
 export function mods(it) {
   const B = I().base, m = Q(it).mul, pl = 1 + DATA.rules.gearGrow * it.p, t = it.t, out = []; if (it.s === 'vukhi') out.push(['atk', 'pct', T(it).pow * m + (m - 1) * .6]); else if (it.s === 'ao') out.push(['hp', 'pct', T(it).pow * m + (m - 1) * .6], ['def', 'pct', T(it).pow * m + (m - 1) * .6]);
-  else if (it.s === 'mu') out.push(['hp', 'pct', B.muHp * t * m * pl], ['def', 'pct', B.muDef * t * m * pl]); else if (it.s === 'giay') out.push(['speed', 'pct', B.giaySpeed * t * m * pl], ['eva', 'flat', B.giayEva * t * m * pl]); else out.push(['crit', 'flat', B.ngocCrit * t * m * pl], ['atk', 'pct', B.ngocAtk * t * m * pl]);
+  else if (it.s === 'mu') out.push(['hp', 'pct', B.muHp * t * m * pl], ['def', 'pct', B.muDef * t * m * pl]); else if (it.s === 'giay') out.push(['speed', 'pct', B.giaySpeed * t * m * pl], ['eva', 'flat', B.giayEva * t * m * pl]); else if (it.s === 'khoac') out.push(['hp', 'pct', B.khoacHp * t * m * pl], ['eva', 'flat', B.khoacEva * t * m * pl]); else out.push(['crit', 'flat', B.ngocCrit * t * m * pl], ['atk', 'pct', B.ngocAtk * t * m * pl]);
   for (const [k, v] of it.b) out.push([k, ['crit', 'acc', 'eva'].includes(k) ? 'flat' : 'pct', v]); return out.filter(x => x[2] > 0);
 }
 /** điểm sức mạnh để so sánh và chọn "đồ tốt nhất" */
@@ -23,7 +24,7 @@ export function loadout(c) { const e = c.eq, g = { weapon: e.vukhi?.p || 0, armo
 /** bậc áo -> diện mạo: phần lớn phái có 3, Cái Bang có 4 */
 const AO = { caibang: [1, 2, 3, 3, 4], vodang: [1, 2, 3, 3, 4] }; /** phái có cả nhân vật nam và nữ; phái khác cố định */
 export const NU = new Set(['thienvuong', 'vodang']); export const aoOf = (sect, t) => (AO[sect] || [1, 1, 2, 2, 3])[t - 1], aoMax = sect => aoOf(sect, 5);
-export const look = c => ({ ao: aoOf(c.eq.vukhi?.c, c.eq.ao?.t || 1), vk: c.eq.vukhi?.t || 1, ...(c.nu && NU.has(c.eq.vukhi?.c) ? { nu: 1 } : null) });
+export const look = c => ({ ao: aoOf(c.eq.vukhi?.c, c.eq.ao?.t || 1), vk: c.eq.vukhi?.t || 1, ...ngoaiLook(c.eq), ...(c.nu && NU.has(c.eq.vukhi?.c) ? { nu: 1 } : null) });
 /** điểm của món x nếu đem thay món đang mặc: cấp cường hoá cao hơn được chuyển sang */
 export const swapScore = (x, cur) => score(cur && cur.p > x.p ? { ...x, p: cur.p } : x);
 export const canWear = (it, sect, lv) => (it.s !== 'vukhi' || it.c === sect) && lv >= needLv(it);
@@ -42,7 +43,7 @@ export function best(save, sect) { const c = save.chars[sect]; let n = 0; for (c
 export function rollQ(rnd, luck = 1) { const L = QS.map((k, i) => [k, I().quality[k].rate * (i ? luck : 1)]), sum = L.reduce((a, b) => a + b[1], 0); let r = rnd() * sum; for (const [k, w] of L) if ((r -= w) < 0) return k; return 'trang'; }
 /** bậc đồ rơi ở cấp lv; Thần Binh không rơi thường, chỉ từ boss cuối và tháp */
 export function tierAt(lv, rnd, god = 0) { let t = 1; for (let i = 1; i <= 4; i++) if (lv >= I().tiers['t' + i].lv) t = i; if (god && rnd() < god) return 5; if (t < 4 && rnd() < .12 && lv + 2 >= I().tiers['t' + (t + 1)].lv) t++; else if (t > 1 && rnd() < .28) t--; return t; }
-export function roll({ lv, sect, rnd = Math.random, luck = 1, god = 0, slot, tier }) { const s = slot || (rnd() < .3 ? 'vukhi' : SLOTS[1 + Math.floor(rnd() * 4)]), c = s === 'vukhi' ? (rnd() < .75 || slot ? sect : Object.keys(DATA.sects)[Math.floor(rnd() * 3)]) : ''; return make(s, tier || tierAt(lv, rnd, god), rollQ(rnd, luck), c, rnd); }
+export function roll({ lv, sect, rnd = Math.random, luck = 1, god = 0, slot, tier }) { const s = slot || (rnd() < .3 ? 'vukhi' : SLOTS[1 + Math.floor(rnd() * (SLOTS.length - 1))]), c = s === 'vukhi' ? (rnd() < .75 || slot ? sect : Object.keys(DATA.sects)[Math.floor(rnd() * 3)]) : ''; return make(s, tier || tierAt(lv, rnd, god), rollQ(rnd, luck), c, rnd); }
 /** quà nhiệm vụ: 'vukhi3', 'mu1', 'hom' */
 export function gift(code, sect, lv) { if (!code) return null; if (code === 'hom') return roll({ lv, sect, luck: 2 }); const m = /^([a-z]+)([1-5])$/.exec(code); return m && SLOTS.includes(m[1]) ? make(m[1], +m[2], 'xanh', m[1] === 'vukhi' ? sect : '') : null; }
 /* ---- kiểm tra dữ liệu lưu ---- */

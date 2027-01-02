@@ -3,10 +3,11 @@ import { DATA } from '../data/registry.js';
 import { BANG, BOTS, CAU, pheOf } from '../data/giangho.js';
 import { DAN_NOI } from '../data/thoai.js';
 import { make, loadout, tierFor, NU } from '../core/inventory.js';
+import { ngoaiBot } from '../core/ngoai.js';
 import { makeBot } from '../ai/bot.js';
 const DT = 1 / 60;
 /** đồ của bot đúng bậc theo cấp: đủ để đi cùng bãi, không hơn người chơi chăm mặc đồ */
-export function trangBi(sect, lv, nu, rnd = Math.random) { const t = tierFor(lv), c = { lv, horse: Math.min(20, lv >> 1), nu: !!nu && NU.has(sect), eq: { vukhi: make('vukhi', t, 'trang', sect, rnd), ao: make('ao', t, 'trang', '', rnd) } }; c.eq.vukhi.p = c.eq.ao.p = Math.min(5, lv >> 3); return loadout(c); }
+export function trangBi(sect, lv, nu, rnd = Math.random) { const t = tierFor(lv), c = { lv, horse: Math.min(20, lv >> 1), nu: !!nu && NU.has(sect), eq: { vukhi: make('vukhi', t, 'trang', sect, rnd), ao: make('ao', t, 'trang', '', rnd) } }; c.eq.vukhi.p = c.eq.ao.p = Math.min(5, lv >> 3); const L = loadout(c); let s = Math.floor(rnd() * 1e6) + 1; Object.assign(L.look, ngoaiBot(t, () => (s = s * 16807 % 2147483647) / 2147483647)); return L; }
 export const khoa = lv => { const R = DATA.rules, o = {}; for (const [k, v] of [['s2', R.openS2], ['s3', R.openS3], ['s4', R.openS4]]) if (lv < v) o[k] = v; return o; };
 /** thả một bot giang hồ vào thế giới */
 export function thaBot(w, B, { lv = 1, x = 100, team = 0, level = 'caothu', brain } = {}) {

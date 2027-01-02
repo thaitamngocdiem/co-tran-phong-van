@@ -7,8 +7,9 @@ import { DANH } from '../data/danhhieu.js';
 import { BANG } from '../data/giangho.js';
 import { mainQuest, mainDone, waiting } from '../core/quests.js';
 import { NPC, npcOf } from '../modes/tran.js';
+import { meta } from '../core/assets.js';
 import { show, back, esc, fmt, toast, unlocked, NAV, ACT, S, G } from './screens.js';
-const mat = N => `<canvas data-face="${N.sect}" data-look="${N.look.ao}:${N.look.vk}${N.look.nu ? ':nu' : ''}"></canvas>`;
+const mat = N => meta.npc?.includes(N.id) ? `<canvas data-nguoi="npc_${N.id}"></canvas>` : `<canvas data-face="${N.sect}" data-look="${N.look.ao}:${N.look.vk}:${N.look.nu ? 'nu' : ''}:${N.look.mu || 0}:${N.look.khoac || 0}"></canvas>`;
 /** tin ngắn của từng người: đang có gì cho bạn. [chữ, số huy hiệu, bị khoá] */
 export function tin(N) {
   const c = char(); switch (N.man) {
@@ -25,7 +26,7 @@ export function tin(N) {
 }
 /** hộp thoại dưới màn hình; trấn vẫn sống phía sau */
 export function thoai(N, i) {
-  const m = G.world.mode, a = m.npc.find(q => q.npc === N), s = m.noi(a, i), [t, , khoa] = tin(N); S.npc = N.id;
+  const m = G.world.mode, a = m.npc.find(q => q.npc === N), s = m.noi(a, i), [t, , khoa] = tin(N); S.npc = N.id; if (a && G.scene) a.noiT = G.scene.t + 2.8;
   show('thoai', `<section class="thoai" role="dialog" aria-label="Nói chuyện với ${esc(N.ten)}">${mat(N)}<div><h3>${esc(N.ten)}</h3><p>${esc(s)}</p>${t ? `<small class="${khoa ? 'bad' : ''}">${esc(t)}</small>` : ''}</div><div class="acts"><button class="btn go" data-a="npcgo" data-k="${N.id}" ${khoa ? 'disabled' : 'data-focus'}>${esc(N.nut)}</button><button class="btn" data-a="npcnoi" data-k="${N.id}">Hỏi chuyện</button><button class="btn" data-a="resume">Cáo từ</button></div></section>`);
 }
 /** tới nơi sau khi tự chạy: chào rồi mở luôn màn của người đó */

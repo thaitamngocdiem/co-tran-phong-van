@@ -55,7 +55,7 @@ export function xongBangChien(s, k, win) { const g = s.bh, e = s.tg.b[k], b = B(
 /* ---- Biện Kinh ---- */
 export const thueNgay = s => B().thue + B().thueCap * (s.bh?.cap || 1);
 export const coThue = (s, now = new Date()) => s.bk.chu === 'nha' && !s.bk.danh && s.bk.thue !== dayKey(now);
-export function thuThue(s, sect, lv, now = new Date(), rnd = Math.random) { if (!coThue(s, now)) return null; s.bk.thue = dayKey(now); const bac = thueNgay(s), t = Math.max(1, Math.min(5, 1 + Math.floor(lv / 7))), o = ['vukhi', 'ao', 'mu', 'giay', 'ngoc'][Math.floor(rnd() * 5)], it = make(o, t, rnd() < .25 ? 'tim' : 'xanh', o === 'vukhi' ? sect : '', rnd); s.silver += bac; return { bac, ...give(s, it) }; }
+export function thuThue(s, sect, lv, now = new Date(), rnd = Math.random) { if (!coThue(s, now)) return null; s.bk.thue = dayKey(now); const bac = thueNgay(s), t = Math.max(1, Math.min(5, 1 + Math.floor(lv / 7))), o = ['vukhi', 'ao', 'mu', 'giay', 'ngoc', 'khoac'][Math.floor(rnd() * 6)], it = make(o, t, rnd() < .25 ? 'tim' : 'xanh', o === 'vukhi' ? sect : '', rnd); s.silver += bac; return { bac, ...give(s, it) }; }
 const henDanh = (now, r) => +now + (B().henMin + (B().henMax - B().henMin) * r) * GIO;
 export function congThanh(s) { if (!s.bh) return 'Cần có bang của riêng bạn mới được xuất quân.'; if (s.bk.chu === 'nha') return 'Thành đang là của bạn.'; if (s.bh.tv.length < NGUOI_MIN) return `Cần ít nhất ${NGUOI_MIN} người trong bang.`; if (s.bh.quy < B().congPhi) return `Quỹ bang cần ${B().congPhi} bạc để đóng xe húc.`; s.bh.quy -= B().congPhi; return ''; }
 /** kết quả trận Biện Kinh. kieu: cong (ta đánh) hoặc thu (ta giữ) */

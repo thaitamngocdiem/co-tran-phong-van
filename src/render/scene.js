@@ -1,7 +1,9 @@
 // Vẽ thế giới: camera, nhân vật, bóng mờ, hiệu ứng, chữ nổi. Đọc World, không sửa World.
 import { DATA, ELEMENTS } from '../data/registry.js';
 import { view, wctx, octx, VH } from '../core/viewport.js';
-import { img, meta, frame, count, stamp, bounds, drawHero, LOOK } from '../core/assets.js';
+import { img, meta, frame, count, stamp, bounds, drawHero, hinhNpc, LOOK } from '../core/assets.js';
+import { nhip } from './ngoai.js';
+import { oHinh } from '../core/ngoai.js';
 import { fullName, qName } from '../core/inventory.js';
 import { Terrain, glow, light, vignette } from './terrain.js';
 import { cfg } from '../core/save.js';
@@ -14,6 +16,8 @@ import { cast, slam, aura, shot, tier, big, dim, tone, LUM } from './skillfx.js'
 /* binh khí quyết định tiếng vung, tiếng trúng, tiếng ra chiêu */
 const BK = { ngami: 'kiem', vodang: 'kiem', thienvuong: 'kich', caibang: 'bong', duongmon: 'amkhi' }, tiengTrung = e => e.t.kind === 'congtrinh' ? 'trung_go' : e.a.sect === 'vodang' && e.a.act?.k === 's2' ? 'trung_chuong' : BK[e.a.sect] ? 'trung_' + BK[e.a.sect] : 'hit';
 /* kho hạt dùng lại: hạt tắt thì cất vào kho, lần sau lấy ra, không tạo rác giữa trận */
+/** ô hình 96 điểm của một món: [ảnh, x, y] */
+export const oMon = (it, sect, nu) => { const k = oHinh(it, sect, nu); return k ? [img.tuido, ...meta.ngoaitrang.O[k]] : it.s === 'vukhi' ? [img.vukhi, 96 * (it.t - 1), 96 * Object.keys(DATA.sects).indexOf(it.c)] : [img.trangbi, 96 * (it.t - 1), sect === 'caibang' ? 96 : sect === 'vodang' ? 192 : 0]; };
 const kho = []; const hat = (L, x, y, vx, vy, g, life, c, s) => { const p = kho.pop() || { x: 0, y: 0, vx: 0, vy: 0, g: 0, t: 0, life: 0, c: '', s: 1 }; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.g = g; p.t = 0; p.life = life; p.c = c; p.s = s; L.push(p); };
 const lerp = (a, b, t) => a + (b - a) * t, FX = 'fx', F1 = "'Be Vietnam Pro',Arial,sans-serif", F2 = "'Alegreya',Georgia,serif";
 /* chữ: dựng sẵn thành ảnh nhỏ để khỏi strokeText mỗi khung */
@@ -73,8 +77,9 @@ export class Scene {
     } } w.events.length = 0;
   }
   /* ---- chọn khung hình ---- */
-  pose(a) {
-    const t = this.t; if (a.kind === 'hero' || a.kind === 'decoy') {
+  pose(a) { const p = this.dang(a); if (p[3]?.ao && (p[3].khoac || p[3].mu || p[3].ngoc || p[3].giay)) p[4] = nhip(a, this.t); return p; }
+  dang(a) {
+    const t = this.t; if (a.npc) { const k = hinhNpc(a.npc.id); if (k) return t < a.noiT ? [k, 'noi', t * 4 % 4] : [k, 'idle', (t * 1.6 + a.uid) % 8]; } if (a.kind === 'hero' || a.kind === 'decoy') {
       const S = a.sect, lk = a.look || LOOK, f = (an, i) => [S, an, i, lk], rd = (an, i) => ['ride_' + S, an, i, lk], prog = (an, p) => f(an, Math.min(count(S, an) - 1, Math.floor(p * count(S, an))));
       if (a.dead) return f(a.ground ? 'down' : 'tumble', 0); if (a.downT > 0) return f('down', 0); if (a.stunT > 0 || a.st.choang > 0 || a.st.bang > 0) return a.tumble && !a.ground ? f('tumble', 0) : f('hurt', a.stunT > .14 ? 1 : 0);
       const c = a.act; if (c) { const p = Math.min(.999, c.t / c.dur), k = c.k; if (k === 'ra') return a.riding ? rd('atk', Math.floor(p * count('ride_' + S, 'atk'))) : f('a1', 2); if (k === 'dash') return f('dash', t * 14 % 2); if (k[0] === 'a') return prog(k, p); if (c.m.spin || S === 'thienvuong' || S === 'caibang') { if (k === 's2') return f('s2', t * 14 % 3); if (k === 's4') return c.t < c.m.spin ? f('s4a', t * 22 % 8) : prog('s4b', Math.min(.999, (c.t - c.m.spin) / .5)); } if (S === 'duongmon') { if (k === 's4') return f('s4a', t * 16 % 6); } if (S === 'ngami') { if (k === 's2') return f('s2', t * 14 % 3); if (k === 's4') return p < .8 ? prog('s4a', Math.min(.999, p * 2)) : prog('s4b', (p - .8) / .2); } return prog(k, p); }
@@ -85,7 +90,7 @@ export class Scene {
   }
   /** vẽ kết quả của pose(): nhân vật hai lớp hoặc quái một tấm. color = in thành bóng một màu */
   draw1(g, p, x, y, flip, alpha = 1, color) {
-    if (!p[3] && !color) return this.spr(g, p[0], p[1], p[2], x, y, flip, alpha); const one = (c, X, Y) => { if (p[3]) drawHero(c, p[0], p[3], p[1], p[2], X, Y); else { const f = frame(p[0], p[1], p[2]); if (f) c.drawImage(img[p[0]], f[0], f[1], f[2], f[3], X - f[4], Y - f[5], f[2], f[3]); } };
+    if (!p[3] && !color) return this.spr(g, p[0], p[1], p[2], x, y, flip, alpha); const one = (c, X, Y) => { if (p[3]) drawHero(c, p[0], p[3], p[1], p[2], X, Y, p[4]); else { const f = frame(p[0], p[1], p[2]); if (f) c.drawImage(img[p[0]], f[0], f[1], f[2], f[3], X - f[4], Y - f[5], f[2], f[3]); } };
     g.globalAlpha = alpha; if (color || alpha < 1) { const b = bounds(p), c = stamp(color, one, b); if (flip) { g.save(); g.translate(x, y); g.scale(-1, 1); g.drawImage(c, 0, 0, b[2], b[3], b[0], b[1], b[2], b[3]); g.restore(); } else g.drawImage(c, 0, 0, b[2], b[3], x + b[0], y + b[1], b[2], b[3]); } else if (flip) { g.save(); g.translate(x, y); g.scale(-1, 1); one(g, 0, 0); g.restore(); } else one(g, x, y); g.globalAlpha = 1;
   }
   spr(g, k, an, i, x, y, flip, alpha = 1, src = img[k], s = 1, flipY = false) { const f = frame(k, an, i); if (!f) return; if (this.gs) { if (alpha > .02) this.gs.push({ k, an, i, x: x + this.dc.x, y: y + this.dc.y, lat: flip, latY: flipY, al: alpha, s, manh: this.gsM, f, im: img[k] }); return; } /* máy vẽ WebGL nhận hiệu ứng ở đây */ const c = f[6] || src, u = f[6] ? 0 : f[0], v = f[6] ? 0 : f[1]; g.globalAlpha = alpha; if (flip || flipY || s !== 1) { const K = g.goc || 1; g.setTransform((flip ? -s : s) * K, 0, 0, (flipY ? -s : s) * K, x * K, y * K); g.drawImage(c, u, v, f[2], f[3], -f[4], -f[5], f[2], f[3]); g.setTransform(K, 0, 0, K, 0, 0); } else g.drawImage(c, u, v, f[2], f[3], x - f[4], y - f[5], f[2], f[3]); g.globalAlpha = 1; }
@@ -127,7 +132,7 @@ export class Scene {
     if (w.gateR < w.layout.w - 1 || w.mode?.kind !== 'campaign' || w.mode.S.boss) this.gate(g, X(w.gateR), t); if (!(w.gateL > 1) && w.mode) this.gate(g, X(2), t); if (w.gateL > 1 && w.mode?.state === 'fight') this.gate(g, X(w.gateL), t); vignette(g, VW, this.terrain.key); if (this.flash > 0) { g.fillStyle = `rgba(255,244,220,${this.flash})`; g.fillRect(0, 0, VW, 360); }
     this.over(al, X, Y);
   }
-  item(g, d, x, y, t) { const it = d.it, c = QCOL[it.q], r = Object.keys(DATA.sects).indexOf(it.c), ms = this.w.mode?.me?.sect, own = it.s === 'ao' && (ms === 'caibang' ? 4 : ms === 'vodang' ? 5 : 0), b = Math.round(Math.sin(t * 5 + d.t) * 2); glow(g, x, y - 9, 17, c[1], .5 + .2 * Math.sin(t * 6)); g.drawImage(it.s === 'vukhi' ? img.vukhi : img.trangbi, 40 * (it.t - 1), 40 * (it.s === 'vukhi' ? r : own ? own : ['ao', 'mu', 'giay', 'ngoc'].indexOf(it.s)), 40, 40, x - 10, y - 20 + b, 20, 20); }
+  item(g, d, x, y, t) { const it = d.it, c = QCOL[it.q], me = this.w.mode?.me, b = Math.round(Math.sin(t * 5 + d.t) * 2), o = oMon(it, me?.sect, me?.look?.nu); glow(g, x, y - 9, 17, c[1], .5 + .2 * Math.sin(t * 6)); g.imageSmoothingEnabled = true; g.drawImage(o[0], o[1], o[2], 96, 96, x - 11, y - 22 + b, 22, 22); g.imageSmoothingEnabled = false; }
   gate(g, x, t) { if (x < -8 || x > view.VW + 8) return; for (let y = 0; y < 256; y += 7) { g.fillStyle = `rgba(255,${150 + 60 * Math.sin(y + t * 4) | 0},90,${.16 + .16 * Math.sin(t * 5 + y * .15)})`; g.fillRect(x - 2 + Math.sin(y * .3 + t * 6) * 3, y, 3, 6); } }
   zone(g, z, X, Y, t, top = false) {
     const x = X(z.x), y = Y(z.y); if (top && (z.fired || ['bay', 'kiem', 'hoa'].includes(z.kind) || z.kind === 'batquai')) return; if (z.kind === 'bay') { this.spr(g, FX, 'bay', t * 6 % 3, x, y, false, z.t < z.delay ? .5 : 1); if (z.t > z.delay && z.src) this.spr(g, 'fx_duongmon', 'khoi', (t * 9 + z.x) % 12, x, y + 2, false, .7 * dim(z.src), img.fx_duongmon, .9); return; } if (z.kind === 'kiem') { const p = Math.min(1, z.t / z.delay); if (!z.fired || z.t < z.delay + .24) this.spr(g, 'fx_ngami', 'kiem', 0, x, y + 6 - (1 - p * p) * 190, false, z.fired ? 1 - (z.t - z.delay) / .28 : 1, img.fx_ngami, big(z.src)); return; } if (z.kind === 'batquai') { if (!z.fired) { const p = Math.min(1, z.t / z.delay), foe = z.team !== (this.w.mode?.me?.team ?? 0); g.lineWidth = 2; g.globalAlpha = .9; g.strokeStyle = foe ? '#ff4a34' : '#ffe9a0'; g.beginPath(); g.ellipse(x, y, z.r, z.r * .3, 0, 0, 6.3); g.stroke(); g.globalAlpha = foe ? .22 : .1; g.fillStyle = foe ? '#ff2a20' : '#fff2c0'; g.beginPath(); g.ellipse(x, y, z.r * p, z.r * .3 * p, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; } return; } if (z.fired || z.kind === 'hoa') return;

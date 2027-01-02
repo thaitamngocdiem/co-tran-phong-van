@@ -12,8 +12,9 @@ export const items = {
   slots: { // mỗi ô cộng chỉ số nào: k1/v1, k2/v2 nhân theo bậc
     vukhi: { name: 'Vũ khí' }, ao: { name: 'Áo giáp', t1: 'Áo vải thô', t2: 'Áo da trâu', t3: 'Thiết giáp', t4: 'Huyền giáp', t5: 'Long lân giáp' },
     mu: { name: 'Mũ', t1: 'Khăn vải', t2: 'Mũ da', t3: 'Thiết khôi', t4: 'Huyền khôi', t5: 'Long quan' }, giay: { name: 'Giày', t1: 'Giày cỏ', t2: 'Ủng da', t3: 'Thiết ngoa', t4: 'Phong hành ngoa', t5: 'Đạp vân ngoa' }, ngoc: { name: 'Ngọc bội', t1: 'Đá cuội', t2: 'Thanh thạch bội', t3: 'Bạch ngọc bội', t4: 'Huyết ngọc bội', t5: 'Long phượng bội' },
+    khoac: { name: 'Áo choàng', t1: 'Áo tơi cũ', t2: 'Áo choàng len', t3: 'Lam cẩm phi phong', t4: 'Huyết chiến phi phong', t5: 'Kim long phi phong', c1: 'Bạch hạc dực', c2: 'Trúc chỉ dực', c3: 'Lam tinh điệp dực', c4: 'Mặc vũ dực', c5: 'Kim phượng dực' }, // c: hàng Quý và Hiếm là đôi cánh
   },
-  base: { muHp: 0.05, muDef: 0.04, giaySpeed: 0.015, giayEva: 0.01, ngocCrit: 0.02, ngocAtk: 0.03 }, // nhân với bậc (1-5)
+  base: { muHp: 0.05, muDef: 0.04, giaySpeed: 0.015, giayEva: 0.01, ngocCrit: 0.02, ngocAtk: 0.03, khoacHp: 0.03, khoacEva: 0.006 }, // nhân với bậc (1-5)
   quality: { trang: { name: 'Thường', mul: 1, subs: 0, rate: 60, sell: 1 }, xanh: { name: 'Tốt', mul: 1.08, subs: 1, rate: 28, sell: 2 }, tim: { name: 'Quý', mul: 1.18, subs: 2, rate: 10, sell: 5 }, vang: { name: 'Hiếm', mul: 1.3, subs: 3, rate: 2, sell: 12 } },
   subs: { atk: 0.035, hp: 0.05, def: 0.06, crit: 0.015, acc: 0.03, eva: 0.012, speed: 0.02 }, // mức giữa, dao động ±40%
   drop: { mob: 0.05, stage: 0.75, boss: 1, bossExtra: 0.45, luckBoss: 2.2, godBoss: 0.14, bag: 60, respec: 400, horseMax: 10 },

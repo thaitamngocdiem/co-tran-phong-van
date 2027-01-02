@@ -3,6 +3,7 @@ import { mang, dhBot } from '../core/danhhieu.js';
 import { DATA, mapKey } from '../data/registry.js';
 import { World, DT, rng } from '../combat/world.js';
 import { roll, tierAt, tierFor, aoOf, NU } from '../core/inventory.js';
+import { ngoaiBot } from '../core/ngoai.js';
 import { makeBot } from '../ai/bot.js';
 export { congthanh } from './congthanh.js';
 export const BOT_NAMES = ['Độc Cô Hành', 'Lãnh Nguyệt', 'Tiêu Dao Khách', 'Mộ Dung Yên', 'Hàn Phong', 'Tạ Vô Ưu', 'Lục Tiểu Đao', 'Cố Trường Sinh', 'Thẩm Băng', 'Yến Thập Tam', 'Bạch Lạc Mai', 'Đoàn Phi Vũ'];
@@ -10,7 +11,7 @@ const SECTS = () => Object.keys(DATA.sects);
 /** ngoại hình bot theo trình độ: chỉ để nhìn, không cộng chỉ số */
 /** diện mạo của bot có tên: đúng giới tính đã ghi */
 export const lookBot = (V, lv, r, sect) => { const L = botLook(lv, r, sect); if (V) { delete L.nu; if (V.nu && NU.has(sect)) L.nu = 1; } return L; };
-export const botLook = (level, r = Math.random(), sect = '') => { const t = level === 'tanthu' ? (r < .5 ? 1 : 2) : level === 'tongsu' ? (r < .3 ? 4 : 5) : r < .5 ? 3 : 4; return { ao: aoOf(sect, level === 'tongsu' ? 5 : t), vk: t, ...(NU.has(sect) && r * 7919 % 1 < .5 ? { nu: 1 } : null) }; };
+export const botLook = (level, r = Math.random(), sect = '') => { const t = level === 'tanthu' ? (r < .5 ? 1 : 2) : level === 'tongsu' ? (r < .3 ? 4 : 5) : r < .5 ? 3 : 4; let s = Math.floor(r * 1e6) + 1; return { ao: aoOf(sect, level === 'tongsu' ? 5 : t), vk: t, ...ngoaiBot(t, () => (s = s * 16807 % 2147483647) / 2147483647), ...(NU.has(sect) && r * 7919 % 1 < .5 ? { nu: 1 } : null) }; };
 /** chiến lợi phẩm khi hạ quái hoặc boss, dùng chung cho đi ải và tháp */
 export function spoils(w, m, t, { share = 1, sect, lv, god = 0, first = false }) {
   if (t.team === 0 || t.kind === 'decoy') return; const B = t.kind === 'boss', D = DATA.items.drop, d = B ? DATA.bosses[t.id] : DATA.monsters[t.id], g = 1 + .11 * (t.lv - 1), e = Math.round(d.exp * g * share * (B && t.hpMul ? t.hpMul : 1)), at = [t.x, t.y - 20]; m.exp += e; m[B ? 'bossN' : 'mobs']++; w.emit('exp', { x: t.x, y: t.y - t.h, v: e });
