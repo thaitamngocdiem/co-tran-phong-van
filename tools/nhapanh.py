@@ -41,16 +41,31 @@ def khu_khoi(k, C, W):
     return C
 NPC = {'npc-1': ('gacai', 'thap', 'loi', 'quan'), 'npc-2': ('sugia', 'bang', 'phuxe', 'ren'), 'npc-3': ('may', 'cao', 'su', 'suquan'), 'dan-1': ('batu', 'basen', 'lam', 'cout'), 'dan-2': ('namcui', 'bay', 'khach', 'co')} # dan: dân làng, hàng 2 và 3 là hai bước đi
 TB = {'mu-nam': ('mu_nam_1_{}', 'mu_nam_2_{}'), 'mu-nu': ('mu_nu_1_{}', 'mu_nu_2_{}'), 'choang': ('choang_{}', 'choangq_{}'), 'vai': ('vai_{}', 'vaiq_{}'), 'giay': ('giay_{}', 'ong_{}'), 'ngoc-dai': ('ngoc_{}', 'dai_{}')}
-def tach(im):
+def tach(im, kin=True):
     """mặt nạ vật: loang màu nền từ mép vào, thêm các lỗ kín phẳng đúng màu nền"""
     a = im.astype(int); H, W, _ = a.shape; v = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)]); nen = np.median(v, 0); d = np.abs(a - nen).max(2); sai = 20 if nen.mean() > 225 else 26
     z = max(1, round(W / 1400)); g = d <= sai; nho = g[::z, ::z]; lb, sz = label(nho, False); mep = set(np.unique(np.concatenate([lb[0], lb[-1], lb[:, 0], lb[:, -1]]))) - {0}; bg = np.isin(lb, list(mep)); dn = d[::z, ::z]
     for i in range(1, len(sz)):
-        if i not in mep and sz[i] >= 24 and dn[lb == i].mean() < 5: bg |= lb == i
+        if kin and i not in mep and sz[i] >= 24 and dn[lb == i].mean() < 5: bg |= lb == i
     bg = np.repeat(np.repeat(bg, z, 0), z, 1)[:H, :W]; bg = np.pad(bg, ((0, H - bg.shape[0]), (0, W - bg.shape[1])), constant_values=True); bg = bg & g if z == 1 else S.dil(bg, z) & g; return ~bg, nen
+def bo_ke(im):
+    """xóa đường kẻ ô: vệt thẳng mảnh, tối hơn nền, chạy gần hết bề ngang hoặc bề dọc"""
+    H, W, _ = im.shape; g = im.astype(float).mean(2); nen = np.median(g); o = im.copy(); mau = np.median(im.reshape(-1, 3), 0).astype(np.uint8); day = max(6, W // 220)
+    for t in (1, 0):
+        h = g if t else g.T; k = np.pad(h, ((9, 9), (0, 0)), mode='edge'); c = ((h < k[:-18] - 12) & (h < k[18:] - 12) & (abs(k[:-18] - nen) < 16) & (abs(k[18:] - nen) < 16)).mean(1) > .5; i = 0 # hai bên vệt đều là nền, không phải nếp vải
+        while i < len(c):
+            j = i
+            while j < len(c) and c[j]: j += 1
+            if 0 < j - i <= day: a, b = max(0, i - 3), j + 3; (o if t else o.transpose(1, 0, 2))[a:b] = mau
+            i = max(j, i + 1)
+    return o
 def bo_sao(im):
+    W = im.shape[1]
+    for fy, fx, r in ((.9215, .956, round(54 * W / 2720)), (.8405, .9103, 54)): im = go_sao(im, fy, fx, r) # banana đặt dấu sao ở một trong hai chỗ này; chỗ thứ hai cỡ sao không đổi theo khổ ảnh
+    return im
+def go_sao(im, fy, fx, r):
     """dấu sao mờ ở góc dưới phải là lớp trắng có độ trong cố định (tools/sao.png đo trên nền xám): tính ngược ra màu gốc. Chỉ làm khi viền sao thật sự biến mất"""
-    H, W, _ = im.shape; z = W / 2720; r = round(54 * z); y, x = int(H * .9215), int(W * .956)
+    H, W, _ = im.shape; z = r / 54; y, x = int(H * fy), int(W * fx)
     if r < 12 or abs(W / H - 16 / 9) > .03: return im
     s = np.asarray(Image.open(f'{ROOT}/tools/sao.png').resize((r * 2, r * 2), Image.Resampling.BICUBIC)).astype(float) / 255 / 2.5; o = im.astype(float); best = None; vien = np.hypot(*np.gradient(s)) > .03 / max(z, .3)
     do = lambda q: np.abs(np.diff(q.mean(2), axis=0, append=0))[vien].mean() + np.abs(np.diff(q.mean(2), axis=1, append=0))[vien].mean()
@@ -62,9 +77,9 @@ def bo_sao(im):
             if best is None or d > best[0]: best = (d, dy, dx, q, do(c))
     if not best or best[0] < .6 or best[0] < best[4] * .12: return im
     _, dy, dx, q, _ = best; o[y + dy - r:y + dy + r, x + dx - r:x + dx + r] = q; return o.round().astype(np.uint8)
-def o_luoi(im, cot, hang):
+def o_luoi(im, cot, hang, kin=True):
     """chia khối liền về từng ô theo tâm; trả về [(màu, mặt nạ, x0, y0)] và danh sách lỗi"""
-    m, nen = tach(im); H, W = m.shape; z = max(1, round(W / 1400)); lb, sz = label(m[::z, ::z]); cw, ch = W / cot / z, H / hang / z; loi = []; o = {i: [] for i in range(cot * hang)}; to = max(sz[1:] or [0])
+    m, nen = tach(im, kin); H, W = m.shape; z = max(1, round(W / 1400)); lb, sz = label(m[::z, ::z]); cw, ch = W / cot / z, H / hang / z; loi = []; o = {i: [] for i in range(cot * hang)}; to = max(sz[1:] or [0])
     for i in range(1, len(sz)):
         if sz[i] < 6: continue
         y, x = np.where(lb == i); cx, cy = (x.min() + x.max()) / 2, (y.min() + y.max()) / 2; c, h = min(cot - 1, int(cx / cw)), min(hang - 1, int(cy / ch))
@@ -147,13 +162,54 @@ def npc(k, im, thu):
         dung_npc(ten, [C[i], C[4 + i], C[8 + i]], thu, cao, k.startswith('dan')); xong.append(ten)
     if not thu: ghi_npc(xong)
     return loi, True
+# cách đeo từng món, toạ độ theo ảnh rộng 1344. neo: (điểm trên hình) -> (điểm trong game tính từ tâm sọ hoặc gáy), cỡ; lat: lật ngang; xoay: độ, ngược chiều kim; khoet: các vùng bỏ đi khi đeo (lót áo, răng lược cắm trong tóc). Hình trong túi đồ vẫn nguyên vẹn
+CO = lambda *p: list(p)
+DEO = {**{f'choang_{t}': dict(neo=(108, 32, 0, 0, .18)) for t in range(1, 6)}, **{f'choangq_{t}': dict(neo=(124, 42, 0, 0, .16), kin=1) for t in range(1, 6)},
+    'vai_1': dict(neo=(118, 34, 5, -.5, .124), det=.8, khoet=[CO((66, -2), (152, -2), (148, 18), (136, 34), (120, 38), (100, 34), (88, 22)), CO((54, 124), (122, 84), (128, 102), (140, 112), (138, 142), (120, 150), (76, 148))]),
+    'vai_2': dict(neo=(116, 36, 5, -.5, .124), det=.8, khoet=[CO((64, -2), (152, -2), (150, 12), (138, 30), (120, 44), (105, 46), (88, 32), (78, 14)), CO((90, 80), (112, 96), (150, 100), (156, 178), (80, 178))]),
+    'vai_3': dict(neo=(120, 34, 5, -.5, .124), det=.8, khoet=[CO((72, -2), (162, -2), (158, 10), (140, 36), (120, 42), (98, 36), (84, 16)), CO((82, 106), (112, 94), (142, 62), (156, 176), (78, 176))]),
+    'vai_4': dict(neo=(120, 38, 5, -.5, .124), det=.8, khoet=[CO((76, -2), (166, -2), (158, 12), (134, 48), (106, 48), (82, 14)), CO((96, 96), (104, 108), (120, 112), (136, 108), (146, 96), (154, 186), (86, 186))]),
+    'vai_5': dict(neo=(120, 38, 5, -.5, .124), det=.8, khoet=[CO((76, -2), (166, -2), (160, 12), (136, 52), (106, 52), (84, 14)), CO((98, 84), (108, 100), (118, 110), (128, 100), (142, 84), (152, 186), (84, 186))]),
+    'vaiq_1': dict(neo=(116, 50, 5, -.5, .124), det=.84, khoet=[CO((70, -2), (160, -2), (152, 30), (150, 52), (122, 92), (112, 92), (78, 50), (76, 30)), CO((100, 122), (132, 122), (136, 172), (98, 172))]),
+    'vaiq_2': dict(neo=(122, 50, 5, -.5, .124), det=.84, khoet=[CO((70, -2), (174, -2), (160, 26), (158, 50), (132, 90), (118, 100), (106, 90), (82, 50), (80, 26))]),
+    'vaiq_3': dict(neo=(122, 50, 5, -.5, .124), det=.84, khoet=[CO((78, -2), (170, -2), (160, 30), (160, 44), (142, 66), (136, 84), (142, 100), (134, 112), (122, 116), (108, 110), (102, 98), (106, 80), (98, 60), (84, 44), (84, 28)), CO((98, 120), (122, 128), (146, 118), (150, 140), (158, 160), (122, 184), (88, 158), (98, 140))]),
+    'vaiq_5': dict(neo=(122, 50, 5, -.5, .124), det=.84, khoet=[CO((78, -2), (168, -2), (160, 28), (158, 46), (138, 72), (124, 84), (108, 72), (88, 44), (84, 28)), CO((104, 126), (144, 126), (150, 176), (96, 176))]),
+    'mu_nu_1_1': dict(neo=(104, 88, -7, -15.5, .125), xoay=-24, khoet=[CO((62, 106), (88, 132), (138, 84), (112, 58))]),
+    'mu_nu_1_2': dict(neo=(135, 50, -9, -12, .11)), 'mu_nu_1_3': dict(neo=(36, 95, -12, -12, .115), xoay=-15),
+    'mu_nu_1_4': dict(neo=(90, 105, 3, -9, .12), lat=1, thung=1), 'mu_nu_1_5': dict(neo=(92, 112, 2, -9, .13), lat=1),
+    'mu_nu_2_1': dict(neo=(68, 45, -10, -14, .12), lat=1), 'mu_nu_2_2': dict(neo=(95, 84, -1, -11, .12), khoet=[CO((-2, 94), (192, 134), (192, 150), (-2, 150))]),
+    'mu_nu_2_3': dict(neo=(85, 66, -3, -11, .12), lat=1, khoet=[CO((-2, 72), (60, 68), (110, 76), (140, 92), (152, 118), (146, 134), (-2, 130))]),
+    'mu_nu_2_4': dict(neo=(95, 72, 1.5, -6, .145), lat=1, det=.75, mang=1, khoet=[CO((-2, 32), (18, 34), (26, 44), (50, 54), (100, 59), (146, 48), (164, 30), (212, 30), (212, -2), (-2, -2)), CO((-2, 62), (16, 64), (40, 84), (60, 92), (100, 90), (140, 74), (150, 190), (-2, 190))]),
+    'mu_nu_2_5': dict(neo=(105, 145, 1.5, -7, .115), lat=1, thung=1)}
+DEO['vaiq_4'] = DEO['vaiq_3']
+def vung(P, hinh, z): v = Image.new('L', hinh[::-1], 0); ImageDraw.Draw(v).polygon([(x * z, y * z) for x, y in P], fill=255); return np.asarray(v) > 0
+def kin_vien(m, r): # bịt chỗ nền lẹm vào trong qua khe hở của viền
+    d = np.pad(m, r * 2); d = S.dil(d, r); lb, _ = label(~d, False); ng = S.dil(lb == lb[0, 0], r); return m | ~ng[r * 2:-r * 2, r * 2:-r * 2]
+def deo(ten, rgb, m, nen, z):
+    """trả về (hình đeo trên người, điểm neo, hình nguyên vẹn cho túi đồ)"""
+    D = DEO.get(ten)
+    if D is None: return np.dstack([rgb, m * np.uint8(255)]), None, None
+    if D.get('kin'): m = kin_vien(m, round(3 * z))
+    if D.get('thung'): # nền kẹt trong hoa văn chạm thủng
+        lo, sz = label((np.abs(rgb.astype(int) - nen).max(2) <= 24) & m, False); m = m & ~np.isin(lo, [i for i in range(1, len(sz)) if sz[i] >= 4])
+    al = m * 255.; rgb = rgb.copy()
+    if D.get('mang'): # mạng lụa trong mờ, chuỗi ngọc vẫn đặc
+        v = vung([(14, 62), (24, 76), (60, 88), (100, 87), (140, 76), (171, 52), (190, 105), (207, 140), (190, 165), (155, 192), (148, 146), (120, 150), (85, 152), (45, 146), (22, 142), (22, 180), (0, 152)], m.shape, z); toi = S.dil((rgb.min(2) < 96) & m, 2); thieu = v & ~m; rgb[thieu] = (176, 184, 192); q = v & ~toi; rgb[q] = np.clip(rgb[q] * 1.08 + 8, 0, 255).astype(np.uint8); al[q] = 150
+    g = Image.fromarray(np.dstack([rgb, al.astype(np.uint8)])); a = np.asarray(g).copy()
+    for P in D.get('khoet', []): a[vung(P, m.shape, z), 3] = 0
+    o = Image.fromarray(a); ax, ay, gx, gy, t = D['neo']; ax, ay, t = ax * z, ay * z, t / z; q = D.get('det', 1)
+    if q != 1: o = o.resize((o.width, round(o.height * q)), Image.Resampling.LANCZOS); ay *= q # det: ép thấp cho vừa dáng người
+    if D.get('lat'): o = o.transpose(Image.Transpose.FLIP_LEFT_RIGHT); ax = o.width - ax
+    if D.get('xoay'):
+        r = np.radians(D['xoay']); w, h = o.size; o = o.rotate(D['xoay'], Image.Resampling.BICUBIC, expand=True); dx, dy = ax - w / 2, ay - h / 2; ax, ay = o.width / 2 + dx * np.cos(r) + dy * np.sin(r), o.height / 2 - dx * np.sin(r) + dy * np.cos(r)
+    return np.asarray(o), [round(float(ax - gx / t), 2), round(float(ay - gy / t), 2), round(t, 4)], np.asarray(g)
 def trangbi(k, im, thu):
-    C, loi, _ = o_luoi(im, 5, 2); os.makedirs(XEM if thu else DO, exist_ok=True); n = 0
+    C, loi, nen = o_luoi(bo_ke(im), 5, 2, k not in ('choang', 'vai')); ra = XEM if thu else DO; os.makedirs(ra, exist_ok=True); n = 0
     for i, c in enumerate(C):
         if c is None: continue
-        ten = TB[k][i // 5].format(i % 5 + 1); rgb, m, *_ = c
-        Image.fromarray(np.dstack([rgb, m * np.uint8(255)])).save(f'{XEM if thu else DO}/{ten}.png'); n += 1
-        if not thu: p = f'{DO}/neo.json'; J = json.load(open(p)) if os.path.exists(p) else {}; J[ten] = None; json.dump(J, open(p, 'w'), indent=0) # ảnh riêng: không dùng điểm neo của hình cắt tạm
+        ten = TB[k][i // 5].format(i % 5 + 1); rgb, m, *_ = c; a, neo, tui = deo(ten, rgb, m, nen, im.shape[1] / 1344); Image.fromarray(a).save(f'{ra}/{ten}.png'); n += 1
+        if tui is not None: Image.fromarray(tui).save(f'{ra}/o_{ten}.png') # o_: hình trong túi đồ
+        if not thu: p = f'{DO}/neo.json'; J = json.load(open(p)) if os.path.exists(p) else {}; J[ten] = neo; json.dump(J, open(p, 'w'), indent=0)
     return loi, n > 0
 def xem(k, fr):
     os.makedirs(XEM, exist_ok=True); w, h = fr[0][2].shape[1::-1]; o = Image.new('RGB', (w * 8, h * ((len(fr) + 7) // 8)), (86, 98, 112))

@@ -8,7 +8,7 @@
     },
     {
       "files": "sprites/ngoaitrang.webp, tuido.webp",
-      "source": "43 hình (mũ nam, vương miện, giày, áo choàng, vải phi phong, đai, giáp chân, ngọc bội, hào quang) cắt từ ảnh quái và boss AI của chủ dự án bằng tools/catmon.py; còn lại vẽ bằng SVG trong tools/bake/ngoaitrang.js",
+      "source": "Ảnh AI trang bị của chủ dự án (áo choàng, phi phong, áo khoác vai, trâm nữ: 30 món, tools/nhapanh.py) và 31 món cắt từ ảnh quái, boss của chủ dự án (mũ nam, giày, giáp chân, đai, ngọc bội, hào quang: tools/catmon.py); tools/bake/ngoaitrang.js chỉ còn là khuôn cỡ",
       "license": "Thuộc dự án"
     },
     {
@@ -81,8 +81,8 @@
       "license": "Theo các mục tương ứng ở trên"
     },
     {
-      "files": "sprites/npc_{gacai,thap,ren}.png",
-      "source": "Đổi màu từ ảnh AI Cấm Vệ, Đao Khách, Thổ Phỉ của chủ dự án (tools/nhapanh.py nguoi)",
+      "files": "sprites/npc_*.png, hd/npc_*.webp, sprites/mat/*.webp",
+      "source": "Ảnh AI 20 người trong trấn của chủ dự án (tools/anh-goc/npc-*.webp, dan-*.webp), tools/nhapanh.py",
       "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     }
   ]

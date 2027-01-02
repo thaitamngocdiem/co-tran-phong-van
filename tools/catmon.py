@@ -48,7 +48,7 @@ def ngoc(mat, mau, tua): # ngọc bội: mặt khóa đai làm mặt ngọc, tua
     y = 6 + a.shape[0] - 5; x = 15 - t.shape[1] // 2; q = C[y:y + 43, x:x + 20]; q[tm[:q.shape[0]]] = t[:q.shape[0]][tm[:q.shape[0]]]; M[y:y + 43, x:x + 20] |= tm[:q.shape[0]]; x = 15 - a.shape[1] // 2; q = C[6:6 + a.shape[0], x:x + a.shape[1]]; q[b] = a[b]; M[6:6 + a.shape[0], x:x + a.shape[1]] |= b; return C, M
 def tua_s(cs): return [int(cs[2][i:i + 2], 16) for i in (1, 3, 5)]
 def luu(ten, rgb, m, neo, s, J):
-    if ten in J and J[ten] is None: print('giữ ảnh riêng:', ten); return
+    if any(os.path.exists(f'{N.GOC}/{k}.webp') and ten in [q.format(t) for q in L for t in range(1, 6)] for k, L in N.TB.items()): print('giữ ảnh riêng:', ten); return
     m = m if ten.startswith('choang') else ~S.dil(~m, 1); ys, xs = np.where(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; a = np.dstack([rgb, m * 255.])[y0:y1, x0:x1].clip(0, 255).astype(np.uint8); Image.fromarray(a).save(f'{RA}/{ten}.png'); J[ten] = [round(float(neo[0] - x0), 1), round(float(neo[1] - y0), 1), s]
 def main():
     os.makedirs(RA, exist_ok=True); p = f'{RA}/neo.json'; J = json.load(open(p)) if os.path.exists(p) else {}
