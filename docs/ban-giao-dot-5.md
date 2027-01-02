@@ -45,6 +45,20 @@ Lấy ảnh gốc của bạn làm chuẩn, đưa về đúng cỡ hiện trên 
 
 Cả 13 con đều tăng. Cảnh vẽ 540 hàng điểm thay vì 360, tức 2,25 lần số điểm. Đây là phép tính trên hình, không phải ảnh chụp từ máy thật.
 
+## Cảnh phản ứng với nhân vật
+
+Chụp trước và sau khi chơi bằng phím thật: [bang-chung/tuong-tac.webp](bang-chung/tuong-tac.webp).
+
+| Bạn làm gì | Cảnh phản ứng | Đo được |
+|---|---|---|
+| Chạy trên tuyết, cát | In dấu chân, tan dần sau 11 giây | 235 điểm đường: 9 dấu |
+| Chạy trên đường làng | Cỏ hai bên ngả theo luồng gió, cỏ dưới chân rạp | so cùng một khung hình, có và không chạy |
+| Nhảy qua đèn lồng | Đèn đung đưa | 4 độ lên 12 tới 18 độ |
+| Tung tuyệt kỹ | Đất nứt và cháy, ánh chiêu rọi cảnh, đèn gần đó rung mạnh | đèn tới 26 tới 32 độ |
+| Chạy, lướt | Tung bụi, lá, tuyết; gợn sóng khi đi cạnh nước | |
+
+Mọi phản ứng tính theo quãng đường và thời gian, nên máy chậm hay nhanh đều như nhau.
+
 ## Kỹ thuật đồ họa đã dùng
 
 Hình trích từng lớp của máy vẽ: [bang-chung/bang-chung-do-hoa.webp](bang-chung/bang-chung-do-hoa.webp). So độ nét trước và sau: [bang-chung/so-do-net.webp](bang-chung/so-do-net.webp).
@@ -76,7 +90,7 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 
 ## Số đo
 
-- `npm test`: 86 bài. `npm run e2e`: 19 kịch bản.
+- `npm test`: 87 bài. `npm run e2e`: 19 kịch bản.
 - Cách vẽ nhẹ nhất: dưới 16 ms mỗi khung khi CPU chậm 4 lần, 5 đấu 5.
 - Mức Vừa nhẹ hơn Cao khoảng 9%, mức Thấp nhẹ hơn khoảng 30% (đo bằng máy không có card đồ họa, chỉ để so tương đối). Trên iPhone của bạn: mượt, theo lời bạn báo.
 
