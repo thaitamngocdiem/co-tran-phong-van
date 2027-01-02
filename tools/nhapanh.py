@@ -106,7 +106,7 @@ def thu_nho(c, t, cao=1):
     """thu về cỡ game, cạnh cứng, viền tối như các hình khác"""
     rgb, m, *_ = c; a = np.dstack([rgb.astype(float), m * 255.]); a[..., :3] *= a[..., 3:] / 255; w, h = max(1, round(m.shape[1] * t)), max(1, round(m.shape[0] * t * cao)); r = np.stack([np.asarray(Image.fromarray(a[..., i].astype(np.float32)).resize((w, h), Image.Resampling.BOX if t < .5 else Image.Resampling.LANCZOS)) for i in range(4)], -1); return S.harden(np.clip(r, 0, 255), soft=.45)
 def ghi(key, fr, hd, org):
-    S.HD = 1.5 if hd else 1; S.OUT = f'{ROOT}/assets/' + ('hd' if hd else 'sprites'); S.pack(key, fr, org)
+    S.HD = 2 if hd else 1; S.OUT = f'{ROOT}/assets/' + ('hd' if hd else 'sprites'); S.pack(key, fr, org)
 def dat(im, x, y, W, H): o = np.zeros((H, W, 4), np.uint8); h, w = im.shape[:2]; X, Y = max(0, x), max(0, y); o[Y:y + h, X:x + w] = im[Y - y:min(h, H - y), X - x:min(w, W - x)]; return o
 def quai(k, im, thu):
     boss = k in BOSS; A = RIENG.get(k, AB if boss else AQ); C, loi, _ = o_luoi(im, 4, 3); cu = json.load(open(f'{ROOT}/assets/sprites/{k}.json'))
@@ -121,7 +121,7 @@ def quai(k, im, thu):
                 if int(t.split('^')[0]) == o: f = cu[an][min(len(cu[an]) - 1, i * len(cu[an]) // len(T))]; return f[4] - f[2] / 2, f[3] - f[5]
         return 0, 2
     for hd in (True, False):
-        z = 1.5 if hd else 1; t = cao / h[0] * z; ve = {}; fr = []
+        z = 2 if hd else 1; S.HD = z; t = cao / h[0] * z; ve = {}; fr = []
         for an, seq in A.items():
             for n, tok in enumerate(seq.split()):
                 o, _, l = tok.partition('^'); tho = o.endswith('~'); ma = o; o = int(o.rstrip('~'))
@@ -135,7 +135,7 @@ def ghi_npc(xong): p = f'{ROOT}/assets/sprites/npc.json'; json.dump(sorted({*(js
 def dung_npc(ten, c, thu, cao=None, di=False): # c: đứng, đứng nhún, lúc nói; dân làng: đứng, hai bước đi. cao: chiều cao người lớn trong tấm, để trẻ con vẫn thấp
     key = 'npc_' + ten; W, H, org = 170, 150, (80, 124)
     for hd in (True, False):
-        z = 1.5 if hd else 1; t = 76 / (cao or c[0][1].shape[0]) * z; v = {str(i): thu_nho(q, t) for i, q in enumerate(c)}; v['~'] = thu_nho(c[0], t, .985); fr = []
+        z = 2 if hd else 1; S.HD = z; t = 76 / (cao or c[0][1].shape[0]) * z; v = {str(i): thu_nho(q, t) for i, q in enumerate(c)}; v['~'] = thu_nho(c[0], t, .985); fr = []
         for an, seq in ((('idle', '0 0 0 0 ~ ~ ~ ~'), ('run', '1 1 0 2 2 0')) if di else (('idle', '0 0 0 0 0 0 0 1'), ('noi', '2 0 2 2'))):
             for n, o in enumerate(seq.split()): q = v[o]; fr.append((an, n, dat(q, round(org[0] * z - q.shape[1] / 2), round(org[1] * z + z - q.shape[0]), round(W * z), round(H * z))))
         if thu: hd and xem(key, fr)
@@ -179,17 +179,28 @@ DEO = {**{f'choang_{t}': dict(neo=(108, 32, 0, 0, .18)) for t in range(1, 6)}, *
     'mu_nu_1_4': dict(neo=(90, 105, 3, -9, .12), lat=1, thung=1), 'mu_nu_1_5': dict(neo=(92, 112, 2, -9, .13), lat=1),
     'mu_nu_2_1': dict(neo=(68, 45, -10, -14, .12), lat=1), 'mu_nu_2_2': dict(neo=(95, 84, -1, -11, .12), khoet=[CO((-2, 94), (192, 134), (192, 150), (-2, 150))]),
     'mu_nu_2_3': dict(neo=(85, 66, -3, -11, .12), lat=1, khoet=[CO((-2, 72), (60, 68), (110, 76), (140, 92), (152, 118), (146, 134), (-2, 130))]),
-    'mu_nu_2_4': dict(neo=(95, 72, 1.5, -6, .145), lat=1, det=.75, mang=1, khoet=[CO((-2, 32), (18, 34), (26, 44), (50, 54), (100, 59), (146, 48), (164, 30), (212, 30), (212, -2), (-2, -2)), CO((-2, 62), (16, 64), (40, 84), (60, 92), (100, 90), (140, 74), (150, 190), (-2, 190))]),
+    'mu_nu_2_4': dict(neo=(95, 72, 1.5, -6, .145), lat=1, det=.75, mang=1, khoet=[CO((-2, 32), (18, 34), (26, 44), (50, 54), (100, 59), (146, 48), (164, 30), (212, 30), (212, -2), (-2, -2)), CO((-2, 62), (16, 64), (40, 84), (60, 92), (100, 90), (140, 74), (150, 190), (-2, 190)), CO((130, 70), (150, 62), (176, 52), (190, 46), (212, 44), (212, 200), (130, 200))]),
     'mu_nu_2_5': dict(neo=(105, 145, 1.5, -7, .115), lat=1, thung=1),
+    # mũ nam: khoét lòng mũ (đầu nằm trong đó), dây buộc và tua rủ trước mặt; mũ giáp khoét ô mặt
+    'mu_nam_1_1': dict(neo=(140, 116, 0, -3.5, .165), lat=1, khoet=[CO((70, 128), (110, 136), (150, 134), (182, 128), (196, 140), (196, 262), (70, 262))]),
+    'mu_nam_1_2': dict(neo=(86, 108, 0, -3.5, .172), lat=1, khoet=[CO((-2, 97), (30, 96), (62, 101), (100, 112), (140, 126), (158, 130), (152, 144), (120, 146), (60, 140), (-2, 124))]),
+    'mu_nam_1_3': dict(neo=(86, 112, 0, -3.5, .182), lat=1, khoet=[CO((-2, 102), (24, 110), (70, 121), (112, 127), (146, 128), (140, 140), (130, 160), (132, 190), (100, 292), (20, 292), (-2, 140))]),
+    'mu_nam_1_4': dict(neo=(80, 196, 3.2, 5, .182), lat=1, khoet=[CO((36, 166), (60, 172), (86, 160), (108, 166), (119, 182), (121, 206), (112, 226), (116, 244), (100, 256), (110, 322), (40, 322), (50, 262), (34, 222), (32, 190)), CO((-2, 244), (40, 244), (40, 300), (-2, 300)), CO((120, 262), (212, 262), (212, 300), (120, 300))]),
+    'mu_nam_1_5': dict(neo=(76, 200, 3.2, 5, .182), lat=1, thung=12, khoet=[CO((26, 170), (52, 180), (84, 166), (108, 168), (116, 186), (120, 212), (128, 226), (120, 262), (106, 344), (30, 344), (40, 266), (30, 226), (24, 196)), CO((-2, 248), (44, 248), (44, 344), (-2, 344)), CO((118, 268), (212, 268), (212, 344), (118, 344))]),
+    'mu_nam_2_1': dict(neo=(86, 100, 0, -3.5, .172), lat=1, khoet=[CO((-2, 92), (22, 86), (60, 90), (100, 103), (132, 116), (156, 122), (150, 138), (110, 142), (50, 136), (-2, 124))]),
+    'mu_nam_2_2': dict(neo=(108, 132, 0, -3.5, .182), lat=1, khoet=[CO((-2, 136), (34, 124), (70, 128), (110, 138), (150, 146), (182, 146), (178, 164), (100, 222), (-2, 222))]),
+    'mu_nam_2_3': dict(neo=(86, 130, 0, -3.5, .178), lat=1, khoet=[CO((-2, 122), (30, 130), (80, 138), (120, 140), (160, 138), (162, 156), (118, 160), (40, 152), (-2, 140))]),
+    'mu_nam_2_4': dict(neo=(108, 142, -1, -5.5, .136), lat=1, khoet=[CO((30, 134), (70, 144), (120, 152), (182, 150), (184, 168), (100, 168), (30, 150)), CO((-2, 80), (33, 80), (33, 250), (-2, 250))]),
+    'mu_nam_2_5': dict(neo=(108, 162, -1, -5.5, .136), lat=1, khoet=[CO((28, 156), (60, 164), (120, 172), (184, 170), (184, 192), (100, 192), (28, 176)), CO((-2, 90), (31, 90), (31, 264), (-2, 264))]),
     # giày: neo là giữa đế; giáp chân: mép dưới cao hơn đế 4 điểm; ngọc: đầu quai; đai: giữa mặt trước, bỏ nửa vòng sau lưng
     'giay_1': dict(neo=(104, 128, 0, 0, .057), xoay=13, thung=4), 'giay_2': dict(neo=(92, 104, 0, 0, .058), xoay=13), 'giay_3': dict(neo=(96, 236, 0, 0, .055), xoay=4), 'giay_4': dict(neo=(96, 262, 0, 0, .053), xoay=6), 'giay_5': dict(neo=(94, 262, 0, 0, .052), xoay=5),
     'ong_1': dict(neo=(88, 240, .3, -3.8, .068), det=.74, thung=4), 'ong_2': dict(neo=(84, 262, .3, -3.8, .068), det=.68, thung=4), 'ong_3': dict(neo=(72, 274, .3, -3.8, .071), det=.64), 'ong_4': dict(neo=(66, 284, .3, -3.8, .072), det=.62), 'ong_5': dict(neo=(66, 286, .3, -3.8, .072), det=.62),
     'ngoc_1': dict(neo=(56, 8, 0, 0, .07), thung=12), 'ngoc_2': dict(neo=(50, 2, 0, 0, .066)), 'ngoc_3': dict(neo=(56, 2, 0, 0, .068), thung=12), 'ngoc_4': dict(neo=(50, 2, 0, 0, .066), thung=12), 'ngoc_5': dict(neo=(58, 2, 0, 0, .066), thung=12),
-    'dai_1': dict(neo=(105, 54, 0, 0, .1), khoet=[CO((-2, -2), (214, -2), (214, 14), (200, 26), (170, 38), (130, 42), (100, 40), (60, 38), (24, 28), (8, 16), (-2, 14))]),
-    'dai_2': dict(neo=(108, 66, 0, 0, .098), khoet=[CO((-2, -2), (220, -2), (220, 22), (214, 26), (190, 36), (150, 43), (100, 45), (60, 43), (24, 35), (4, 25), (-2, 22))]),
-    'dai_3': dict(neo=(107, 66, 0, 0, .1), thung=12, khoet=[CO((-2, -2), (216, -2), (216, 8), (206, 14), (170, 30), (100, 35), (44, 31), (8, 14), (-2, 8))]),
-    'dai_4': dict(neo=(108, 74, 0, 0, .098), khoet=[CO((-2, -2), (221, -2), (221, 18), (212, 22), (160, 38), (146, 40), (140, 34), (110, 30), (78, 34), (72, 40), (58, 40), (6, 22), (-2, 18))]),
-    'dai_5': dict(neo=(110, 66, 0, 0, .096), thung=12, khoet=[CO((-2, -2), (226, -2), (226, 26), (216, 34), (190, 40), (146, 48), (138, 22), (120, 36), (108, 28), (98, 36), (82, 22), (74, 48), (34, 42), (10, 34), (-2, 28))])}
+    'dai_1': dict(neo=(105, 54, 0, 0, .1), eo=88, khoet=[CO((-2, -2), (214, -2), (214, 14), (200, 26), (170, 38), (130, 42), (100, 40), (60, 38), (24, 28), (8, 16), (-2, 14))]),
+    'dai_2': dict(neo=(108, 66, 0, 0, .098), eo=88, khoet=[CO((-2, -2), (220, -2), (220, 22), (214, 26), (190, 36), (150, 43), (100, 45), (60, 43), (24, 35), (4, 25), (-2, 22))]),
+    'dai_3': dict(neo=(107, 66, 0, 0, .1), eo=90, thung=12, khoet=[CO((-2, -2), (216, -2), (216, 8), (206, 14), (170, 30), (100, 35), (44, 31), (8, 14), (-2, 8))]),
+    'dai_4': dict(neo=(108, 74, 0, 0, .098), eo=90, khoet=[CO((-2, -2), (221, -2), (221, 18), (212, 22), (160, 38), (146, 40), (140, 34), (110, 30), (78, 34), (72, 40), (58, 40), (6, 22), (-2, 18))]),
+    'dai_5': dict(neo=(110, 66, 0, 0, .096), eo=90, thung=12, khoet=[CO((-2, -2), (226, -2), (226, 26), (216, 34), (190, 40), (146, 48), (138, 22), (120, 36), (108, 28), (98, 36), (82, 22), (74, 48), (34, 42), (10, 34), (-2, 28))])}
 DEO['vaiq_4'] = DEO['vaiq_3']
 def vung(P, hinh, z): v = Image.new('L', hinh[::-1], 0); ImageDraw.Draw(v).polygon([(x * z, y * z) for x, y in P], fill=255); return np.asarray(v) > 0
 def kin_vien(m, r): # bịt chỗ nền lẹm vào trong qua khe hở của viền
@@ -208,6 +219,11 @@ def deo(ten, rgb, m, nen, z):
     for P in D.get('khoet', []): a[vung(P, m.shape, z), 3] = 0
     o = Image.fromarray(a); ax, ay, gx, gy, t = D['neo']; ax, ay, t = ax * z, ay * z, t / z; q = D.get('det', 1)
     if q != 1: o = o.resize((o.width, round(o.height * q)), Image.Resampling.LANCZOS); ay *= q # det: ép thấp cho vừa dáng người
+    if D.get('eo'): # quấn quanh eo như ống tròn: hai đầu thu hẹp, tối dần và cong lên
+        b = np.asarray(o).astype(np.float32); H, W = b.shape[:2]; nua = D['eo'] * z; u = (np.arange(W) + .5 - ax) / nua; trong = np.abs(u) < 1; sx = np.where(trong, ax + np.arcsin(np.clip(u, -1, 1)) / (np.pi / 2) * W * .5, -1); n = np.zeros_like(b); b[..., :3] *= b[..., 3:] / 255
+        for x in np.where(trong)[0]:
+            x0 = int(np.clip(sx[x], 0, W - 1)); dy = D.get('vong', 9) * z * (1 - np.sqrt(1 - u[x] ** 2)); y = np.arange(H) + dy; y0 = np.clip(y.astype(int), 0, H - 1); t_ = (y - y.astype(int))[:, None]; c = b[y0, x0] * (1 - t_) + b[np.clip(y0 + 1, 0, H - 1), x0] * t_; c[y >= H] = 0; c[:, :3] *= 1 - .5 * abs(u[x]) ** 3; n[:, x] = c
+        n[..., :3] = np.where(n[..., 3:] > 0, n[..., :3] / np.maximum(n[..., 3:], 1) * 255, 0); o = Image.fromarray(n.clip(0, 255).astype(np.uint8))
     if D.get('lat'): o = o.transpose(Image.Transpose.FLIP_LEFT_RIGHT); ax = o.width - ax
     if D.get('xoay'):
         r = np.radians(D['xoay']); w, h = o.size; o = o.rotate(D['xoay'], Image.Resampling.BICUBIC, expand=True); dx, dy = ax - w / 2, ay - h / 2; ax, ay = o.width / 2 + dx * np.cos(r) + dy * np.sin(r), o.height / 2 - dx * np.sin(r) + dy * np.cos(r)
@@ -220,6 +236,26 @@ def trangbi(k, im, thu):
         if tui is not None: Image.fromarray(tui).save(f'{ra}/o_{ten}.png') # o_: hình trong túi đồ
         if not thu: p = f'{DO}/neo.json'; J = json.load(open(p)) if os.path.exists(p) else {}; J[ten] = neo; json.dump(J, open(p, 'w'), indent=0)
     return loi, n > 0
+def khong(k, im, thu):
+    """tấm nhân vật tay không (nv-<bộ>): phải giữ đúng chỗ đứng từng ô của tấm gốc. So đầu tóc hai tấm, lệch quá thì báo ô"""
+    import neo
+    name = NV[k]; F = neo.o_goc(name); g = Image.open(f'{ROOT}/tools/sheets-goc/{name}.png').size; n = np.asarray(Image.fromarray(im).resize(g, Image.Resampling.LANCZOS)).astype(float); loi = []; dung = {neo._A.split(t.lstrip('F'))[0] for q in neo.chuoi(name).values() for t in q.split()}
+    for o in sorted(dung):
+        if o == '9.1' or o not in F: continue
+        f = F[o]
+        try: m = np.round(np.array(neo.mat(name, o, f), float)).astype(int)
+        except KeyError: m = np.round(neo.khoi_da(f)).astype(int)
+        y, x = m[1] + f['y0'], m[0] + f['x0']; a = f['rgb'][max(0, m[1] - 22):m[1] + 18, max(0, m[0] - 22):m[0] + 22].astype(float); y0, x0 = max(0, m[1] - 22) + f['y0'], max(0, m[0] - 22) + f['x0']; best = (9e9, 0, 0)
+        for dy in range(-12, 13):
+            for dx in range(-12, 13):
+                b = n[max(0, y0 + dy):y0 + dy + a.shape[0], max(0, x0 + dx):x0 + dx + a.shape[1]]
+                if b.shape == a.shape: best = min(best, (np.abs(a - b).mean(), dy, dx))
+        if best[0] > 42: loi.append(f'hàng {o.split(".")[0]}, cột {o.split(".")[1]} khác hẳn tấm gốc')
+        elif max(abs(best[1]), abs(best[2])) > 4: loi.append(f'hàng {o.split(".")[0]}, cột {o.split(".")[1]} lệch {best[2]} ngang, {best[1]} dọc')
+    ok = len(loi) <= 2
+    if ok and not thu: Image.fromarray(im).save(f'{ROOT}/tools/sheets-goc/{name}-khong.webp', quality=96, method=6); print('   chạy tiếp: python3 -B tools/sheets.py ' + name)
+    return loi, ok
+NV = {f'nv-{a}{s}': f'{b}{t}' for a, b in (('', ''), ('ngua-', 'ride_')) for s, t in (('thienvuong', 'thienvuong'), ('thienvuong-nu', 'thienvuong_nu'), ('ngami', 'ngami'), ('duongmon', 'duongmon'), ('caibang', 'caibang'), ('vodang', 'vodang'), ('vodang-nu', 'vodang_nu'))}
 def xem(k, fr):
     os.makedirs(XEM, exist_ok=True); w, h = fr[0][2].shape[1::-1]; o = Image.new('RGB', (w * 8, h * ((len(fr) + 7) // 8)), (86, 98, 112))
     for i, (_, _, a) in enumerate(fr): q = Image.fromarray(a); o.paste(q, (i % 8 * w, i // 8 * h), q)
@@ -229,10 +265,10 @@ def sua(k, loi): # câu lệnh nhắn lại cho banana theo ô hỏng
 def main(A):
     thu = '--thu' in A; A = [a for a in A if not a.startswith('--')]; do = False
     for f in A:
-        k = re.sub(r'[ _]*\(\d+\)$', '', os.path.splitext(os.path.basename(f))[0].strip().lower()); k = k.replace('_', '-') if k.replace('_', '-') in (*NPC, *TB) else k; im = np.asarray(Image.open(f).convert('RGB')); im, goc = bo_sao(im), im
-        lam = quai if k in QUAI or k in BOSS else npc if k in NPC else trangbi if k in TB else None
-        if not lam: print(f'{f}: không biết ảnh này là gì, tên phải là một trong: {", ".join((*BOSS, *QUAI, *NPC, *TB))}'); continue
+        k = re.sub(r'[ _]*\(\d+\)$', '', os.path.splitext(os.path.basename(f))[0].strip().lower()); k = k.replace('_', '-') if k.replace('_', '-') in (*NPC, *TB, *NV) else k; im = np.asarray(Image.open(f).convert('RGB')); im, goc = bo_sao(im), im
+        lam = quai if k in QUAI or k in BOSS else npc if k in NPC else trangbi if k in TB else khong if k in NV else None
+        if not lam: print(f'{f}: không biết ảnh này là gì, tên phải là một trong: {", ".join((*BOSS, *QUAI, *NPC, *TB, *NV))}'); continue
         loi, ok = lam(k, im, thu); do |= lam is trangbi and bool(ok); print(f'{k}: {im.shape[1]} x {im.shape[0]}, ' + ('đã xóa dấu sao, ' if im is not goc else '') + ('đã nhập' if ok and not thu else 'dùng được' if ok else 'CHƯA DÙNG ĐƯỢC') + (''.join('\n  - ' + e for e in loi) + '\n  Nhắn lại banana: ' + sua(k, loi) if loi else ', không lỗi'))
-        if ok and not thu: os.makedirs(GOC, exist_ok=True); g = f'{GOC}/{k}.webp'; Image.fromarray(im).save(g, quality=95, method=6)
+        if ok and not thu and lam is not khong: os.makedirs(GOC, exist_ok=True); g = f'{GOC}/{k}.webp'; Image.fromarray(im).save(g, quality=95, method=6)
     if do and not thu: print(subprocess.run(['node', f'{ROOT}/tools/ngoaitrang.mjs'], capture_output=True, text=True).stdout)
 if __name__ == '__main__': main(sys.argv[1:]) if len(sys.argv) > 1 else print(__doc__)

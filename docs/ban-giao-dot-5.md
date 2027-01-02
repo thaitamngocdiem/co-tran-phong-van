@@ -57,7 +57,7 @@ Lấy ảnh gốc của bạn làm chuẩn, đưa về đúng cỡ hiện trên 
 | Giống ảnh gốc (SSIM) | 0,57 | 0,74 |
 | Chi tiết nhỏ giữ được | 0,43 | 0,74 |
 
-Cả 13 con đều tăng. Cảnh vẽ 540 hàng điểm thay vì 360, tức 2,25 lần số điểm. Đây là phép tính trên hình, không phải ảnh chụp từ máy thật.
+Cả 13 con đều tăng. Cảnh vẽ 720 hàng điểm ở mức Cao (Vừa và Thấp 540) thay vì 360, tức 4 lần số điểm. Đây là phép tính trên hình, không phải ảnh chụp từ máy thật.
 
 ## Cảnh phản ứng với nhân vật
 
@@ -96,7 +96,8 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 
 | Việc | Trạng thái |
 |---|---|
-| Ảnh trang bị | Còn 1 tấm: `mu-nam`, câu lệnh ở `docs/cau-lenh-anh.md`. Tạm dùng hình cắt từ ảnh quái và boss của bạn. Áo choàng, phi phong, áo khoác vai, trâm nữ, giày, giáp chân, ngọc bội, đai đã dùng ảnh bạn gửi: [bang-chung/trang-bi-moi.webp](bang-chung/trang-bi-moi.webp) |
+| Ảnh trang bị | Đủ, kể cả mũ nam. Nhân vật đã làm lại cho nét: [bang-chung/nhan-vat-truoc-sau.webp](bang-chung/nhan-vat-truoc-sau.webp) |
+| Tấm nhân vật tay không | Tùy chọn, để áo và tay giữ nguyên nét vẽ của bạn. Câu lệnh ở `docs/cau-lenh-anh.md` |
 | Ảnh người trong trấn | Đủ 20 người |
 | Giọng miền Nam | Bạn đã duyệt 24 vai, 121 câu. Muốn đổi vai nào thì báo tên |
 | Ba tranh nền | Đã vào game: [bang-chung/ba-canh-moi.webp](bang-chung/ba-canh-moi.webp) |
@@ -104,7 +105,8 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 
 ## Số đo
 
-- `npm test`: 94 bài. `npm run e2e`: 20 kịch bản.
+- `npm test`: 96 bài. `npm run e2e`: 20 kịch bản.
+- Làm lại nhân vật: dung lượng hình tăng khoảng 5,5 MB, tải dần khi cần.
 - Ba cảnh mới: thời gian vẽ mỗi khung không chậm hơn bản cũ quá 10% (đo bằng máy không có card đồ họa, chỉ để so); dung lượng tải giảm khoảng 0,4 MB.
 - Thiên Vương trước và sau khi đổi sang năm đòn: sức đánh quái mỗi giây lệch 1%; tỷ võ 1.000 trận mỗi cặp thắng Đường Môn 50%, Cái Bang 51%, Nga Mi 56%, Võ Đang 51% (trước: 50, 52, 48, 53).
 - Cách vẽ nhẹ nhất: dưới 16 ms mỗi khung khi CPU chậm 4 lần, 5 đấu 5.

@@ -7,7 +7,10 @@ import numpy as np
 from PIL import Image
 from sheetlib import *
 from weapons import tiers
-HD = float(os.environ.get('HD', 1)); OUT = os.path.join(ROOT, '' + ('assets/hd' if HD != 1 else 'assets/sprites') + ''); PAD = 46
+from va import va, da_that, got_vien, muot, no
+CO = [float(q) for q in os.environ.get('HD', '2,1').split(',')]; HD = CO[0]; PAD = 46; NHO = {} # HD=2: bản nét cho máy vẽ WebGL; HD=1: bản thường cho Canvas. Mặc định xuất cả hai
+def thu_muc(): return os.path.join(ROOT, 'assets/hd' if HD != 1 else 'assets/sprites')
+OUT = thu_muc()
 
 # ---------- điểm vũ khí: (gốc x, y) -> (mũi x, y) trong từng khung ----------
 LINE = {
@@ -36,7 +39,6 @@ MAT_NGUA = {'1.1': (92, 100), '1.5': (82, 107), '1.6': (85, 108), '1.7': (84, 88
 LUA_NGUA = {'1.1': [(28, 12, 62, 92), (28, 12, 76, 62)], '1.7': [(118, 38, 174, 92)], '1.5': [(141, 134, 190, 174)], '1.6': [(143, 134, 194, 176)], **{f'2.{c}': [(153, 117, 190, 150)] for c in (1, 2, 3, 4, 7, 8)}}
 LUA = {'1.5': [(2, 10, 31, 62)], '1.7': [(97, 98, 138, 150)], '2.5': [(103, 76, 152, 126)], '2.6': [(0, 121, 46, 142), (0, 102, 20, 124), (111, 74, 160, 126)], '2.7': [(0, 114, 76, 142), (0, 100, 27, 122), (113, 78, 162, 128)], '2.8': [(0, 106, 32, 142), (111, 76, 160, 126)], '3.1': [(103, 64, 152, 106)], '3.2': [(84, 2, 142, 42)], '3.3': [(0, 6, 43, 46)], '3.4': [(93, 82, 130, 142)],
        '3.5': [(0, 110, 24, 144), (100, 94, 132, 130), (106, 94, 132, 144)], '3.7': [(0, 60, 24, 144), (0, 100, 39, 144), (0, 134, 130, 146)], '3.8': [(103, 90, 152, 138)], '4.1': [(105, 58, 154, 96)], '4.2': [(104, 8, 148, 102), (78, 8, 106, 28)], '4.3': [(119, 54, 164, 132), (108, 126, 128, 144)], '4.4': [(107, 52, 158, 126)], '4.5': [(97, 24, 160, 126), (76, 24, 98, 38)], '4.6': [(106, 36, 166, 137)], '4.8': [(94, 92, 156, 162), (50, 141, 156, 162)], '5.2': [(101, 26, 148, 66)]}
-GIU_VU_KHI_TRONG_SHEET = False # True: bậc 5 dùng lại vũ khí vẽ sẵn trong sheet thay cho ảnh năm bậc
 # dao trong tay Đường Môn: (tay x, y, mũi x, y[, cỡ])
 DAO = {'duongmon': {'4.8': [(17, 52, 1, 34), (81, 88, 92, 110)], '5.7': [(22, 80, 2, 97), (79, 67, 101, 86)], '5.8': [(28, 63, 0, 65), (62, 62, 45, 44)]},
        'ride_duongmon': {'1.1': [(63, 153, 92, 168)], '1.2': [(62, 153, 90, 168)], '1.7': [(42, 97, 30, 72, .72), (43, 96, 40, 68, .72), (44, 97, 52, 71, .72)], '1.8': [(58, 151, 84, 166)], '2.1': [(70, 104, 96, 119)], '2.2': [(62, 105, 88, 121)], '2.6': [(84, 96, 104, 80)], '2.7': [(78, 104, 110, 107)], '2.8': [(78, 107, 106, 117)]}}
@@ -88,7 +90,7 @@ def main_part(a, near=3, keep=.12):
 
 def split(name, f):
     """-> (màu người đã tô bù, mặt nạ người, lớp vũ khí gốc RGBA, (gốc, mũi) hoặc None, mặt nạ che)"""
-    rgb, a = f['rgb'], f['a'].copy(); k = f"{f['r']}.{f['c']}"; h, s, v, skin = masks(rgb); H, Wd = a.shape; yy, xx = np.mgrid[0:H, 0:Wd]; W = np.zeros_like(a); E = ends(name, f); hide = np.zeros_like(a)
+    rgb, a = f['rgb'], f['a'].copy(); k = f"{f['r']}.{f['c']}"; h, s, v, skin = masks(rgb); skin = da_that(skin & a); H, Wd = a.shape; yy, xx = np.mgrid[0:H, 0:Wd]; W = np.zeros_like(a); E = ends(name, f); hide = np.zeros_like(a)
     sect = name.replace('ride_', ''); ride = name.startswith('ride_')
     if E and not (name == 'ngami' and k == '3.8'):
         c, tip = E; u = (tip - c) / np.hypot(*(tip - c)); L = np.hypot(*(tip - c)); al = (xx - c[0]) * u[0] + (yy - c[1]) * u[1]; e = (xx - c[0]) * -u[1] + (yy - c[1]) * u[0]; ae = abs(e)
@@ -102,6 +104,8 @@ def split(name, f):
             if ride: col &= (ae < 16) | ice # ngựa trắng nằm ngay sau lưỡi kích
             W |= col; W |= dil(col, 2) & head & a & (v < .42) & ~skin & ((ae < 20) if not ride else (ae < 15))
             glow = (h > 185) & (h < 228) & (v > .62) & (s > .16) & a & ~skin
+            if name == 'thienvuong': # tua đỏ buộc dưới lưỡi kích
+                W |= ((xx < 26) & (yy > 62) & (yy < 118) & a & ~skin) if f['r'] == 1 else no(red & (abs(al - (L - 50)) < 30) & (ae < 27) & a & (xx > 78), 2) & a & ~skin
             if name == 'thienvuong' and f['r'] in (1, 4): W |= glow & ((ae < 42) if f['r'] == 1 else True) & ((al > L * .4) if f['r'] == 1 else True)
             if name == 'thienvuong' and f['r'] == 1: # tia sét phủ lên vai và tóc
                 ls, zs = label(skin); face = ls == int(np.argmax(zs)); W |= (v > .55) & (ae < 31) & (al > L * .43) & a & ~face & (yy < 78)
@@ -121,14 +125,14 @@ def split(name, f):
         elif name == 'ride_duongmon': # nỏ trên ngựa
             W |= (al > L * .3) & (al < L + 4) & (ae < 15) & a & ~skin & ((v > .5) | (h > 8) & (h < 60) & (s > .2) & (v > .22)); hide = skin & (ae < 9) & (al < L * .5) & a
         orig = np.dstack([rgb, (W * 255).astype(np.uint8)])
-        body, ba = inpaint(rgb, a, W, (-u[1], u[0]), 12 if name != 'ride_caibang' else 26)
+        body, ba = va(name, k, rgb, a, W, skin)
     elif k in DAO.get(name, {}): # dao cầm tay: xoá lưỡi cũ quanh đường tay -> mũi
         gr = (h > 95) & (h < 170) & (s > .25) & (v > .46); pale = (s < .32) & (v > .44); metal = gr | pale
         for x0, y0, x1, y1, *_ in DAO[name][k]:
             u = np.array([x1 - x0, y1 - y0], float); L = np.hypot(*u); u /= L; al = (xx - x0) * u[0] + (yy - y0) * u[1]; ae = abs((xx - x0) * -u[1] + (yy - y0) * u[0]); z = (al > 1) & (al < L + 5) & (ae < 8.5); W |= z & metal & a & ~skin
         if not ride and k == '4.8': W |= metal & a & ~skin & (((xx < 22) & (yy > 36) & (yy < 66)) | ((xx > 77) & (yy > 70) & (yy < 100)))
         if ride and k in XOA: q = XOA[k]; W |= metal & a & ~skin & (xx >= q[0]) & (xx < q[2]) & (yy >= q[1]) & (yy < q[3])
-        W |= dil(W, 1) & a & (v < .34) & ~skin; orig = np.dstack([rgb, (W * 255).astype(np.uint8)]); body, ba = inpaint(rgb, a, W, (-u[1], u[0]), 12)
+        W |= dil(W, 1) & a & (v < .34) & ~skin; orig = np.dstack([rgb, (W * 255).astype(np.uint8)]); body, ba = va(name, k, rgb, a, W, skin)
     else: orig = np.zeros((H, Wd, 4), np.uint8); body, ba = rgb.copy(), a
     if not ride: # lỗ trắng kín giữa người và vũ khí
         lo = rgb.min(2); lw, zw = label((lo > {'thienvuong': 240, 'duongmon': 236, 'ngami': 246, 'caibang': 240}[sect]) & a & ~W)
@@ -172,7 +176,7 @@ def split(name, f):
     if fx.any():
         keep = fx & ba; orig[keep & (orig[..., 3] == 0)] = np.dstack([rgb, np.full(a.shape, 255, np.uint8)])[keep & (orig[..., 3] == 0)] if sect == 'ngami' and k in ('4.3', '4.6') else 0; ba = ba & ~fx
     if name != 'ngami' or k not in ('5.6',): ba = ba & main_part(ba, keep=.2 if ride else .12)
-    return body, ba, orig, E, hide
+    return body, got_vien(body, ba), orig, E, hide
 
 # ---------- đổi chất liệu theo bậc áo ----------
 def ramp(v, cs):
@@ -219,25 +223,35 @@ def dress(name, rgb, look, k=''):
 # ---------- thu nhỏ, xoay, lật ----------
 def warp(rgba, sc, rot, flip, ax, ay, size, org, lift=0, breath=0, waist=0):
     """đặt điểm (ax, ay) của ảnh gốc vào org trong khung đích, tỉ lệ sc, xoay rot độ quanh giữa thân"""
-    size = tuple(round(q * HD) for q in size); org = tuple(q * HD for q in org); sc, lift, waist, eo = sc * HD, lift * HD, waist * HD, 34 * HD # HD = 1,5: xuất bản nét hơn cho máy vẽ WebGL
+    size = tuple(round(q * HD) for q in size); org = tuple(q * HD for q in org); sc, lift, waist, eo = sc * HD, lift * HD, waist * HD, 34 * HD # HD = 2: xuất bản nét hơn cho máy vẽ WebGL
     K = 4; im = rgba.astype(np.float32); im[..., :3] *= im[..., 3:] / 255; W, H = size; th = np.radians(-rot); c, s = np.cos(th), np.sin(th); px, py = org[0], org[1] - eo * (rot != 0)
     m = Image.fromarray(im[..., 0]); chans = []; fx = -1 if flip else 1; pv = (ax, ay - (eo / sc if rot else 0))
     # đích -> nguồn
     A = c / sc / K * fx; B = -s / sc / K * fx; D = s / sc / K; Ee = c / sc / K; oy = py - lift
     C = pv[0] - (A * px * K + B * oy * K); F = pv[1] - (D * px * K + Ee * oy * K)
-    for i in range(4): chans.append(np.asarray(Image.fromarray(im[..., i]).transform((W * K, H * K), Image.Transform.AFFINE, (A, B, C, D, Ee, F), Image.Resampling.BILINEAR)).reshape(H, K, W, K).mean((1, 3)))
+    for i in range(4): chans.append(np.asarray(Image.fromarray(im[..., i]).transform((W * K, H * K), Image.Transform.AFFINE, (A, B, C, D, Ee, F), Image.Resampling.BILINEAR if HD == 1 else Image.Resampling.BICUBIC)).clip(0, 255).reshape(H, K, W, K).mean((1, 3)))
     out = np.stack(chans, -1)
     if breath: y = int(org[1] - waist); out[1:y + 1] = out[:y].copy()
     return out
 
+def net(f, suc=.55):
+    """làm rõ nét sau khi phóng: cộng lại phần chi tiết bị nhoè, chỉ trong thân hình"""
+    a = f[..., 3:] / 255; c = f[..., :3]; k = lambda q: sum(np.roll(np.roll(q, dy, 0), dx, 1) * w for dy, dx, w in ((0, 0, 4), (1, 0, 2), (-1, 0, 2), (0, 1, 2), (0, -1, 2), (1, 1, 1), (1, -1, 1), (-1, 1, 1), (-1, -1, 1))) / 16
+    o = f.copy(); d = c - k(c) / np.maximum(k(a), .2) * a; o[..., :3] = np.clip(c + d * suc * (a > .9), 0, 255 * np.maximum(a, .001)); return o
 def harden(f, edge=True, soft=.2):
+    if HD != 1: # bản nét: nét viền vẽ sẵn đã đủ, chỉ gỡ quầng sáng của nền trắng dính ở rìa bằng cách lấy điểm tối nhất ngay bên trong
+        f = net(f); al = f[..., 3]; m = al > 127; rgb = np.clip(f[..., :3] / np.maximum(al, 1)[..., None] * 255, 0, 255); out = np.zeros((*m.shape, 4), np.uint8); q = ~m
+        r = q | np.roll(q, 1, 0) | np.roll(q, -1, 0) | np.roll(q, 1, 1) | np.roll(q, -1, 1); e = r & m; L = rgb @ np.array([.3, .59, .11]); bl, bc = np.where(m, L, 999.), rgb.copy()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1): l2 = np.roll(np.roll(np.where(m & ~e, L, 999.), dy, 0), dx, 1); c2 = np.roll(np.roll(rgb, dy, 0), dx, 1); t = e & (l2 < bl); bl[t] = l2[t]; bc[t] = c2[t]
+        w = .85 if soft < .4 else .5; rgb[e] = rgb[e] * (1 - w) + bc[e] * w; t = e & (bl > 120) & (soft < .4); rgb[t] *= .55; out[m, :3] = rgb[m]; out[m, 3] = 255; return out
     al = f[..., 3]; m = al > 118; rgb = f[..., :3] / np.maximum(al, 1)[..., None] * 255; out = np.zeros((*m.shape, 4), np.uint8); out[m, :3] = np.clip(rgb[m], 0, 255); out[m, 3] = 255
     if edge: e = np.zeros_like(m); e[1:] |= ~m[:-1]; e[:-1] |= ~m[1:]; e[:, 1:] |= ~m[:, :-1]; e[:, :-1] |= ~m[:, 1:]; e &= m; L = out[..., :3] @ np.array([.3, .59, .11]); k = np.where(L > 46, np.maximum(soft, 46 / np.maximum(L, 1)), 1); out[e, :3] = (out[e, :3] * k[e][:, None]).astype(np.uint8)
     return out
 
 # ---------- bảng động tác ---------- "khung", F = lật, @độ = xoay, ~ = nhịp thở, ^n = nhấc n px, b = đổi khung khi áo thấp
 ANIM = {
-    'thienvuong': {'idle': '1.2 1.6 1.2 1.6~ 1.2~ 1.6~', 'run': '3.1 3.2^1 3.5^2 3.6^1 3.4 3.8^1 3.7^2 3.3^1', 'dash': '3.1@12 3.8@13', 'jump': '3.1@-10 3.8@-6', 'fall': '3.5 3.6', 'flip': '3.6@0 3.6@60 3.6@120 3.6@180 3.6@240 3.6@300', 'hurt': '5.2@-4 5.2@-14', 'tumble': '5.6', 'down': '5.5',
+    'thienvuong': {'idle': '1.2 1.2 1.2 1.2~ 1.2~ 1.2~', 'run': '3.1 3.2^1 3.5^2 3.6^1 3.4 3.8^1 3.7^2 3.3^1', 'dash': '3.1@12 3.8@13', 'jump': '3.1@-10 3.8@-6', 'fall': '3.5 3.6', 'flip': '3.6@0 3.6@60 3.6@120 3.6@180 3.6@240 3.6@300', 'hurt': '5.2@-4 5.2@-14', 'tumble': '5.6', 'down': '5.5',
         'a1': '4.2@-8 4.6 4.5 4.3 4.3', 'a2': '4.1@-4 3.4@18 3.8@18 3.8@16 4.1@4', 'a3': '5.2@-10 5.2@-26^5 5.2@-30^8 4.5 4.5 4.3', 's1': '4.1 F4.1 4.3 F4.3 4.1 F4.1 4.3 4.5', 's2': '3.1@19 3.4@19 3.8@19', 's3': '5.1 5.3 5.8 1.2 1.6 1.2~', 's4a': '4.1^4 F4.1^5 2.7^6 F2.7^6 4.1^5 F4.1^4 2.7^4 F2.7^4', 's4b': '5.2@-30^9 4.5 4.5 4.3 4.3'},
     'duongmon': {'idle': '1.7 1.7 1.7 1.7~ 1.7~ 1.7~', 'run': '2.1 2.1^1 2.2^2 2.2^1 2.3 2.3^1 2.4^2 2.4^1', 'dash': '3.7 2.1@8', 'jump': '3.2 3.2', 'fall': '3.5 3.5^1', 'flip': '3.3 3.3@60 3.3@120 3.4 3.3@240 3.3@300', 'hurt': '6.1 6.2', 'tumble': '6.4', 'down': '6.6',
         'a1': '4.8 4.1 4.1 4.1 5.7', 'a2': '1.7 4.3 4.3@-3 4.3 1.7', 'a3': '4.8 5.8 4.6 4.6 4.6 5.7', 's1': '5.8 quat quat 4.7^3 4.7^4 4.6', 's2': '5.1 5.2 5.2 5.1', 's3': '5.8 5.8 5.8 5.8', 's4a': '4.7^4 3.3^5 F4.7^6 F3.3^6 4.6^5 F4.6^4', 's4b': '4.6 4.6 5.7 5.7'},
@@ -287,14 +301,14 @@ def bake_moi(sect, part=None):
     import nhanvat as N; me = sys.modules[__name__]; T = tiers(sect.replace('_nu', '')); tv = 'thienvuong' in sect
     for name, acts, size, org in ((sect, N.ANIM[sect], (210, 170), (105, 128)), ('ride_' + sect, N.RIDE[sect], (220, 190), (110, 160))):
         if part and name != part: continue
-        ride = name.startswith('ride_'); F = {f"{f['r']}.{f['c']}": f for f in frames(name)}; sc = N.SC[name]; cache = {}; layers = {f'ao{i}': [] for i in range(1, N.AO[sect] + 1)} | {f'vk{i}': [] for i in range(1, 6)}; up = 30 if not ride else 66
+        ride = name.startswith('ride_'); F = {f"{f['r']}.{f['c']}": f for f in frames(name)}; sc = N.SC[name]; cache = NHO.setdefault(name, {}); layers = {f'ao{i}': [] for i in range(1, N.AO[sect] + 1)} | {f'vk{i}': [] for i in range(1, 6)}; up = 30 if not ride else 66
         for an, seq in acts.items():
             for n, tok in enumerate(seq.split()):
                 flip = tok[0] == 'F'; tok = tok.lstrip('F'); breath = '~' in tok; tok = tok.replace('~', ''); tok, _, l = tok.partition('^'); tok, _, r = tok.partition('@'); lift, rot = float(l or 0), float(r or 0); f = F[tok]; q = {**N.B[name][tok], 'r': f['r']}
                 if tok not in cache: body, ba, hide = N.split(name, f, q, me); cache[tok] = (body, ba, hide, {})
                 body, ba, hide, done = cache[tok]; ax, ay = N.anchor(name, f, q); H, W = ba.shape
                 for look in range(1, N.AO[sect] + 1):
-                    if look not in done: done[look] = np.dstack([N.dress(name, body, look, q, me), ba * 255.])
+                    if look not in done: done[look] = np.dstack([muot(body, N.dress(name, body, look, q, me), ba, da_that(masks(body)[3] & ba)), ba * 255.])
                     layers[f'ao{look}'].append((an, n, harden(warp(done[look], sc, rot, flip, ax, ay, size, org, lift, breath, up))))
                 for t in range(1, 6):
                     key = f'v{t}'
@@ -316,7 +330,7 @@ def bake(sect, part=None):
         ride = name.startswith('ride_'); F = {f"{f['r']}.{f['c']}": f for f in frames(name)}
         if name == 'duongmon': F['quat'] = {**F['4.6'], 'quat': True}
         if name == 'ngami': g = next(f for f in frames('ride_ngami') if (f['r'], f['c']) == (1, 1)); F['9.1'] = {**g, 'r': 9, 'c': 1, 'k': 120 / 113}
-        sc = SC.get(name, SC['ride']) if ride else SC[sect]; cache = {}; looks = range(1, SO_AO.get(sect, 3) + 1); layers = {f'ao{i}': [] for i in looks} | {f'vk{i}': [] for i in range(1, 6)}
+        sc = SC.get(name, SC['ride']) if ride else SC[sect]; cache = NHO.setdefault(name, {}); mau = NHO.setdefault(name + '/áo', {}); looks = range(1, SO_AO.get(sect, 3) + 1); layers = {f'ao{i}': [] for i in looks} | {f'vk{i}': [] for i in range(1, 6)}
         for an, seq in acts.items():
             for n, tok in enumerate(seq.split()):
                 flip = tok[0] == 'F'; tok = tok.lstrip('F'); breath = '~' in tok; tok = tok.replace('~', ''); lift = 0
@@ -326,7 +340,8 @@ def bake(sect, part=None):
                 if tok not in cache: cache[tok] = (F[tok], *split(name, F[tok])); cache[tok] = slim(*cache[tok]) if name == 'ride_ngami' else cache[tok]
                 for look in looks:
                     f, body, ba, orig, E, hide = cache[tok]; ax, ay = anchor(name, f, ba)
-                    col = dress(name, body, look, tok); al = ba.copy()
+                    if (tok, look) not in mau: mau[tok, look] = muot(body, dress(name, body, look, tok), ba, da_that(masks(body)[3] & ba))
+                    col = mau[tok, look]; al = ba.copy()
                     if ride and sect == 'ngami' and look < 3: h, s, v, _ = masks(f['rgb']); ns = (v > .28) & (h > 160) & (h < 222) & (s > .1); thin = al & ns & ~dil(~dil(~al, 3), 4) & (np.indices(al.shape)[0] > al.shape[0] - 46); al &= ~thin; lb, zb = label(al); al &= np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 150]) # bỏ dải nước mảnh quanh vó
                     if ride and sect == 'caibang' and look < 4: h, s, v, _ = masks(f['rgb']); hot = ((h > 8) & (h < 64) & (v > .8) & (s > .2)) | (f['rgb'].min(2) > 150); hoof = al & hot & (np.indices(al.shape)[0] > (212 if f['r'] == 1 else 168)) & ~dil(~dil(~al, 4), 5); al &= ~hoof; lb, zb = label(al); al &= np.isin(lb, [i for i in range(1, len(zb)) if zb[i] > 400]) # tắt lửa quanh vó
                     im = np.dstack([col, al * 255.]); layers[f'ao{look}'].append((an, n, harden(warp(im, sc * f.get('k', 1), rot, flip, ax, ay, size, org, lift, breath, 30 if not ride else 66))))
@@ -344,9 +359,6 @@ def weapon(sect, name, k, f, T, t, orig, E, hide):
         return Pad(out)
     if E is None: return Pad(out)
     c, tip = E; u = tip - c; L = np.hypot(*u); u = u / L
-    if t == 5 and orig[..., 3].any():
-        if GIU_VU_KHI_TRONG_SHEET and sect != 'duongmon': out[P:P + H, P:P + W] = orig; return Pad(out)
-        if sect != 'duongmon' and not ride: al = (xx - c[0]) * u[0] + (yy - c[1]) * u[1]; ae = abs((xx - c[0]) * -u[1] + (yy - c[1]) * u[0]); q = orig.astype(np.float32).copy(); q[(ae < 10) | ((al > L - 62) & (ae < 32)) | skin, 3] = 0; lb, zb = label(q[..., 3] > 0); q[~np.isin(lb, [i for i in range(1, len(zb)) if zb[i] >= 60]), 3] = 0; out[P:P + H, P:P + W] = q # chỉ giữ vệt chém, tia sét vẽ liền trong sheet
     ay, L0 = T['moc'][t - 1]; z = L / L0
     if sect == 'ngami': z = min(1.02, max(z, .84)) if not ride else .8
     blit(out, trim(sect, T['chinh'][t - 1], ay, t, k), ay, c, u, z, min(1.2, max(1., z * 1.2)) if sect in ('thienvuong', 'caibang') else z, hide, 70 if sect == 'caibang' and t == 1 else 120); return Pad(out)
@@ -386,11 +398,14 @@ def pack(key, fr, org, maxw=1024):
         place[i] = (x, y); x += w + 1; row = max(row, h)
     at = np.zeros((y + row + 1, maxw, 4), np.uint8); meta = {}
     for i, (an, n, im, ox, oy) in enumerate(it): X, Y = place[i]; h, w = im.shape[:2]; at[Y:Y + h, X:X + w] = im; meta.setdefault(an, []).append([int(X), int(Y), int(w), int(h), int(ox), int(oy)])
-    if HD != 1: from hd import ghi; return ghi(key, at, meta)
+    if HD != 1: from hd import ghi; return ghi(key, at, meta, z=HD)
     im = Image.fromarray(at); q = im.convert('RGB').quantize(224, Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE).convert('RGB'); r = np.dstack([np.asarray(q), at[..., 3]]); r[at[..., 3] == 0] = 0; Image.fromarray(r).save(f'{OUT}/{key}.png', optimize=True); json.dump(meta, open(f'{OUT}/{key}.json', 'w'), separators=(',', ':'))
 
+def ca_hai(sect, part):
+    global HD, OUT
+    for HD in CO: OUT = thu_muc(); bake(sect, part)
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor # bộ đi bộ và bộ cưỡi ngựa không phụ thuộc nhau: mỗi nhân một việc
     J = [(s.replace('ride_', ''), p) for s in sys.argv[1:] or (*ANIM, *MOI) for p in ((s,) if s.startswith('ride_') else (s, 'ride_' + s))]
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
-        for j, _ in zip(J, ex.map(bake, *zip(*J))): print(j[1], 'xong')
+        for j, _ in zip(J, ex.map(ca_hai, *zip(*J))): print(j[1], 'xong')

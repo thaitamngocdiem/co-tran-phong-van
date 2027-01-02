@@ -1,26 +1,41 @@
-# Câu lệnh tạo ảnh còn thiếu
+# Câu lệnh tạo ảnh
 
-Chỉ còn một tấm trang bị: mũ của nam. Quái, boss, người trong trấn, áo choàng, áo khoác vai, trâm nữ, giày, giáp chân, ngọc bội, đai và ba tranh nền (Phế Trấn, Thạch Động, Ốc Đảo) đã có ảnh của bạn.
+Mọi ảnh bạn gửi đã vào game, kể cả mũ nam. Không còn món nào bắt buộc.
 
-**Cách làm:** đính kèm `khung-anh/mau-phong-cach.png` làm ảnh 1, dán nguyên khối chữ vào banana, tạo, đặt đúng tên file rồi gửi tôi. Gửi dần cũng được.
+Phần dưới đây là **tùy chọn**, để nhân vật đẹp hẳn lên: tấm nhân vật **tay không**. Trong các tấm đang dùng, vũ khí được vẽ liền vào tay, nên tôi phải xóa rồi vá phần áo phía sau. Có tấm tay không thì khỏi vá: áo, tóc, tay giữ nguyên nét vẽ của bạn.
+
+**Cách làm**
+1. Mở banana, đính kèm **đúng tấm gốc** của nhân vật đó làm ảnh 1 (cột "Ảnh đính kèm" ở bảng dưới).
+2. Dán câu lệnh bên dưới, tạo ở cỡ lớn nhất.
+3. Đặt tên file theo bảng rồi gửi tôi. Gửi từng tấm cũng được, tấm nào tới tôi thay tấm đó.
+
+## Câu lệnh (dùng chung cho cả 14 tấm)
+```
+IMAGE 1 is my finished sprite sheet. Make an EDITED COPY of it. Do not redesign anything.
+REMOVE from every cell: all weapons (sword, halberd, staff, crossbow, darts), tassels hanging from weapons, slash arcs, lightning, fire, smoke, dust, glow, speed lines, floating papers and every other effect.
+REDRAW what was hidden behind them: the clothes, armour, hair, cape, belt and body, continuing the same folds, pattern, colours and outline so that nothing looks patched. Hands that held a weapon stay in exactly the same place as closed, empty fists.
+KEEP IDENTICAL: the number of cells, the position and size of every figure inside the sheet, every pose, every leg and arm position, every face and expression, the costume and its colours, the crisp dark outline and the soft cel shading.
+Do NOT move, resize, re-centre, rotate, add or remove any figure. If IMAGE 2 were laid over IMAGE 1, every head, hand and foot must line up.
+Background pure flat white (#FFFFFF). NO text, NO numbers, NO grid lines, NO shadows on the ground, NO watermark. Same aspect ratio as IMAGE 1, highest resolution.
+```
+
+## Bảng tên file
+
+Nên làm bảy tấm đi bộ trước, vì thấy nhiều nhất.
+
+| Nhân vật | Ảnh đính kèm | Tên file gửi tôi |
+|---|---|---|
+| Thiên Vương nam | `tools/sheets-goc/thienvuong.png` | `nv-thienvuong.png` |
+| Thiên Vương nữ | `tools/sheets-goc/thienvuong_nu.png` | `nv-thienvuong-nu.png` |
+| Võ Đang nam | `tools/sheets-goc/vodang.png` | `nv-vodang.png` |
+| Võ Đang nữ | `tools/sheets-goc/vodang_nu.png` | `nv-vodang-nu.png` |
+| Nga Mi | `tools/sheets-goc/ngami.png` | `nv-ngami.png` |
+| Cái Bang | `tools/sheets-goc/caibang.png` | `nv-caibang.png` |
+| Đường Môn | `tools/sheets-goc/duongmon.png` | `nv-duongmon.png` |
+| Cưỡi ngựa, từng phái | `tools/sheets-goc/ride_<tên>.png` | `nv-ngua-<tên>.png`, ví dụ `nv-ngua-vodang-nu.png` |
 
 ## Xem nhanh trước khi gửi
 
-- Đủ số ô, mỗi ô một hình, không hình nào chạm hình bên cạnh.
-- Không có chữ, bóng đổ. Nền phẳng một màu. Đường kẻ ô và dấu sao nhỏ thì không sao, tôi xóa.
-- Sai một hai ô thì nhắn: `Keep everything else identical. Only redraw cell (row 2, column 3): ...`. Sai nhiều thì tạo lại.
-
-## 1. Mũ của nam
-
-Không món nào có cánh. Bậc thấp giản dị ở bên trái, bậc cao ở bên phải. Tạm thời mũ nam dùng hình cắt từ ảnh quái và boss của bạn.
-
-### Khăn, nón, mũ của nam (`mu-nam.png`)
-```
-Create an item sheet of men's wuxia headgear, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
-Row 1: (1) plain grey cloth headband with two short tails; (2) dark leather headband with a bronze plate; (3) silver topknot crown with a pin; (4) black and gold general's helmet with a red plume; (5) golden dragon topknot crown with a blue gem.
-Row 2: (1) rough straw conical hat; (2) blue scholar cloth cap; (3) steel helmet with cheek guards; (4) green jade topknot crown with long ribbons; (5) dark steel helmet with gold flame-shaped crest.
-Each item is drawn ALONE, no head and no hair, three-quarter view facing RIGHT, exactly as it would sit on a chibi head, with the opening for the hair bun visible.
-Traditional Chinese martial-arts look. NO wings, NO horns, NO glow.
-Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
-```
+- Đặt hai tấm cạnh nhau: đầu, tay, chân phải ở đúng chỗ cũ. Công cụ của tôi đo lại từng ô, ô nào lệch quá thì báo.
+- Còn sót vũ khí ở một hai ô thì nhắn: `Keep everything else identical. Only redraw cell (row 2, column 3): remove the weapon.`
+- Dấu sao nhỏ ở góc thì không sao, tôi xóa.

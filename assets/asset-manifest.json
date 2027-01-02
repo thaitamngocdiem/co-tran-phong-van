@@ -8,7 +8,7 @@
     },
     {
       "files": "sprites/ngoaitrang.webp, tuido.webp",
-      "source": "Ảnh AI trang bị của chủ dự án (áo choàng, phi phong, áo khoác vai, trâm nữ, giày, giáp chân, ngọc bội, đai: 50 món, tools/nhapanh.py) và 11 món cắt từ ảnh quái, boss của chủ dự án (mũ nam, hào quang: tools/catmon.py); tools/bake/ngoaitrang.js chỉ còn là khuôn cỡ",
+      "source": "Ảnh AI trang bị của chủ dự án (áo choàng, phi phong, áo khoác vai, mũ nam, trâm nữ, giày, giáp chân, ngọc bội, đai: 60 món, tools/nhapanh.py) và hào quang cắt từ ảnh boss của chủ dự án (tools/catmon.py); tools/bake/ngoaitrang.js chỉ còn là khuôn cỡ",
       "license": "Thuộc dự án"
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "files": "hd/*",
-      "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án) và tools/bake, ở độ nét 1,5 đến 2 lần; đèn lồng vẽ bằng mã",
+      "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án) và tools/bake, ở độ nét 2 lần; đèn lồng vẽ bằng mã",
       "license": "Theo các mục tương ứng ở trên"
     },
     {

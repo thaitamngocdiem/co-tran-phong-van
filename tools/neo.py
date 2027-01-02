@@ -36,7 +36,21 @@ CHAN = {
     'vodang_nu': {'1.4': ((64, 121, 0), (39, 123, 0)), '2.1': ((76, 115, -33), (24, 110, 75)), '2.2': ((73, 115, -33), (20, 106, 80)), '2.5': ((72, 115, -33), (24, 110, 75)), '2.6': ((38, 117, 15), O), '2.8': ((72, 115, -33), (22, 109, 75)), '3.1': ((54, 112, 75), (17, 112, 80)), '3.3': ((90, 119, -22), (46, 106, 80)), '4.2': (O, (26, 118, 10)), '4.5': ((70, 119, 20), O),
         '5.1': ((74, 117, 0), (30, 118, 0)), '5.2': ((73, 118, 0), (31, 119, 0)), '5.7': ((85, 120, 0), (54, 122, 0)), '5.8': ((72, 119, 0), (25, 120, 0)), '6.1': ((93, 98, -5), (57, 108, 0))},
 }
-ONG = {'thienvuong': 15, 'thienvuong_nu': 15, 'ngami': 8, 'duongmon': 15, 'caibang': 13, 'vodang': 12, 'vodang_nu': 8} # phần ống giày lộ ra dưới vạt áo, điểm ảnh gốc
+# cưỡi ngựa: đế giày trong bàn đạp và vạch lưng người (trên, dưới), tính từ tâm mặt; áo choàng nằm sau vạch này, phủ lên mông ngựa. Nga Mi váy dài che hết chân
+CHAN_NGUA = {'ride_thienvuong': (9, 87), 'ride_vodang': (9, 87), 'ride_vodang_nu': (1, 97), 'ride_thienvuong_nu': (-6, 104), 'ride_caibang': (1, 89), 'ride_duongmon': (4, 94)}
+# mép sau của người (tóc, vai, tay, vạt áo) ở bảy mức cao 0, 15, ... 90 điểm dưới tâm mặt; khoá là mã ô hoặc số hàng
+LUNG = {'ride_thienvuong': {'1': (-44, -33, -31, -29, -37, -32, -31), '1.1': (-44, -33, -46, -32, -36, -32, -30), '2': (-46, -38, -34, -34, -44, -42, -40)},
+        'ride_vodang': {'1': (-44, -32, -28, -28, -38, -32, -31), '1.1': (-44, -33, -46, -32, -36, -32, -30), '2': (-46, -39, -33, -35, -47, -45, -42)},
+        'ride_vodang_nu': {'1': (-42, -40, -39, -38, -39, -34, -27), '2': (-50, -48, -46, -46, -50, -42, -26)},
+        'ride_thienvuong_nu': {'1': (-38, -38, -36, -35, -37, -37, -32), '2': (-46, -46, -48, -54, -51, -46, -44), '2.7': (-34, -32, -36, -41, -41, -39, -38), '2.8': (-34, -32, -36, -41, -41, -39, -38)},
+        'ride_caibang': {'1': (-34, -36, -37, -35, -35, -29, -27), '1.1': (-34, -36, -44, -36, -36, -29, -27), '2': (-33, -35, -35, -35, -37, -30, -28)},
+        'ride_duongmon': {'1': (-33, -31, -33, -35, -34, -29, -28), '1.7': (-52, -54, -32, -28, -34, -30, -30), '2': (-36, -38, -42, -49, -45, -42, -38), '2.6': (-37, -36, -39, -38, -43, -41, -38), '2.7': (-37, -36, -39, -38, -43, -41, -38), '2.8': (-37, -36, -39, -38, -43, -41, -38)},
+        'ride_ngami': {'2': (-38, -38, -34, -38, -33, -28, -28), '3': (-40, -44, -34, -31, -29, -28, -28)}}
+def lung(name, k, f, ax, ay, z):
+    m = np.array(mat(name, k, f), float); L = LUNG[name].get(k) or LUNG[name][str(f['r'])]; t = 1.
+    if name == 'ride_ngami': t = S.THU; hip = 88 if f['r'] == 2 else 91; m = np.array([71 + (m[0] - 71) * t, hip - (hip - m[1]) * t])
+    return [*(round(float((m[0] + x * t - ax) * z), 1) for x in L), round(float((m[1] - ay) * z), 1), round(15 * t * z, 2)]
+ONG = {'ride_thienvuong_nu': 15, 'ride_caibang': 12, 'ride_duongmon': 12, 'ride_thienvuong': 5, 'ride_vodang': 5, 'ride_vodang_nu': 5, 'thienvuong': 15, 'thienvuong_nu': 15, 'ngami': 8, 'duongmon': 15, 'caibang': 13, 'vodang': 12, 'vodang_nu': 8} # phần ống giày lộ ra dưới vạt áo, điểm ảnh gốc
 _A = re.compile('[@^~]')
 def chuoi(name): # {động tác: [mã khung]}
     s = name.replace('ride_', ''); r = name != s; return ((N.RIDE if r else N.ANIM) if s in S.MOI else (S.RIDE if r else S.ANIM))[s]
@@ -59,7 +73,17 @@ def diem(name, k, f):
     if k in AN.get(name, ()): return None
     m = np.array(mat(name, k, f), float); d = DAU.get(name, {}).get(k, 0); t = THAN.get(name, {}).get(k, 0); so, gay, hong, _ = LECH[name]; c = CHAN.get(name, {}).get(k, (O, O))
     if name == 'ride_ngami': hip = 88 if f['r'] == 2 else 91; m = np.array([71 + (m[0] - 71) * S.THU, hip - (hip - m[1]) * S.THU]) # slim() thu nhỏ người trên ngựa
+    if name in CHAN_NGUA: c = ((*(m + CHAN_NGUA[name]), 0), O)
     return [(*(m + xoay(so, d)), d), (*(m + xoay(gay, t)), t), (*(m + xoay(hong, t)), t), *c]
+def tay(name, k, f):
+    """bàn tay trên ô gốc: [(x, y, bán kính)], nhiều nhất hai; để đai, ngọc, vạt vai chừa tay ra"""
+    skin = S.masks(f['rgb'])[3] & f['a']; m = np.array(mat(name, k, f), float); w = LECH[name][3]; lb, sz = label(skin); R = []
+    for i in range(1, len(sz)):
+        if sz[i] < 9: continue
+        y, x = np.where(lb == i); c = np.array([x.mean(), y.mean()])
+        if np.hypot(*(c - m)) < w * .62 or c[1] < m[1] - w * .7 or sz[i] > 260: continue # mặt, cổ
+        R.append((sz[i], (*c, np.sqrt(sz[i] / np.pi) + 1.8)))
+    return [r for _, r in sorted(R, reverse=True)[:2]]
 def ti_le(name):
     s = name.replace('ride_', '')
     if s in S.MOI: return N.SC[name]
@@ -80,14 +104,16 @@ def dung():
                         if q not in nho:
                             if s in S.MOI: an0 = N.anchor(name, f, N.B[name][q])
                             else: b = S.split(name, f); b = S.slim(f, *b) if name == 'ride_ngami' else (f, *b); an0 = S.anchor(name, b[0], b[2])
-                            nho[q] = (an0, diem(name, q, f))
-                        (ax, ay), P = nho[q]; z = sc * f.get('k', 1); eo = 34 if rot else 0; v = []
+                            nho[q] = (an0, diem(name, q, f), tay(name, q, f))
+                        (ax, ay), P, T = nho[q]; z = sc * f.get('k', 1); eo = 34 if rot else 0; v = []
                         if P is None: K.append(None); ma[tok] = len(K) - 1; A[an].append(ma[tok]); continue
                         for i, p in enumerate(P):
                             if p is None: v += [None] * 3; continue
                             d = np.array([(p[0] - ax) * (-1 if flip else 1), p[1] - ay]) * z; d = xoay(d + [0, eo], rot) - [0, eo] if rot else d # xoay quanh giữa thân như warp()
                             v += [round(float(d[0]), 1), round(float(d[1] - lift + (1 if tho and i < 2 else 0)), 1), round((p[2] if not flip else -p[2]) + rot)]
-                        K.append([*v, 1] if flip else v); ma[tok] = len(K) - 1
+                        H = []
+                        for x, y, r in T: d = np.array([(x - ax) * (-1 if flip else 1), y - ay]) * z; d = xoay(d + [0, eo], rot) - [0, eo] if rot else d; H += [round(float(d[0]), 1), round(float(d[1] - lift), 1), round(float(r * z), 1)]
+                        K.append([*v, int(flip), H, *([lung(name, q, f, ax, ay, z)] if ride else [])]); ma[tok] = len(K) - 1
                     A[an].append(ma[tok])
             R[name] = {'w': round(LECH[name][3] * sc, 1), 'o': round(ONG.get(name, 0) * sc, 1), 'K': K, 'A': A}
     return R

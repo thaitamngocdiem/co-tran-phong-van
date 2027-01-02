@@ -53,7 +53,7 @@ def anchor(name, f, q):
 
 def split(name, f, q, S):
     """-> (màu người, mặt nạ người, mặt nạ ngón tay đè lên vũ khí)"""
-    rgb, a = f['rgb'], f['a'].copy(); H, Wd = a.shape; yy, xx = np.mgrid[0:H, 0:Wd]; h, s, v, skin = S.masks(rgb); lo = rgb.min(2).astype(int); hi = rgb.max(2).astype(int); ride = name.startswith('ride_'); tv = 'thienvuong' in name
+    rgb, a = f['rgb'], f['a'].copy(); H, Wd = a.shape; yy, xx = np.mgrid[0:H, 0:Wd]; h, s, v, skin = S.masks(rgb); skin = S.da_that(skin & a); lo = rgb.min(2).astype(int); hi = rgb.max(2).astype(int); ride = name.startswith('ride_'); tv = 'thienvuong' in name
     warm = ((h > 26) & (h < 66) & (v > .74) & (s > .1) | (lo > 226)) & ~skin
     for x0, y0, x1, y1 in q['x']: a[y0:y1, x0:x1] &= skin[y0:y1, x0:x1] & (not ride and x0 > 60)
     for x0, y0, x1, y1 in q['w']: a[y0:y1, x0:x1] &= ~warm[y0:y1, x0:x1]
@@ -63,11 +63,11 @@ def split(name, f, q, S):
         gx, gy, tx, ty = q['e']; c = np.array([gx, gy], float); u = np.array([tx - gx, ty - gy], float); L = np.hypot(*u); u /= L; al = (xx - c[0]) * u[0] + (yy - c[1]) * u[1]; ae = abs((xx - c[0]) * -u[1] + (yy - c[1]) * u[0])
         if tv: W |= (al > -6) & (al < L + 4) & (ae < 4.6); W |= (al > -6) & (al < 16) & (ae < 7); W |= (al > L - 64) & (al < L + 6) & (ae < 26) & ~skin & ((v > .8) & (s < .42) | (h > 24) & (h < 64) & (v > .6)) & ((xx > q['m'][0] + 26) | (xx < q['m'][0] - 30))
         else:
-            wd = 6.2 if not ride else 7.4; W |= (al > -3) & (al < L + 5) & (ae < wd); W |= (abs(al) < 8) & (ae < 12) & ((h > 20) & (h < 62) & (s > .28) | (v < .3)); W |= (al < 0) & (al > -q['p']) & (ae < 4.6) & ((h < 62) & (s > .25) | (v < .36)); W |= (al > 4) & (al < L + 6) & (ae < wd + 3) & warm
+            wd = 6.2 if not ride else 7.4; W |= (al > -3) & (al < L + 5) & (ae < wd); W |= (abs(al) < 9) & (ae < 12); W |= (al < 0) & (al > -q['p']) & (ae < 5); W |= (al > 4) & (al < L + 6) & (ae < wd + 3) & warm
         W &= a & ~skin; hide = skin & (ae < 10) & ((al < 10) | tv)
     elif q['g']:
         gx, gy, tx, ty = q['e']; u = np.array([tx - gx, ty - gy], float); u /= np.hypot(*u); hide = skin & (abs((xx - gx) * -u[1] + (yy - gy) * u[0]) < 7) & (yy > q['m'][1] + 20)
-    if W.any(): body, ba = S.inpaint(rgb, a, W, (-u[1], u[0]), 15)
+    if W.any(): body, ba = S.va(name, f"{f['r']}.{f['c']}", rgb, a, W, skin)
     else: body, ba = rgb.copy(), a
     # mảnh nền trắng kẹt giữa tóc, tay và thân
     lw, zw = label((lo > 238) & (hi - lo < 12) & ba & (yy < q['m'][1] + (60 if ride else 32 if 'vodang_nu' in name else 90)) & (~np.bool_(ride) | (xx < q['m'][0] + 34)))
@@ -81,7 +81,7 @@ def split(name, f, q, S):
             for y, x in np.argwhere(lw == i): j = np.argmin((by - y) ** 2 + (bx - x) ** 2); body[y, x] = body[by[j], bx[j]]
             ba = ba | (lw == i)
     ba &= ~((lo > 214) & (hi - lo < 26) & S.dil(~ba, 1)) # viền trắng quanh hình
-    return body, ba & S.main_part(ba, keep=.06), hide
+    ba = S.got_vien(body, ba); return body, ba & S.main_part(ba, keep=.06), hide
 
 def dress(name, rgb, look, q, S):
     sect = name.replace('ride_', ''); ride = name.startswith('ride_'); h, s, v, skin = S.masks(rgb); yy, xx = np.indices(s.shape); cx, cy = q['m']
