@@ -180,7 +180,16 @@ DEO = {**{f'choang_{t}': dict(neo=(108, 32, 0, 0, .18)) for t in range(1, 6)}, *
     'mu_nu_2_1': dict(neo=(68, 45, -10, -14, .12), lat=1), 'mu_nu_2_2': dict(neo=(95, 84, -1, -11, .12), khoet=[CO((-2, 94), (192, 134), (192, 150), (-2, 150))]),
     'mu_nu_2_3': dict(neo=(85, 66, -3, -11, .12), lat=1, khoet=[CO((-2, 72), (60, 68), (110, 76), (140, 92), (152, 118), (146, 134), (-2, 130))]),
     'mu_nu_2_4': dict(neo=(95, 72, 1.5, -6, .145), lat=1, det=.75, mang=1, khoet=[CO((-2, 32), (18, 34), (26, 44), (50, 54), (100, 59), (146, 48), (164, 30), (212, 30), (212, -2), (-2, -2)), CO((-2, 62), (16, 64), (40, 84), (60, 92), (100, 90), (140, 74), (150, 190), (-2, 190))]),
-    'mu_nu_2_5': dict(neo=(105, 145, 1.5, -7, .115), lat=1, thung=1)}
+    'mu_nu_2_5': dict(neo=(105, 145, 1.5, -7, .115), lat=1, thung=1),
+    # giày: neo là giữa đế; giáp chân: mép dưới cao hơn đế 4 điểm; ngọc: đầu quai; đai: giữa mặt trước, bỏ nửa vòng sau lưng
+    'giay_1': dict(neo=(104, 128, 0, 0, .057), xoay=13, thung=4), 'giay_2': dict(neo=(92, 104, 0, 0, .058), xoay=13), 'giay_3': dict(neo=(96, 236, 0, 0, .055), xoay=4), 'giay_4': dict(neo=(96, 262, 0, 0, .053), xoay=6), 'giay_5': dict(neo=(94, 262, 0, 0, .052), xoay=5),
+    'ong_1': dict(neo=(88, 240, .3, -3.8, .068), det=.74, thung=4), 'ong_2': dict(neo=(84, 262, .3, -3.8, .068), det=.68, thung=4), 'ong_3': dict(neo=(72, 274, .3, -3.8, .071), det=.64), 'ong_4': dict(neo=(66, 284, .3, -3.8, .072), det=.62), 'ong_5': dict(neo=(66, 286, .3, -3.8, .072), det=.62),
+    'ngoc_1': dict(neo=(56, 8, 0, 0, .07), thung=12), 'ngoc_2': dict(neo=(50, 2, 0, 0, .066)), 'ngoc_3': dict(neo=(56, 2, 0, 0, .068), thung=12), 'ngoc_4': dict(neo=(50, 2, 0, 0, .066), thung=12), 'ngoc_5': dict(neo=(58, 2, 0, 0, .066), thung=12),
+    'dai_1': dict(neo=(105, 54, 0, 0, .1), khoet=[CO((-2, -2), (214, -2), (214, 14), (200, 26), (170, 38), (130, 42), (100, 40), (60, 38), (24, 28), (8, 16), (-2, 14))]),
+    'dai_2': dict(neo=(108, 66, 0, 0, .098), khoet=[CO((-2, -2), (220, -2), (220, 22), (214, 26), (190, 36), (150, 43), (100, 45), (60, 43), (24, 35), (4, 25), (-2, 22))]),
+    'dai_3': dict(neo=(107, 66, 0, 0, .1), thung=12, khoet=[CO((-2, -2), (216, -2), (216, 8), (206, 14), (170, 30), (100, 35), (44, 31), (8, 14), (-2, 8))]),
+    'dai_4': dict(neo=(108, 74, 0, 0, .098), khoet=[CO((-2, -2), (221, -2), (221, 18), (212, 22), (160, 38), (146, 40), (140, 34), (110, 30), (78, 34), (72, 40), (58, 40), (6, 22), (-2, 18))]),
+    'dai_5': dict(neo=(110, 66, 0, 0, .096), thung=12, khoet=[CO((-2, -2), (226, -2), (226, 26), (216, 34), (190, 40), (146, 48), (138, 22), (120, 36), (108, 28), (98, 36), (82, 22), (74, 48), (34, 42), (10, 34), (-2, 28))])}
 DEO['vaiq_4'] = DEO['vaiq_3']
 def vung(P, hinh, z): v = Image.new('L', hinh[::-1], 0); ImageDraw.Draw(v).polygon([(x * z, y * z) for x, y in P], fill=255); return np.asarray(v) > 0
 def kin_vien(m, r): # bịt chỗ nền lẹm vào trong qua khe hở của viền
@@ -191,7 +200,7 @@ def deo(ten, rgb, m, nen, z):
     if D is None: return np.dstack([rgb, m * np.uint8(255)]), None, None
     if D.get('kin'): m = kin_vien(m, round(3 * z))
     if D.get('thung'): # nền kẹt trong hoa văn chạm thủng
-        lo, sz = label((np.abs(rgb.astype(int) - nen).max(2) <= 24) & m, False); m = m & ~np.isin(lo, [i for i in range(1, len(sz)) if sz[i] >= 4])
+        lo, sz = label((np.abs(rgb.astype(int) - nen).max(2) <= 24) & m, False); m = m & ~np.isin(lo, [i for i in range(1, len(sz)) if sz[i] >= max(4, D['thung'] * z * z)])
     al = m * 255.; rgb = rgb.copy()
     if D.get('mang'): # mạng lụa trong mờ, chuỗi ngọc vẫn đặc
         v = vung([(14, 62), (24, 76), (60, 88), (100, 87), (140, 76), (171, 52), (190, 105), (207, 140), (190, 165), (155, 192), (148, 146), (120, 150), (85, 152), (45, 146), (22, 142), (22, 180), (0, 152)], m.shape, z); toi = S.dil((rgb.min(2) < 96) & m, 2); thieu = v & ~m; rgb[thieu] = (176, 184, 192); q = v & ~toi; rgb[q] = np.clip(rgb[q] * 1.08 + 8, 0, 255).astype(np.uint8); al[q] = 150

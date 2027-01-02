@@ -1,6 +1,6 @@
 # Câu lệnh tạo ảnh còn thiếu
 
-12 quái, 4 boss, 20 người trong trấn, áo choàng, áo khoác vai, trâm nữ đã có ảnh của bạn. Còn 3 tấm trang bị dưới đây, thêm 3 tranh nền nếu bạn thích.
+Chỉ còn một tấm trang bị: mũ của nam. Quái, boss, người trong trấn, áo choàng, áo khoác vai, trâm nữ, giày, giáp chân, ngọc bội và đai đã có ảnh của bạn.
 
 **Cách làm:** đính kèm `khung-anh/mau-phong-cach.png` làm ảnh 1, dán nguyên khối chữ vào banana, tạo, đặt đúng tên file rồi gửi tôi. Gửi dần cũng được.
 
@@ -10,9 +10,9 @@
 - Không có chữ, bóng đổ. Nền phẳng một màu. Đường kẻ ô và dấu sao nhỏ thì không sao, tôi xóa.
 - Sai một hai ô thì nhắn: `Keep everything else identical. Only redraw cell (row 2, column 3): ...`. Sai nhiều thì tạo lại.
 
-## 1. Ba tấm trang bị
+## 1. Mũ của nam
 
-Không món nào có cánh. Bậc thấp giản dị ở bên trái, bậc cao ở bên phải. Tạm thời ba nhóm này dùng hình cắt từ ảnh quái và boss của bạn.
+Không món nào có cánh. Bậc thấp giản dị ở bên trái, bậc cao ở bên phải. Tạm thời mũ nam dùng hình cắt từ ảnh quái và boss của bạn.
 
 ### Khăn, nón, mũ của nam (`mu-nam.png`)
 ```
@@ -22,28 +22,6 @@ Row 1: (1) plain grey cloth headband with two short tails; (2) dark leather head
 Row 2: (1) rough straw conical hat; (2) blue scholar cloth cap; (3) steel helmet with cheek guards; (4) green jade topknot crown with long ribbons; (5) dark steel helmet with gold flame-shaped crest.
 Each item is drawn ALONE, no head and no hair, three-quarter view facing RIGHT, exactly as it would sit on a chibi head, with the opening for the hair bun visible.
 Traditional Chinese martial-arts look. NO wings, NO horns, NO glow.
-Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
-```
-
-### Giày và giáp chân (`giay.png`)
-```
-Create an item sheet of wuxia footwear, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
-Row 1: (1) straw sandal; (2) black cloth shoe with white sole; (3) brown leather boot; (4) steel-plated boot with red lining; (5) black brocade boot with golden cloud embroidery and an upturned toe.
-Row 2: (1) cloth leg wrap; (2) bamboo shin guard; (3) leather greave with bronze studs; (4) engraved silver greave; (5) golden dragon-scale greave.
-Each item is a SINGLE piece (one shoe or one shin guard), pure side view, toe pointing RIGHT. Drawn ALONE, no leg.
-Traditional Chinese martial-arts look. NO wings, NO glow.
-Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
-```
-
-### Ngọc bội và đai lưng (`ngoc-dai.png`)
-```
-Create an item sheet of wuxia waist accessories, exactly 5 columns x 2 rows = 10 cells, one item per cell, from humble (left) to legendary (right).
-IMAGE 1 is ONLY the style reference for line, shading and proportions: the items must fit a chibi character of that size.
-Row 1: (1) plain wooden charm on a cord; (2) white jade ring pendant with a green tassel; (3) carved green jade fish pendant with a blue tassel; (4) red agate pendant in a gold frame with a gold tassel; (5) white jade dragon-and-phoenix pendant with a red silk tassel.
-Row 2: (1) rope belt; (2) leather belt with an iron buckle; (3) blue silk sash with a jade clasp; (4) armoured belt with a lion-face buckle; (5) golden belt with carved dragon plates.
-Row 1: pendants hanging straight down. Row 2: belts seen from the front, as worn, slightly curved. Drawn ALONE, no person.
-Traditional Chinese martial-arts look. NO wings, NO glow.
 Chibi wuxia pixel-art, crisp dark outline, soft cel shading, light from the upper left. Each item large, centred, filling about 70% of its cell, clear empty space around it. NO text, NO numbers, NO grid lines, NO shadows, NO watermark. Background flat neutral mid grey (#808080). Wide 16:9 image, highest resolution.
 ```
 

@@ -84,7 +84,7 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 
 | Việc | Trạng thái |
 |---|---|
-| Ảnh trang bị | Còn 3 tấm: `mu-nam`, `giay`, `ngoc-dai`, câu lệnh ở `docs/cau-lenh-anh.md`. Tạm dùng hình cắt từ ảnh quái và boss của bạn. Áo choàng, phi phong, áo khoác vai, trâm nữ đã dùng ảnh bạn gửi: [bang-chung/trang-bi-moi.webp](bang-chung/trang-bi-moi.webp) |
+| Ảnh trang bị | Còn 1 tấm: `mu-nam`, câu lệnh ở `docs/cau-lenh-anh.md`. Tạm dùng hình cắt từ ảnh quái và boss của bạn. Áo choàng, phi phong, áo khoác vai, trâm nữ, giày, giáp chân, ngọc bội, đai đã dùng ảnh bạn gửi: [bang-chung/trang-bi-moi.webp](bang-chung/trang-bi-moi.webp) |
 | Ảnh người trong trấn | Đủ 20 người |
 | Giọng miền Nam | Bạn đã duyệt 24 vai, 121 câu. Muốn đổi vai nào thì báo tên |
 | Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
