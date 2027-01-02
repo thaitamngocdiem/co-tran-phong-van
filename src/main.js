@@ -1,9 +1,9 @@
 // Khởi động, vòng lặp 60 nhịp/giây cố định, nối mô phỏng - hình - tiếng - giao diện.
 import { DATA, loadShipped, loadLocal, onChange } from './data/registry.js';
 import { view, resize, onResize, net } from './core/viewport.js';
-import { TuHa } from './core/chatluong.js';
+import { TuHa, MUC } from './core/chatluong.js';
 import { loadAll, needLook } from './core/assets.js';
-import { save, load, store, char, gainExp, cfg, loadOver, locks, opened } from './core/save.js';
+import { save, load, store, char, gainExp, cfg, loadOver, locks, opened, storeCfg } from './core/save.js';
 import { loadout, look, give } from './core/inventory.js';
 import { expNeed } from './combat/stats.js';
 import { track, rollDay, mainDone, dailyDone, mainQuest, waiting } from './core/quests.js';
@@ -11,7 +11,7 @@ import { command, consume, release, layoutButtons, ui as input, clearPressed, he
 import * as audio from './core/audio.js';
 import * as giong from './core/voice.js';
 import { Scene } from './render/scene.js';
-import { khoiDong, nap } from './render/scene3d.js';
+import { khoiDong, nap, coMay, boMay } from './render/scene3d.js';
 import { Hud, xoaHud } from './ui/hud.js';
 import * as scr from './ui/screens.js';
 import * as towerUi from './ui/tower.js';
@@ -34,7 +34,9 @@ import { makeBot } from './ai/bot.js';
 import { DT } from './combat/world.js';
 
 export const G = { world: null, scene: null, hud: null, inGame: false, paused: false, auto: false, speed: 1, stepOnce: 0, showBox: false, showAI: false, fps: false, cheat: { god: false, nocd: false, onehit: false, unlock: false, speed: 1 }, last: null, adminOpen: false, meter: { fps: 60, ms: 0 } };
-const tuHa = new TuHa(), datMuc = m => { if (m == null) return; const ha = m > view.muc; view.muc = m; net(); if (ha) scr.toast(m === 1 ? 'Máy đang nặng, đã giảm độ nét chữ.' : 'Đã giảm bớt hạt và bóng cho mượt.', 1800); };
+const tuHa = new TuHa(), tuDong = () => cfg.net === 'tudong' || cfg.net === 'cu' /* mức tự chọn thì không tự hạ */, datMuc = m => { if (m == null) return; if (m === 3) { boMay('máy quá yếu với ánh sáng thật'); tuHa.gl = false; m = 0; scr.toast('Máy đuối với ánh sáng thật, đã chuyển sang hình nhẹ nhất.', 2600); } const ha = m > view.muc; view.muc = m; net(); if (ha) scr.toast(m === 1 ? 'Máy đang nặng, đã giảm độ nét chữ.' : 'Đã giảm bớt hạt và bóng cho mượt.', 1800); };
+/** chọn mức chất lượng trong Cài đặt; qua lại với mức Nhẹ nhất thì phải tải lại trang */
+G.datNet = k => { const cu = cfg.net; if (cu === k) return; cfg.net = k; storeCfg(); if (k === 'cu' || cu === 'cu') { scr.toast('Đang tải lại để áp dụng.'); setTimeout(() => location.reload(), 500); return; } tuHa.moi(); view.muc = MUC[k] ?? 0; net(); };
 let chay = 1, saveT = 0, bankT = 0, acc = 0, prev = 0, endT = 0, settled = true, manualT = 0, frames = 0, msSum = 0, mT = 0; const auto = makeBot('caothu');
 const hero = () => { const c = char(), L = loadout(c); return { sect: save.sect, name: save.name, lv: c.lv, ...L, dh: save.dh.deo, mods: [...L.mods, ...dh.congDH(save.dh.deo)], skillLv: { ...c.sk }, tal: { ...c.tal }, locked: G.cheat.unlock ? null : locks(c) }; };
 const others = n => [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, n);
@@ -46,7 +48,7 @@ const quay = (w, t) => ({ x: w.layout.w / 2 + Math.sin(t * .045) * (w.layout.w /
 /** về trấn, rồi mở luôn một màn nếu cần. Mọi trận kết thúc đều về đây */
 G.veTran = man => { G.photo = false; G.play({ kind: 'tran', x: G.xTran }); if (man) G.mo(man); };
 G.play = o => {
-  if (G.inTown() && o.kind !== 'tran') G.xTran = G.world.mode.me.x; settle(); datMuc(tuHa.tranMoi()); G.last = o; scr.hide(); const h = hero(), seed = Math.random() * 1e6 | 0; let w;
+  if (G.inTown() && o.kind !== 'tran') G.xTran = G.world.mode.me.x; settle(); if (tuDong()) datMuc(tuHa.tranMoi()); G.last = o; scr.hide(); const h = hero(), seed = o.hat ?? (Math.random() * 1e6 | 0); let w;
   if (o.kind === 'campaign') w = campaign({ stageId: o.stageId, hero: h, seed, first: !(save.stars[o.stageId] > 0) });
   else if (o.kind === 'tower') w = tower({ hero: h, floor: o.floor, carry: o.carry, seed });
   else if (o.kind === 'tutorial') w = tutorial({ hero: h, seed });
@@ -137,7 +139,7 @@ function loop(now) {
   else if (G.stepOnce > 0) { G.stepOnce--; G.scene.t += DT; tick(); s.events(); s.update(DT); s.follow(DT); }
   if (endT > 0 && G.inGame && run) { endT -= dt; if (endT <= 0) { endT = 0; const r = w.mode.result, B = settle() || {}; input.on = false; release(); G.paused = true; if (w.mode.kind === 'tutorial') G.endTutorial(false); else if (w.mode.kind === 'tower' && r.win) towerUi.between(r, B, w); else scr.result({ ...r, bag: B }, w); } }
   if (G.inGame && run && w.mode.kind === 'farm') { const m = w.mode; gh.demBai(m.ask); if ((bankT -= dt) <= 0) { bankT = .5; bank(); } if ((saveT += dt) >= DATA.farm.luu) { saveT = 0; store(); } if (G.next) { const k = G.next; G.next = null; return G.vaoBai(k); } }
-  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ xp: w.mode.kind === 'farm' ? char(w.mode.me.sect).exp / expNeed(char(w.mode.me.sect).lv) : 0, photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); else xoaHud(); if (G.inGame && run && !document.hidden && !(G.speed < 1)) datMuc(tuHa.khung(thuc)); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
+  s.draw(run ? Math.min(1, acc / DT) : 1); if (G.inGame && !['result', 'between'].includes(scr.S.name)) G.hud.draw({ xp: w.mode.kind === 'farm' ? char(w.mode.me.sect).exp / expNeed(char(w.mode.me.sect).lv) : 0, photo: G.photo, auto: G.auto, hold: G.hold > now, fps: G.fps && G.meter.fps, ms: G.meter.ms, admin: G.adminOpen || Object.values(G.cheat).some(v => v === true) || G.cheat.speed !== 1 || G.speed !== 1 }); else xoaHud(); if (G.inGame && run && !document.hidden && !(G.speed < 1)) tuDong() && !G.dangDo && datMuc(tuHa.khung(thuc)); if (G.debug) G.debug(s); scr.animate(dt); audio.tickMusic();
   frames++; msSum += performance.now() - t0; if (now - mT > 500) { G.meter = { fps: Math.round(frames * 1000 / (now - mT)), ms: (msSum / frames).toFixed(1) }; frames = 0; msSum = 0; mT = now; }
 }
 input.cham = p => G.inGame && trUi.cham(p.x / view.k + G.scene.cam.x, p.y / view.k + G.scene.cam.y);
@@ -148,8 +150,8 @@ onChange(() => { for (const a of G.world?.actors || []) { const T = a.kind === '
 
 async function boot() {
   const box = document.getElementById('load'), bar = box.querySelector('i'), msg = box.querySelector('p'); try {
-    try { const r = await fetch(new URL('./data/overrides.json', import.meta.url)); if (r.ok) loadShipped(await r.json()); } catch (e) { console.warn('Bỏ qua overrides.json:', e.message); } loadLocal(loadOver()); load('main'); if (rollDay(save)) store(); view.lowres = cfg.lowres; resize(); onResize(() => { layoutButtons(); G.scene?.snap(); }); layoutButtons();
-    await loadAll(p => { bar.style.width = p * 100 + '%'; }, save.intro ? [[save.sect, look(char())]] : Object.keys(DATA.sects).map(k => [k, { ao: 1, vk: 1 }])); await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]); await khoiDong(); scr.init(G); msg.textContent = 'Đang dựng trấn Ba Lăng'; await Promise.race([G.demo(), new Promise(r => setTimeout(r, 9000))]); scr.home(); box.remove(); requestAnimationFrame(t => { prev = mT = t; loop(t); }); document.documentElement.dataset.ready = '1';
+    try { const r = await fetch(new URL('./data/overrides.json', import.meta.url)); if (r.ok) loadShipped(await r.json()); } catch (e) { console.warn('Bỏ qua overrides.json:', e.message); } loadLocal(loadOver()); load('main'); if (rollDay(save)) store(); view.muc = MUC[cfg.net] ?? 0; resize(); onResize(() => { layoutButtons(); G.scene?.snap(); }); layoutButtons();
+    await loadAll(p => { bar.style.width = p * 100 + '%'; }, save.intro ? [[save.sect, look(char())]] : Object.keys(DATA.sects).map(k => [k, { ao: 1, vk: 1 }])); await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]); tuHa.gl = await khoiDong(); scr.init(G); msg.textContent = 'Đang dựng trấn Ba Lăng'; await Promise.race([G.demo(), new Promise(r => setTimeout(r, 9000))]); scr.home(); box.remove(); requestAnimationFrame(t => { prev = mT = t; loop(t); }); document.documentElement.dataset.ready = '1';
   } catch (e) { console.error(e); msg.textContent = 'Không tải được game: ' + e.message + '. Hãy tải lại trang.'; }
 }
 if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') globalThis.__game = G; // chỉ để kiểm thử tại máy

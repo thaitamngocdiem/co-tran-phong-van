@@ -1,0 +1,16 @@
+// Đo máy: dựng một trận Công Thành cố định (cùng hạt giống, cùng lúc), vẽ từng mức chất lượng và đo thời gian trọn một khung, kể cả GPU. Kết quả để chủ dự án chụp màn hình gửi lại.
+import { view, net } from '../core/viewport.js';
+import { TEN } from '../core/chatluong.js';
+import { tamCu, choXong, tenGpu, coMay } from '../render/scene3d.js';
+import { show, back, esc } from '../ui/screens.js';
+const nghi = ms => new Promise(r => setTimeout(r, ms)), giua = (L, k) => L[Math.min(L.length - 1, Math.floor(L.length * k))];
+export async function doMay(G, { khung = 30 } = {}) {
+  const cu = view.muc; G.dangDo = true; G.play({ kind: 'congthanh', phe: 0, level: 'caothu', hat: 20261 }); const t0 = performance.now(); while (G.hold > performance.now() && performance.now() - t0 < 8000) await nghi(120); await nghi(400);
+  const w = G.world, me = w.mode.me, s = G.scene; G.paused = true; w.cheat = { ...w.cheat, god: true }; me.brain ||= w.actors.find(a => a.kind === 'hero' && a !== me && a.brain)?.brain; for (let i = 0; i < 60 * 26; i++) { w.step(); if (i < 60 * 25.5) w.events.length = 0; else { s.events(); s.update(1 / 60); } } s.snap(); /* 26 giây đầu trận: hai bên đang giáp lá cà trước cổng */
+  const R = [], gl = coMay(); for (const [k, m] of gl ? [['cao', 0], ['vua', 1], ['thap', 2], ['cu', 0]] : [['cu', 0]]) {
+    show('domay', `<section class="scr veil"><div class="box"><h2>Đang đo máy</h2><p class="keys">Mức ${TEN[k]}. Giữ nguyên màn hình, chừng mười giây.</p></div></section>`); await nghi(80); view.muc = m; net(); tamCu(k === 'cu'); for (let i = 0; i < 6; i++) { s.draw(1); choXong(); await nghi(16); }
+    const T = [], J = []; for (let i = 0; i < khung; i++) { w.step(); s.events(); s.update(1 / 60); choXong(); const a = performance.now(); s.draw(1); const b = performance.now(); if (k === 'cu' || !gl) document.getElementById('world').getContext('2d').getImageData(0, 0, 1, 1); else choXong(); T.push(performance.now() - a); J.push(b - a); if (i % 6 === 5) await nghi(8); } T.sort((a, b) => a - b); J.sort((a, b) => a - b); R.push({ k, ms: giua(T, .5), cham: giua(T, .9), js: giua(J, .5) });
+  }
+  tamCu(false); view.muc = cu; net(); G.dangDo = false; G.doMayKQ = R; const so = v => v.toFixed(1).replace('.', ','), hop = R.find(r => r.cham < 14) || R.reduce((a, b) => a.ms < b.ms ? a : b);
+  show('domay', `<section class="scr veil"><header class="head">${back('quit')}<h2>Kết quả đo máy</h2></header><div class="rule"></div><div class="body"><table class="domay"><thead><tr><th>Mức</th><th>Một khung</th><th>Lúc nặng</th><th>Phần tính</th><th>Vẽ kịp</th></tr></thead><tbody>${R.map(r => `<tr class="${r === hop ? 'on' : ''}"><th>${TEN[r.k]}</th><td>${so(r.ms)} ms</td><td>${so(r.cham)} ms</td><td>${so(r.js)} ms</td><td>${Math.min(240, Math.round(1000 / Math.max(.5, r.cham)))} hình/giây</td></tr>`).join('')}</tbody></table><p>Nên dùng mức <b>${TEN[hop.k]}</b>. Cần dưới 16,6 ms để chạy 60 hình mỗi giây.</p><p class="keys">${esc(tenGpu())}. Màn hình ${innerWidth} x ${innerHeight}, mật độ ${devicePixelRatio}. ${esc(navigator.userAgent.match(/(iPhone|iPad|Android|Windows|Mac)[^;)]*/)?.[0] || '')} ${new Date().toLocaleDateString('vi-VN')}</p><p class="keys">Chụp màn hình này gửi lại để chỉnh cho đúng máy của bạn.</p></div></section>`);
+}

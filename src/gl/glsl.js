@@ -13,6 +13,9 @@ vec4 oda(vec2 p, float c, float lech) { vec2 i = floor(p), f = fract(p), mg, mr;
 vec3 mau3(vec3 a, vec3 b, vec3 c, float t) { return t < .5 ? mix(a, b, t * 2.) : mix(b, c, t * 2. - 1.); }
 vec3 tt(vec3 c) { return c * c * (c * .305306011 + .682171111) + c * .012522878; }
 `;
+/** như NHIEU nhưng fbm3 tra từ ảnh nhiễu dựng sẵn (uNh, lặp mỗi 64 đơn vị): nhẹ hơn hẳn trên GPU điện thoại */
+export const NHIEU_ANH = NHIEU.replace(/float fbm3\(vec2 p\) \{.*?return s \* 1\.14; \}/, 'uniform sampler2D uNh; float fbm3(vec2 p) { return texture(uNh, p / 64.).r; }');
+export const NHIEU_FS = `in vec2 uv; layout(location=0) out vec4 o; ${NHIEU} void main() { vec2 p = uv * 64.; float s = 0., a = .5, c = 64.; for (int i = 0; i < 3; i++) { s += a * nhieuL(p, c); p *= 2.; c *= 2.; a *= .5; } o = vec4(s * 1.14); }`;
 /** camera sân khấu: uCam = (x, y, tiêu cự, hàng chân trời), uV = (rộng, cao) của khung ảo */
 export const CHIEU = `
 uniform vec4 uCam; uniform vec2 uV;

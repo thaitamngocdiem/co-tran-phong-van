@@ -113,9 +113,20 @@ def xem(k, fr):
     os.makedirs(XEM, exist_ok=True); w, h = fr[0][2].shape[1::-1]; o = Image.new('RGB', (w * 8, h * ((len(fr) + 7) // 8)), (86, 98, 112))
     for i, (_, _, a) in enumerate(fr): q = Image.fromarray(a); o.paste(q, (i % 8 * w, i // 8 * h), q)
     o.save(f'{XEM}/{k}.png')
+def nhuom(k):
+    """hình tạm khi chưa có ảnh riêng: nhuộm từ ảnh anh em của nó. Tuyết Lang từ Ngân Lang, Băng Tăng từ Thạch Tăng"""
+    im = np.asarray(Image.open(f"{GOC}/{ {'tuyetlang': 'nganlang', 'bangtang': 'thachtang'}[k]}.webp").convert('RGB')); h, s, v = S.hsv(im); l = im @ np.array([.3, .59, .11]) / 255; nen = (im.min(2) > 246); o = im.astype(float); net = l < .24
+    R = lambda m, cs, a, b: o.__setitem__(m, S.ramp(np.clip((l[m] - a) / (b - a), 0, 1), cs))
+    if k == 'tuyetlang': R(~nen & ~net & (s < .3), ['#3c5c8c', '#7c9cc8', '#b8d0ec', '#e6f2ff', '#f8fcff'], .24, .86)
+    else:
+        da = ~nen & ~net & (s < .2); ao = ~net & (h > 8) & (h < 30) & (s > .55); nut = (h > 32) & (h < 56) & (s > .3) & (v > .74); R(da, ['#1c4c84', '#3c84c0', '#78bce8', '#b8e6fc', '#effcff'], .2, .74); R(ao, ['#101c44', '#1e3670', '#3054a0', '#5480cc', '#8cb4ec'], .2, .66); R(nut, ['#58d8ff', '#a8f4ff', '#ffffff'], .5, .95)
+    o[net & ~nen] = o[net & ~nen] * np.array([.8, .9, 1.25]); return np.clip(o, 0, 255).astype(np.uint8)
 def sua(k, loi): # câu lệnh nhắn lại cho banana theo ô hỏng
     o = sorted({tuple(map(int, m)) for m in re.findall(r'hàng (\d), cột (\d)', ' '.join(loi))}); return 'Keep everything else identical. Only redraw ' + ', '.join(f'cell (row {h}, column {c})' for h, c in o) + ': one complete figure, centred in its own cell with clear empty space around it, same character, same size, feet on the same baseline as its row.' if o else 'Create the image again: every cell must hold exactly one complete figure of the same size, nothing touching its neighbour.'
 def main(A):
+    if A[0] == 'nhuom': # python3 -B tools/nhapanh.py nhuom tuyetlang bangtang [--thu]
+        for k in A[1:]: k.startswith('--') or print(k, *quai(k, nhuom(k), '--thu' in A))
+        return
     thu = '--thu' in A; A = [a for a in A if not a.startswith('--')]; do = False
     for f in A:
         k = re.sub(r'[ _]*\(\d+\)$', '', os.path.splitext(os.path.basename(f))[0].strip().lower()); k = k.replace('_', '-') if k.replace('_', '-') in (*NPC, *TB) else k; im = np.asarray(Image.open(f).convert('RGB')); im, goc = bo_sao(im), im

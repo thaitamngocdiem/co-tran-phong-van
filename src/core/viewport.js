@@ -21,7 +21,7 @@ export function resize() {
   net(); wctx.imageSmoothingEnabled = false; subs.forEach(f => f());
 }
 /** độ nét lớp chữ và mức tối giản theo cài đặt và theo sức máy (muc 0, 1, 2); không đụng tới bố cục */
-export function net() { view.gon = !!view.lowres || view.muc >= 2; view.dpr = Math.min(devicePixelRatio || 1, view.lowres ? 1 : [2, 1.25, 1][view.muc] || 1); for (const c of lop.slice(1)) { c.width = Math.round(view.VW * view.k * view.dpr); c.height = Math.round(VH * view.k * view.dpr); } view.s = view.k * view.dpr; }
+export function net() { view.gon = view.muc >= 2; view.dpr = Math.min(devicePixelRatio || 1, [2, 1.25, 1][view.muc] || 1); for (const c of lop.slice(1)) { c.width = Math.round(view.VW * view.k * view.dpr); c.height = Math.round(VH * view.k * view.dpr); } view.s = view.k * view.dpr; }
 // toạ độ màn hình -> toạ độ trong khung game (CSS px tính từ mép canvas)
 export function toView(cx, cy) { let x = cx, y = cy; if (view.rot) { x = cy; y = innerWidth - cx; } return { x: x - view.left, y: y - view.top }; }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 120));

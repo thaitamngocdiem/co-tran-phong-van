@@ -110,3 +110,5 @@ canvas.co{width:44px;height:44px;border:1px solid #1a0c06;outline:1px solid var(
 
 /* túi đồ: hàng nút lọc gọn lại cho đủ bảy mục, ô mặc thử nằm cạnh chỉ số */
 .bag .tabs{gap:3px}.bag .tabs .btn{padding:0 6px;font-size:13.5px;min-width:0}.det .xem{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px}.det .xem canvas{width:104px;height:124px;object-fit:cover;object-position:44% 100%;margin:0 -8px 0 -4px}
+.set{align-content:start}.set .chl{display:grid;gap:6px;margin:4px 0 6px}.set .chl>div{display:flex;flex-wrap:wrap;gap:5px}.set .chl .btn{min-height:42px;padding:4px 11px;font-size:15px}.set .chl small{color:var(--dim);font-size:13.5px;line-height:1.35}
+.domay{width:100%;max-width:640px;border-collapse:collapse;font-size:17px;margin-bottom:10px}.domay th,.domay td{padding:7px 10px;text-align:right;border-bottom:1px solid #5a4028;font-variant-numeric:tabular-nums}.domay th:first-child{text-align:left}.domay tr.on{background:#5c3a14a0}
