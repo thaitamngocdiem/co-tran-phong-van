@@ -43,13 +43,6 @@ def bake(n):
     f = fill(a, ~bad); s = np.where(pad[..., None] & ~sky[..., None], f, a); soft = np.asarray(Image.fromarray((pad * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)))[..., None] / 255.; s = s * (1 - soft) + f * soft; al = (~sky).astype(float); al = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))) / 255.
     o, ao, w = s[y0:y1, cx0:cx1], al[y0:y1, cx0:cx1], cx1 - cx0
     Image.fromarray(np.dstack([o, ao * 255]).clip(0, 255).astype(np.uint8)).save(f'{OUT}/{n}_xa.webp', quality=92, method=6, exact=True); print(n, 'vật', at.shape[1::-1], os.path.getsize(f'{OUT}/{n}_vat.webp') // 1024, 'KB, xa', o.shape[1::-1], os.path.getsize(f'{OUT}/{n}_xa.webp') // 1024, 'KB'); return {'vat': pos, 'xa': [w, y1 - y0]}
-# ---- bản đồ cũ: tranh gốc nét gấp đôi hình trong assets/bg. (dx, dy): chỗ của hình cũ trong tranh gốc đã thu nửa; (trên, dưới): chỉ lấy phần này của hình
-CU = {'town': {'nha': (0, 125), 'cong': (250, 112), 'thap': (488, 103), 'cay': (580, 132)}, 'cave': {'phat': (22, 106), 'lo': (4, 163), 'tranh': (266, 132), 'tru': (426, 68), 'gian': (486, 90)}, 'oasis': {'baothap': (3, 40), 'nhadat': (117, 267), 'cay': (291, 146), 'gieng': (354, 285), 'quan': (476, 197)}}
-CAT = {'lo': (128, 218)}
-# đường chân trời của tranh xa (toạ độ trong khung 770 x 433), dưới đường là giữ; (trên, dưới) là dòng cắt
-XA2 = {'town': ([(0, 158), (38, 153), (70, 163), (82, 184), (160, 188), (172, 206), (228, 212), (236, 186), (262, 182), (292, 196), (312, 226), (322, 246), (345, 240), (400, 256), (414, 246), (434, 241), (462, 257), (474, 250), (564, 250), (580, 258), (596, 244), (640, 226), (676, 205), (690, 168), (722, 160), (770, 160)], 150, 432),
-       'oasis': ([(0, 226), (100, 221), (150, 213), (228, 226), (236, 214), (241, 198), (246, 198), (251, 214), (258, 227), (410, 226), (416, 222), (560, 222), (600, 228), (650, 220), (684, 222), (700, 228), (770, 226)], 196, 400)}
-HALL = {'nen': [(30, 262), (50, 262), (58, 288), (82, 290), (86, 316), (106, 316), (110, 334), (130, 336), (131, 352), (122, 396), (3, 396), (3, 330), (10, 312), (28, 290)], 'tuong': [(180, 156), (196, 156), (207, 180), (205, 200), (215, 222), (212, 262), (216, 300), (212, 326), (222, 338), (222, 392), (162, 392), (162, 338), (172, 326), (166, 300), (170, 262), (162, 222), (172, 200), (170, 180)], 'cot': [(97, 78), (152, 78), (152, 100), (146, 112), (146, 378), (152, 394), (98, 394), (102, 378), (102, 112), (97, 100)]}
 def raw(f): return np.asarray(Image.open(f'{ROOT}/tools/bg-goc/{f}').convert('RGB')).astype(np.float32)
 def to(m, k): return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((m.shape[1] * k, m.shape[0] * k), Image.Resampling.BICUBIC)) / 255.
 def vien(c, m):
@@ -81,16 +74,14 @@ def xa_mem(a, line, y0, y1, k=1.):
     """tranh xa với trời khoét theo đường chân trời, mép mềm"""
     H, W = a.shape[:2]; al = np.clip((np.arange(H)[:, None] - line[None]) / 3. + .5, 0, 1); f = fill(a, al > .9); c = a * al[..., None] + f * (1 - al[..., None]); o = np.dstack([c, al * 255])[y0:y1]; return o if k == 1. else np.asarray(Image.fromarray(o.clip(0, 255).astype(np.uint8)).resize((round(o.shape[1] * k), round(o.shape[0] * k)), Image.Resampling.LANCZOS)).astype(float)
 def bake2(n):
-    """Phế Trấn, Thạch Động, Ốc Đảo, đại điện từ tranh gốc nét; Trường Bạch, Công Thành dùng vật đã tách ở assets/bg"""
+    """Phế Trấn, Thạch Động, Ốc Đảo từ tranh 21:9 (tranhcanh.py); Trường Bạch, Công Thành dùng vật đã tách ở assets/bg"""
     B = json.load(open(f'{ROOT}/assets/bg/bg.json')); den = den_long()
     if n in T.VAT: # tranh 21:9 của chủ dự án
         L = []
         for k, D in T.VAT[n].items(): c, m = T.thu(T.cat(n, k)[0], D.get('k', .66)); L.append((k, vien(c, m)))
-        return ghi(n, L + den, T.lop_xa(n, T.che_cua(n), .5) if n in T.XA else None, 2048)
-    if n == 'hall':
-        f = raw('hall_far.webp'); z = f.shape[1] / 770; L = []
-        for k, P in HALL.items(): P = np.array(P) * z; x0, y0 = P.min(0).astype(int); x1, y1 = np.ceil(P.max(0)).astype(int); m = poly([(px - x0, py - y0) for px, py in P], (y1 - y0, x1 - x0)) > .5; L.append((k, vien(f[y0:y1, x0:x1], m)))
-        g = np.asarray(Image.fromarray(f.astype(np.uint8)).resize((1280, 720), Image.Resampling.LANCZOS)).astype(float); return ghi(n, L, np.dstack([g, np.full(g.shape[:2], 255.)]))
+        if n == 'cave': xa, ngoai = T.hang(); L.append(('ngoai', ngoai.clip(0, 255).astype(np.uint8)))
+        else: xa = T.lop_xa(n, T.che_cua(n), .5)
+        return ghi(n, L + den, xa, 2048)
     at = np.asarray(Image.open(f'{ROOT}/assets/bg/{n}_vat.webp').convert('RGBA')); L = [(k, at[y:y + h, x:x + w].copy()) for k, (x, y, w, h) in B[n + '_vat'].items()]; a = raw(n + '.png'); C = CANH[n]; line = np.interp(np.arange(a.shape[1]), *zip(*C['troi'])); x0, x1, y0, y1 = {'truongbach': (430, 1076, 50, 300), 'congthanh': (236, 1216, 16, 330)}[n]
     xa = xa_mem(a, line, y0, y1)
     if n == 'congthanh': # mảng trời xám còn kẹt giữa các mái lầu: cùng độ sáng với trời và liền với trời
@@ -98,5 +89,5 @@ def bake2(n):
     return ghi(n, L + (den if n != 'truongbach' else []), xa[:, x0:x1])
 if __name__ == '__main__':
     p = f'{OUT}/canh3d.json'; J = json.load(open(p)) if os.path.exists(p) else {}
-    for n in sys.argv[1:] or [*XA, *CU, 'hall', 'truongbach', 'congthanh']: J[n] = bake(n) if n in XA else bake2(n)
+    for n in sys.argv[1:] or [*XA, *T.VAT, 'truongbach', 'congthanh']: J[n] = bake(n) if n in XA else bake2(n)
     json.dump(J, open(p, 'w'), separators=(',', ':'))

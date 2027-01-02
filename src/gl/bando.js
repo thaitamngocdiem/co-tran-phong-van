@@ -1,9 +1,9 @@
 // Mỗi bản đồ: trời, nắng, sương, bảng màu phim, chất liệu mặt đất, hạt, đèn lửa và cách bày cảnh ở các độ sâu. Chỉ là số liệu.
 // song, truoc: duc (0..0,9) là nước đục màu, bớt soi trời. chat: 6 lớp [mặt đường, lề, cỏ hoặc tuyết hoặc cát, kè trước, gỗ, dự phòng]. vien: lớp 2 rủ xuống kè. phan: mặt nền soi bóng. tuyet: lớp 2 lấp lánh.
-// den[vật]: [[lệch x, cao, bán kính, màu, sức, cỡ lửa (0 là không có lửa), có khói]] theo điểm của tranh. bay: [bước, độ sâu, các vật, cỡ (một số, khoảng, hoặc bảng riêng từng vật)]. Ô cuối của den là cỡ khói. dau: có dấu chân. bui: thứ tung dưới chân.
+// den[vật]: [[lệch x, cao, bán kính, màu, sức, cỡ lửa (0 là không có lửa), có khói]] theo điểm của tranh. bay: [bước, độ sâu, các vật, cỡ (một số, khoảng, hoặc bảng riêng từng vật)]. Ô cuối của den là cỡ khói. dau: có dấu chân. cao: vật treo, cách đất bao nhiêu. anh: dùng chung hình với bản đồ khác. sangSau: ánh sáng ở cuối ải, đổi dần từ sang. bui: thứ tung dưới chân.
 import { rng } from '../combat/world.js';
 export const ZT = -112, ZS = 168; // mép trước và mép sau của mặt đường
-const LUA = [1, .42, .14], go = (a, b, c, d) => ({ k: 'go', mau: [a, b, c, d], do: 7 }), lo = (k, d, ...mau) => ({ k, mau, do: d }), lop = (ti, day, lia, m = [1, 1, 1]) => ({ ti, day, lia, m });
+const LUA = [1, .42, .14], NEN = [1, .62, .30], go = (a, b, c, d) => ({ k: 'go', mau: [a, b, c, d], do: 7 }), lo = (k, d, ...mau) => ({ k, mau, do: d }), lop = (ti, day, lia, m = [1, 1, 1]) => ({ ti, day, lia, m });
 export const BAN = {
   balang: {
     troi: { cao: [.20, .50, .90], thap: [1.06, .94, .74], dat: [.42, .46, .34], nang: [2.3, 1.75, 1.05], mayS: [1.18, 1.06, .9], mayT: [.66, .66, .80], may: [.50, .5, .012, .9992] },
@@ -22,28 +22,28 @@ export const BAN = {
     chat: [lo('latda', 9, '#6e5f52', '#9c8871', '#4e4032', '#6a5a3a'), lo('dat', 6, '#7c5b3e', '#a68058', '#8f7a64', '#5e4630'), lo('dat', 5, '#6e5438', '#93724a', '#a88a5a', '#584228'), lo('kedo', 11, '#665a4e', '#8f7f6c', '#3c322a', '#6a6440'), go('#54392a', '#7c5a40', '#2e1e14', '#5e4632'), lo('dat', 6, '#5c4634', '#7e6248', '#8a745a', '#48362a')],
     duong: { rong: 58, vung: .72 }, vien: .55, co: { day: .7, cao: [5, 15], mau: [[.38, .30, .14], [.80, .62, .28]], hoa: [[.9, .5, .2], [.95, .75, .35], [.8, .4, .25]], tile: .05 }, truoc: { y: 30, dat: 5 },
     xa: lop(.46, 158, .08, [1.25, .98, .86]), hat: { n: 90, kieu: 1, gio: [-16, -3, 16, 3], mau: [[1, .72, .38], [1, .86, .58]], gain: [1.9, 1.5, 1.1] }, long: { buoc: 760, z: 56 }, bui: [1, [[.78, .58, .40], [.66, .48, .34], [.86, .68, .48]]], dau: 1,
-    den: { nha: [[70, 352, 1, LUA, 0, 0, 30]] }, cot: [420, [1.5, .78, .32], .16],
+    den: { nha: [[70, 352, 1, LUA, 0, 0, 48]] }, cot: [420, [1.5, .78, .32], .16],
     bay: [[[470, 680], [440, 520], ['nha', 'cong', 'quan', 'thap'], { nha: .82, cong: .66, quan: .84, thap: .86 }, 500], [[300, 560], [230, 400], ['cay', 'da1', 'cay2', 'rao', 'vaccheo', 'da2'], { cay: .95, cay2: .95, rao: .74, da1: .8, da2: .9, vaccheo: .8 }, 500], [[330, 560], [720, 980], ['thanh', 'nha', 'thap', 'cay2', 'quan'], { thanh: 1.25, quan: 1.1, nha: 1.05, thap: 1.1, cay2: 1.5 }, 900], [[420, 820], [122, 150], ['gieng', 'thung', 'rao', 'lu', 'da1', 'cay2'], { gieng: .58, thung: .62, rao: .56, lu: .56, da1: .6, cay2: .62 }, 200]],
   },
-  cave: { // Thạch Động Thiên Phật: trong hang, sáng nhờ nến
+  cave: { // Thạch Động Thiên Phật: từ cửa hang rợp nắng đi sâu vào đại điện, sáng nhờ nến
     troi: { cao: [.05, .05, .08], thap: [.34, .28, .26], dat: [.10, .07, .05], nang: [.3, .26, .2], mayS: [0, 0, 0], mayT: [0, 0, 0], may: [0, 1, 0, 1.1] },
-    huong: [.46, .62, -.62], sang: { dinh: [.26, .25, .38], chan: [.38, .32, .36], dat: [.28, .18, .12], khoa: .5, nang: [.66, .56, .50] },
-    suong: [.16, .12, .13, .0006], tia: 0, quang: .7, phoi: 1.12, mau: { nang: [1.05, 1., .94], toi: [.004, .0, .018], tuong: 1.1, bao: 1.26 },
-    chat: [lo('gach', 6, '#5e5048', '#8a7564', '#2a211c', '#7c6a4a'), lo('da', 7, '#54463e', '#7c6858', '#a08a72', '#3a2e28'), lo('da', 8, '#4a3d38', '#6c5a4e', '#8c7662', '#342822'), lo('kedo', 11, '#564840', '#7a6656', '#241b16', '#54604a'), go('#553c28', '#7e5c3c', '#2c1c10', '#604830'), lo('da', 8, '#40342e', '#5c4c42', '#786454', '#2c221e')],
-    duong: { rong: 74, vung: .56 }, vien: .2, phan: .3, truoc: { y: 22, sau: [.01, .05, .06], nong: [.04, .15, .15] }, tuong: { z: 262, ti: .64, xuong: 118 },
-    hat: { n: 70, kieu: 1, gio: [-4, -7, 18, 2.6], mau: [[1, .74, .34], [1, .9, .62]], gain: [2.4, 1.9, 1.3] }, long: { buoc: 620, z: 70 }, bui: [1, [[.52, .44, .38], [.44, .36, .32], [.60, .50, .42]]],
-    den: { lo: [[-2, 146, 230, LUA, 1.35, 26]], phat: [[0, 120, 190, [1, .6, .28], .45]] }, cot: [760, [.72, .62, .48], .3],
-    bay: [[[560, 860], [196, 226], ['phat', 'tranh', 'phat', 'tranh'], .62, 500], [[300, 560], [150, 190], ['tru', 'gian', 'tru'], .58, 500], [[250, 430], [82, 108], ['lo'], .46, 300]],
+    huong: [.46, .62, -.62], sang: { dinh: [.44, .44, .54], chan: [.58, .50, .44], dat: [.36, .27, .18], khoa: .58, nang: [1.24, .98, .66] }, sangSau: { dinh: [.28, .27, .40], chan: [.42, .35, .37], dat: [.31, .20, .13], khoa: .5, nang: [.72, .58, .48] },
+    suong: [.20, .15, .13, .0004], tia: 0, quang: .55, phoi: 1.12, mau: { nang: [1.05, 1., .94], toi: [.004, .0, .018], tuong: 1.1, bao: 1.28 },
+    chat: [lo('gach', 5, '#8a745a', '#b49a78', '#3a2c20', '#8c7a4e'), lo('da', 7, '#6c5846', '#94795e', '#b09474', '#463628'), lo('da', 8, '#5e4c3e', '#826a54', '#a08468', '#3c2e24'), lo('kedo', 11, '#665444', '#8c745c', '#2a2018', '#5e6448'), go('#5f4229', '#8a643e', '#33200f', '#6a4c30'), lo('da', 8, '#4a3c30', '#6a5644', '#86705a', '#32261c')],
+    duong: { rong: 84, vung: .56 }, vien: .2, phan: .3, truoc: { y: 22, sau: [.01, .05, .06], nong: [.04, .15, .15] }, tuong: { z: 262, ti: .6, kieu: 'hang', den: [[1229, 630, 120, NEN, .3, 0], [1390, 628, 120, NEN, .35, 0], [1528, 588, 150, NEN, .5, 9], [1727, 598, 130, NEN, .5, 8], [1799, 588, 150, NEN, .5, 9], [1620, 630, 150, NEN, .4, 0], [1900, 652, 110, NEN, .3, 0], [1765, 720, 120, NEN, .3, 0]] },
+    hat: { n: 70, kieu: 1, gio: [-4, -7, 18, 2.6], mau: [[1, .74, .34], [1, .9, .62]], gain: [2.4, 1.9, 1.3] }, long: { buoc: 720, z: 70 }, bui: [1, [[.62, .52, .42], [.52, .43, .35], [.70, .58, .46]]],
+    den: { bannen: [[0, 62, 130, NEN, .5, 0]], nenthap: [[0, 46, 110, NEN, .42, 0]], chandeo: [[0, 104, 170, NEN, .72, 12]], luhuong: [[0, 62, 1, LUA, 0, 0, 16]] }, cao: { phuon: 150 },
+    bay: [[[420, 620], [196, 226], ['cot'], .9, 300], [[330, 620], [150, 200], ['phuon'], .62, 300], [[300, 520], [120, 160], ['lancan', 'nenthap', 'luhuong', 'bannen', 'lancan2'], { lancan: .62, lancan2: .5, nenthap: .62, luhuong: .66, bannen: .62 }, 200], [[460, 720], [84, 104], ['chandeo'], .62, 200]],
   },
-  hall: { // đại điện nghìn nến
+  hall: { anh: 'cave', // đại điện nghìn nến
     troi: { cao: [.05, .03, .03], thap: [.34, .18, .12], dat: [.12, .06, .04], nang: [.3, .18, .1], mayS: [0, 0, 0], mayT: [0, 0, 0], may: [0, 1, 0, 1.1] },
     huong: [-.46, .62, -.62], sang: { dinh: [.27, .24, .36], chan: [.40, .32, .36], dat: [.32, .19, .13], khoa: .56, nang: [.86, .52, .32] },
     suong: [.20, .09, .06, .0005], tia: 0, quang: .8, phoi: 1.12, mau: { nang: [1.07, .99, .92], toi: [.008, -.002, .012], tuong: 1.12, bao: 1.3 },
     chat: [lo('gach', 5, '#5a3a2c', '#865a40', '#1c100a', '#b08a4a'), lo('gach', 5, '#5a3a2c', '#865a40', '#1c100a', '#b08a4a'), lo('gach', 5, '#5a3a2c', '#865a40', '#1c100a', '#b08a4a'), lo('kedo', 10, '#4e3830', '#705246', '#1e130e', '#5a4632'), go('#5a3220', '#864e30', '#2a140c', '#6a4028'), lo('da', 7, '#3a2822', '#543c32', '#6e5040', '#241814')],
-    duong: { rong: 400, vung: 2 }, vien: 0, phan: .62, truoc: { y: 30, dat: 0 }, tuong: { z: 262, ti: .74, xuong: 133 },
+    duong: { rong: 400, vung: 2 }, vien: 0, phan: .62, truoc: { y: 30, dat: 0 }, tuong: { z: 262, ti: .5, kieu: 'dien', den: [[1229, 630, 120, NEN, .3, 0], [1390, 628, 120, NEN, .35, 0], [1528, 588, 150, NEN, .6, 10], [1727, 598, 130, NEN, .5, 9], [1799, 588, 150, NEN, .6, 10], [1620, 630, 150, NEN, .5, 0], [1900, 652, 110, NEN, .4, 0], [1765, 720, 120, NEN, .4, 0]] },
     hat: { n: 80, kieu: 1, gio: [-3, -14, 14, 2.6], mau: [[1, .52, .18], [1, .76, .36]], gain: [3., 1.9, 1.] }, bui: [1, [[.5, .36, .28], [.42, .3, .24], [.58, .42, .32]]],
-    den: { nen: [[-60, 250, 260, LUA, .95, 9], [20, 190, 200, LUA, .7, 8], [80, 150, 160, LUA, .6, 7]] }, cot: [520, [.9, .5, .28], .26],
-    bay: [[[430, 430], [214, 216], ['cot'], .56, 400], [[430, 430], [190, 196], ['tuong'], .44, 620], [[430, 430], [150, 156], ['nen'], .44, 500]],
+    den: { bannen: [[0, 62, 140, NEN, .6, 0]], nenthap: [[0, 46, 120, NEN, .5, 0]], chandeo: [[0, 104, 180, NEN, .85, 13]], luhuong: [[0, 62, 1, LUA, 0, 0, 20]] }, cao: { phuon: 156 }, cot: [520, [.9, .5, .28], .26],
+    bay: [[[330, 400], [150, 190], ['phuon'], .66, 300], [[250, 360], [104, 140], ['bannen', 'chandeo', 'luhuong', 'nenthap', 'chandeo'], { bannen: .62, nenthap: .62, luhuong: .74, chandeo: .66 }, 200]],
   },
   oasis: { // Ốc Đảo: trưa nắng, hồ xanh ngọc
     troi: { cao: [.20, .48, .90], thap: [1.14, .89, .68], dat: [.62, .48, .30], nang: [2.9, 2.2, 1.25], mayS: [1.24, 1.06, .88], mayT: [.96, .74, .68], may: [.36, .4, .01, .9990] },
@@ -76,9 +76,19 @@ export const BAN = {
     bay: [[[520, 900], [430, 560], ['thapgo', 'nemda', 'thapgo'], 1.25, 400], [[700, 1200], [300, 390], ['nemda', 'xehuc'], 1.05, 300], [[380, 660], [96, 130], ['lolua'], .95, 100]],
   },
 };
+const GIUA = 1760; // hoành độ tâm tượng Phật lớn trong tranh hang
+/** vách hang xếp theo tranh, tờ tranh gập qua gập lại nên chỗ nối liền nét. 'hang': mở đầu ở cửa hang, qua vách nghìn Phật, kết ở đại điện; 'dien': tượng Phật lớn ở giữa sân.
+ *  Trả về { doan: [[từ, tới, trái, phải]] (từ > tới là lật gương; trái, phải theo game), moc: [chỗ cần cột che mối] } */
+export function vachHang(T, W, k = 1.546, VW = 860) {
+  const S = W + VW * (k - 1), t = T.ti, P = [[1170, 640], [640, 1170]], H = [[1170, 1490], [1490, 1170]], L = [], moc = [], dai = q => Math.abs(q[1] - q[0]) * t; let x0;
+  if (T.kieu === 'dien') { const Q = [[1170, 1965]]; x0 = W / 2 - (GIUA - 1170) * t; let x = x0 + 795 * t; moc.push(x); for (let i = 0; x < (W + S) / 2 + 200; i++) { const q = i & 1 ? [1170, 1482] : [1482, 1170]; Q.push(q); x += dai(q); } for (let i = 0; x0 > (W - S) / 2 - 200; i++) { const q = i & 1 ? [1170, 1490] : [1490, 1170]; Q.unshift(q); x0 -= dai(q); } L.push(...Q); }
+  else { let n = [0, 0], b = -1; for (let p = 0; p < 40; p++) for (let h = 0; h <= Math.max(1, (p + 1) >> 1); h++) { const d = (1965 + p * 1060 + h * 640) * t; if (d <= S + 50 && d + h * 30 > b) { b = d + h * 30; n = [p, h]; } } L.push([0, 1170]); let [p, h] = n; for (let i = 0; p + h > 0; i++) if (h && (i % 3 === 1 || !p)) { h--; L.push(...H); } else { p--; L.push(...P); } L.push([1170, 1965]); const le = (S - W) / 2 + 24; x0 = -le; let x = x0 + L.reduce((s, q) => s + dai(q), 0); moc.push(x); for (let i = 0; x < W + le + 200; i++) { const q = i & 1 ? [1170, 1482] : [1482, 1170]; L.push(q); x += dai(q); } L.unshift([300, 0]); x0 -= 300 * t; } /* chỗ thừa cuối ải nối tiếp bằng hành lang, không soi gương tượng lớn */
+  let x = x0; return { doan: L.map(q => [q[0], q[1], x, x += dai(q)]), moc };
+}
 /** bày vật: cùng hạt giống thì cùng cảnh. Trả về [{ k, x, z, ti, lat, dd }], xa trước gần sau; dd = độ đung đưa */
 export function bay(key, W, hat = 5) {
   const r = rng(hat * 977 + W), L = [], CAY = ['lieu', 'lieu2', 'dao', 'dao2', 'truc', 'co', 'co2', 'co3', 'lau', 'lau2', 'bui'];
-  for (const [buoc, z, K, ti, le] of BAN[key].bay) { let cu = ''; for (let x = -le + r() * buoc[0]; x < W + le;) { let k; do { k = K[Math.floor(r() * K.length)]; } while (K.length > 1 && new Set(K).size > 1 && k === cu); cu = k; L.push({ k, x, z: z[0] + r() * (z[1] - z[0]), ti: Array.isArray(ti) ? ti[0] + r() * (ti[1] - ti[0]) : ti[k] || ti, lat: r() < .5, dd: CAY.includes(k) ? 1 : k === 'thong' ? .25 : 0, rung: 0 }); x += buoc[0] + r() * (buoc[1] - buoc[0]); } }
+  for (const [buoc, z, K, ti, le] of BAN[key].bay) { let cu = ''; for (let x = -le + r() * buoc[0]; x < W + le;) { let k; do { k = K[Math.floor(r() * K.length)]; } while (K.length > 1 && new Set(K).size > 1 && k === cu); cu = k; L.push({ k, x, z: z[0] + r() * (z[1] - z[0]), ti: Array.isArray(ti) ? ti[0] + r() * (ti[1] - ti[0]) : ti[k] || ti, lat: r() < .5, dd: CAY.includes(k) ? 1 : k === 'thong' ? .25 : k.startsWith('phuon') ? .5 : 0, rung: 0, ...(BAN[key].cao?.[k] ? { cao: BAN[key].cao[k] } : null) }); x += buoc[0] + r() * (buoc[1] - buoc[0]); } }
+  const T = BAN[key].tuong; if (T) { const V = vachHang(T, W); const q = V.doan.find(q => q[0] === 1170 && q[1] > 1760), pt = q[2] + (GIUA - 1170) * T.ti; for (let i = L.length - 1; i >= 0; i--) if (/^(cot|phuon)$/.test(L[i].k) && (T.kieu === 'hang' && L[i].x < 360 || Math.abs(L[i].x - pt) < 190)) L.splice(i, 1); /* để trống trước miệng hang và trước tượng Phật lớn */ for (const x of V.moc) L.push({ k: 'cot', x, z: T.z - 10, ti: T.ti * 1.37, lat: false, dd: 0, rung: 0 }); const c = V.doan.find(q => q[0] === 0 && q[1] > q[0]); if (c && T.kieu === 'hang') { const k1 = (480 + T.z) / 480, k2 = 900 / 480, t = T.ti * k2 / k1, c0 = 330, e = -186; L.push({ k: 'ngoai', x: c0 + (c[2] + 360 * T.ti - c0) * k2 / k1, y: e + ((460 - 742) * T.ti - e) * k2 / k1, z: 420, ti: t / .8, lat: false, dd: 0, rung: 0, phat: .42, ngoai: 1 }); } } /* cảnh ngoài miệng hang đặt sâu hơn vách, khớp mép khi đứng đầu ải */
   return L.sort((a, b) => b.z - a.z);
 }

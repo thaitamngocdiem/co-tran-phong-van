@@ -10,6 +10,7 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 | Chọn NPC để di chuyển | Chạm vào một người, hoặc nút ba gạch mở bản đồ trấn rồi chọn tên | Nhân vật tự chạy tới, người đó chào rồi mở đúng việc |
 | Người trong trấn | Đi dọc Ba Lăng Huyện, chạm từng người | 12 người có việc và 8 dân làng, mỗi người một hình từ ảnh của bạn; chớp mắt, mở miệng và đưa tay khi nói, dân làng đi bộ thật. Ảnh: [bang-chung/nguoi-trong-tran.webp](bang-chung/nguoi-trong-tran.webp) |
 | Thiên Vương liên hoàn | Chọn Thiên Vương, giữ nút Đánh | Năm đòn nối liền: Trảm, Đâm, Hồi Trảm, Toàn Phong, Bổ; ba bóng mờ dán sát sau lưng. Ảnh: [bang-chung/lien-hoan.webp](bang-chung/lien-hoan.webp) |
+| Ba cảnh từ tranh của bạn | Đi ải Phế Trấn, Ốc Đảo, Thạch Động; ải boss Kim Cang | Nhà đổ, chòi canh, cổ tháp, lều, hồ ngọc, cọ; Thạch Động đi từ cửa hang rợp nắng qua vách nghìn Phật tới đại điện; Kim Cang đánh trước tượng Phật lớn |
 | Bảy cảnh 3 chiều | Đi ải: Phế Trấn, Thạch Động, Ốc Đảo, Trường Bạch Sơn. Chiến trường: Công Thành | Nắng, bóng, phản chiếu, sương, lửa; đi trên tuyết có dấu chân, đánh mạnh đất nứt |
 | Hiệu ứng chiêu | Nhân vật, chọn phái, chạm biểu tượng chiêu; hoặc vào ải bấm chiêu | Trận pháp nằm trên mặt đất, lốc, lửa, sét phát sáng, không khí méo |
 | Quái và boss mới | Đi ải bất kỳ | Đủ 12 quái và 4 boss bằng ảnh của bạn |
@@ -34,7 +35,18 @@ Mỗi điểm ảnh có độ sâu thật: [bang-chung/nen-3-chieu.webp](bang-ch
 | Trường Bạch | 129 | 120 | cây gần 95 | rừng xa 46 |
 | Ốc Đảo | 131 | 120 | cây bờ hồ 91 | nhà xa 43 |
 
-Chia mỗi cảnh thành 7 lớp, 28 lớp cả thảy: 23 lớp khớp phép phối cảnh trong khoảng 1 điểm, 5 lớp có quá ít điểm nhìn thấy để đo. Núi và trời là tranh ở vô cực; nhân vật vẫn là hình phẳng đứng trong cảnh.
+Ba cảnh dựng lại từ tranh của bạn (đo ngày 02/01/2027, máy quay cũng đi 120 điểm):
+
+| Bản đồ | Mép đất trước | Nhân vật | Lớp gần | Lớp giữa | Lớp xa |
+|---|---|---|---|---|---|
+| Phế Trấn | 129 | 120 | giếng 99 | nhà, cổng 60 | tường thành 45 |
+| Ốc Đảo | 129 | 120 | đèn đá 99 | lau ven hồ 91 | cổ tháp, lều 44 |
+| Thạch Động | 129 | 120 | bàn nến 99 | cột rồng 83 | vách nghìn Phật 77 |
+| Đại điện | 129 | 118 | bàn nến 98 | cờ phướn 85 | tượng Phật 77 |
+
+25 trên 26 lớp đo được, lệch phép phối cảnh không quá khoảng 2 điểm.
+
+Bảng ở trên là các cảnh trước khi có tranh mới: chia mỗi cảnh thành 7 lớp, 28 lớp cả thảy: 23 lớp khớp phép phối cảnh trong khoảng 1 điểm, 5 lớp có quá ít điểm nhìn thấy để đo. Núi và trời là tranh ở vô cực; nhân vật vẫn là hình phẳng đứng trong cảnh.
 
 ## Độ nét, đo bằng số
 
@@ -87,12 +99,13 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 | Ảnh trang bị | Còn 1 tấm: `mu-nam`, câu lệnh ở `docs/cau-lenh-anh.md`. Tạm dùng hình cắt từ ảnh quái và boss của bạn. Áo choàng, phi phong, áo khoác vai, trâm nữ, giày, giáp chân, ngọc bội, đai đã dùng ảnh bạn gửi: [bang-chung/trang-bi-moi.webp](bang-chung/trang-bi-moi.webp) |
 | Ảnh người trong trấn | Đủ 20 người |
 | Giọng miền Nam | Bạn đã duyệt 24 vai, 121 câu. Muốn đổi vai nào thì báo tên |
-| Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
+| Ba tranh nền | Đã vào game: [bang-chung/ba-canh-moi.webp](bang-chung/ba-canh-moi.webp) |
 | Độ mượt trên iPhone | Bạn báo chạy mượt (02/01/2027), giữ mức chất lượng Tự động |
 
 ## Số đo
 
-- `npm test`: 91 bài. `npm run e2e`: 20 kịch bản.
+- `npm test`: 94 bài. `npm run e2e`: 20 kịch bản.
+- Ba cảnh mới: thời gian vẽ mỗi khung không chậm hơn bản cũ quá 10% (đo bằng máy không có card đồ họa, chỉ để so); dung lượng tải giảm khoảng 0,4 MB.
 - Thiên Vương trước và sau khi đổi sang năm đòn: sức đánh quái mỗi giây lệch 1%; tỷ võ 1.000 trận mỗi cặp thắng Đường Môn 50%, Cái Bang 51%, Nga Mi 56%, Võ Đang 51% (trước: 50, 52, 48, 53).
 - Cách vẽ nhẹ nhất: dưới 16 ms mỗi khung khi CPU chậm 4 lần, 5 đấu 5.
 - Mức Vừa nhẹ hơn Cao khoảng 9%, mức Thấp nhẹ hơn khoảng 30% (đo bằng máy không có card đồ họa, chỉ để so tương đối). Trên iPhone của bạn: mượt, theo lời bạn báo.
@@ -102,6 +115,7 @@ Bạn chọn tự tạo ảnh và gửi sau. Chưa có ảnh thì game vẫn ch�
 - `src/combat/world.js`: chuỗi đòn (`soDon`), bóng mờ (`clones`, `stepClones`); `bongMo()` trong `src/render/scene.js` vẽ bóng cho cả hai cách vẽ.
 - `src/gl`: máy vẽ WebGL2. `src/render/scene3d.js`: cầu nối.
 - `src/core/ngoai.js`, `src/render/ngoai.js`, `tools/neo.py`, `tools/ngoaitrang.mjs`: ngoại trang.
+- `tools/tranhcanh.py`: cắt tranh cảnh thành vật rời; `tools/vat3d.py`, `tools/canh.py` ghép cho hai cách vẽ.
 - `tools/nhapanh.py`: nhập ảnh. `tools/giongnam.py`: tạo giọng Nam. `tools/nhapgiong.py`: nhập giọng bạn gửi.
 - `src/core/bang.js`, `src/core/danhhieu.js`, `src/data/thoai.js`: bang hội, danh hiệu, người trong trấn.
 - `src/core/chatluong.js`, `src/admin/domay.js`: bốn mức chất lượng, đo máy.

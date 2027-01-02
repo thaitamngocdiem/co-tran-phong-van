@@ -42,23 +42,9 @@
       "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     },
     {
-      "files": [
-        "bg/town_far.png",
-        "bg/town_mid.png",
-        "bg/cave_far.png",
-        "bg/cave_mid.png",
-        "bg/oasis_far.png",
-        "bg/oasis_mid.png"
-      ],
-      "source": "Tạo bằng AI qua Figma ngày 2026-12-31, xử lý bằng tools/bg.py",
-      "license": "Theo điều khoản Figma AI của chủ tài khoản"
-    },
-    {
-      "files": [
-        "bg/hall_far.png"
-      ],
-      "source": "Tạo bằng AI qua Canva ngày 2026-12-31, xử lý bằng tools/bg.py",
-      "license": "Theo điều khoản Canva AI của chủ tài khoản"
+      "files": "bg/{town,oasis,cave}_{canh,vat}.webp, bg/hall_canh.webp",
+      "source": "Ba tranh cảnh 21:9 do chủ dự án tạo bằng AI (tools/bg-goc/nen-*.webp), cắt bằng tools/tranhcanh.py, ghép bằng tools/canh.py. Tranh đợt 1 tạo qua Figma, Canva (tools/bg-goc/*_far.webp, *_mid.webp, tools/bg.py) không còn dùng trong game",
+      "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     },
     {
       "files": "fonts/alegreya-*",
@@ -77,7 +63,7 @@
     },
     {
       "files": "hd/*",
-      "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án; town, cave, oasis, hall là tranh AI đợt 1) và tools/bake, ở độ nét 1,5 đến 2 lần; đèn lồng vẽ bằng mã",
+      "source": "Xuất từ tools/sheets-goc, tools/bg-goc (ảnh của chủ dự án) và tools/bake, ở độ nét 1,5 đến 2 lần; đèn lồng vẽ bằng mã",
       "license": "Theo các mục tương ứng ở trên"
     },
     {

@@ -111,10 +111,15 @@ def bake(n):
     Image.fromarray(at.astype(np.uint8)).save(f'{OUT}/{n}_vat.webp', lossless=True, quality=100, method=6); print(n + '_vat', at.shape[1], 'x', at.shape[0], os.path.getsize(f'{OUT}/{n}_vat.webp') // 1024, 'KB', list(items)); return n, META, items
 
 def chay(n): return bake(n) if n in CANH else bake_tranh(n)
+def bake_hall(k=.5):
+    """đại điện cho cách vẽ nhẹ: tượng Phật lớn rồi hành lang gập lại, hai đầu nối liền nhau"""
+    import tranhcanh as T
+    a = 255 * (1 - (1 - T.tranh('cave') / 255) ** 1.22); z = a.shape[1] / 2000; d = lambda p, q: a[:round(756 * z), round(min(p, q) * z):round(max(p, q) * z)][:, ::1 if q > p else -1]; c = np.concatenate([d(1170, 1965), d(1482, 1170), d(1170, 1482), d(1482, 1170)], 1).copy(); cr, cm = T.thu(T.cat('cave', 'cot')[0], 1.22); cr = 255 * (1 - (1 - cr / 255) ** 1.22); y0, x0 = round(708 * z) - cm.shape[0], round(795 * z) - cm.shape[1] // 2; y1 = max(0, -y0); v = c[y0 + y1:y0 + cm.shape[0], x0:x0 + cm.shape[1]]; v[cm[y1:]] = cr[y1:][cm[y1:]] # cột che mối nối
+    q, _ = shrink(c, np.ones(c.shape[:2], np.float32), k / z); save(q, np.ones(q.shape[:2], bool), 'hall_canh', 160); return {'w': q.shape[1], 'h': q.shape[0]}
 def bake_tranh(n):
     """tranh 21:9 của chủ dự án (tools/tranhcanh.py): toàn cảnh liền trời và vật gần"""
     import tranhcanh as T
-    a = T.tranh(n); z = a.shape[1] / 2000; bot, k, V = T.NHE[n]; q, _ = shrink(a[:round(bot * z)], np.ones((round(bot * z), a.shape[1]), np.float32), k / z); save(q, np.ones(q.shape[:2], bool), n + '_canh', 160); META = {'w': q.shape[1], 'h': q.shape[0], 'k': k, 'sky': 0, 'dat': q.shape[0]}; parts = []
+    a = T.tranh(n); z = a.shape[1] / 2000; bot, k, V = T.NHE[n]; tang = 1.22 if n == 'cave' else 1.; a = 255 * (1 - (1 - a / 255) ** tang) if tang > 1 else a; q, _ = shrink(a[:round(bot * z)], np.ones((round(bot * z), a.shape[1]), np.float32), k / z); save(q, np.ones(q.shape[:2], bool), n + '_canh', 160); META = {'w': q.shape[1], 'h': q.shape[0], 'k': k, 'sky': 0, 'dat': q.shape[0]}; parts = []
     for ten, s in V.items():
         c, m = T.thu(T.cat(n, ten)[0], s / z); c = quant(c, 64).astype(np.float32); e = np.zeros_like(m); e[1:] |= ~m[:-1]; e[:-1] |= ~m[1:]; e[:, 1:] |= ~m[:, :-1]; e[:, :-1] |= ~m[:, 1:]; c[e & m] *= .6; o = np.dstack([c, m * 255.]).astype(np.uint8); o[~m] = 0; ys, xs = np.where(m.any(1))[0], np.where(m.any(0))[0]; parts.append((ten, o[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]))
     HH = max(p.shape[0] for _, p in parts); at = np.zeros((HH, sum(p.shape[1] + 2 for _, p in parts), 4), np.uint8); x = 0; it = {}
@@ -127,4 +132,6 @@ if __name__ == '__main__':
     L = sys.argv[1:] or [*CANH, *tranhcanh.NHE]; p = f'{OUT}/bg.json'; J = json.load(open(p))
     with ProcessPoolExecutor(3) as ex:
         for n, m, it in ex.map(chay, L): J[n + '_canh'] = m; J[n + '_vat'] = it
+    if 'cave' in L: J['hall_canh'] = bake_hall()
+    J = {k: v for k, v in J.items() if not k.endswith(('_far', '_mid'))}
     json.dump(J, open(p, 'w'), separators=(',', ':'))
