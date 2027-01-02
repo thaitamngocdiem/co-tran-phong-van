@@ -2,14 +2,11 @@
 
 Mỗi câu là một file `assets/voice/<tên>.mp3`. Muốn thay bằng giọng của bạn: thu câu đó, lưu đúng tên (mp3, m4a hoặc wav, một kênh, nên dưới 1,5 giây), chép đè vào thư mục rồi đẩy lên. Không cần sửa mã. Nếu thêm file đuôi khác thì xóa file mp3 cùng tên.
 
-**Giọng miền Nam:** câu lệnh tạo bằng Gemini ở `docs/thu-giong.md`, mỗi người một file đọc liền. Nhận file thì chạy `python3 -B tools/nhapgiong.py <mô hình nhận dạng> <thư mục file>`: tự cắt, ghép đúng câu, báo câu thiếu hoặc nghe không rõ. Câu đã thay ghi ở mục `moi` trong `voice.json`. Mỗi phái có câu chung riêng (`vodang_nu_don1`...), chưa có thì mượn `chung_nu_don1`.
+**Giọng hiện tại:** giọng miền Nam, 9 người đọc (4 nam, 5 nữ), phân cho 24 vai, đủ 121 câu. Tạo ngoại tuyến bằng [VietTiny-TTS](https://github.com/quzanh1130/VietTiny-TTS), giấy phép Apache 2.0: **được dùng cả thương mại**. Tạo lại hoặc đổi người đọc, cao độ, nhịp của một vai: sửa bảng `VAI` rồi chạy `python3 -B tools/giongnam.py <thư mục VietTiny-TTS> <mô hình nhận dạng> [vai,...]`. Mỗi câu được đọc nhiều cách, nghe lại bằng máy và giữ bản rõ nhất.
+
+**Giọng bạn tự tạo:** câu lệnh Gemini ở `docs/thu-giong.md`, mỗi vai một file đọc liền. Nhận file thì chạy `python3 -B tools/nhapgiong.py <mô hình nhận dạng> <thư mục file>`: tự cắt, ghép đúng câu, báo câu thiếu hoặc nghe không rõ. Câu đã thay ghi ở mục `moi` trong `voice.json` và không bị `giongnam.py` đè lên.
 
 Thiếu file nào thì game dùng giọng đọc tiếng Việt có sẵn của máy, máy không có thì im lặng.
-
-**Giấy phép giọng hiện tại:** tạo bằng Piper với bộ giọng VIVOS (AILAB, ĐH Khoa học Tự nhiên TP.HCM), CC BY-NC-SA 4.0. Chỉ được dùng **phi thương mại**. Nếu kiếm tiền từ game thì phải thay hết giọng này.
-
-Tạo lại: `python3 tools/giong.py <mô hình Piper> <mô hình nhận dạng>` (xem đầu file).
-
 
 ## Thiên Vương, nam
 
@@ -74,27 +71,22 @@ Tạo lại: `python3 tools/giong.py <mô hình Piper> <mô hình nhận dạng>
 | `caibang_nam_s3` | Túy tửu! | chiêu 3 |
 | `caibang_nam_s4` | Thiên hạ vô cẩu! | tuyệt kỹ |
 
-## Câu chung, nam
+## Câu chung
 
-| Tên file | Câu | Khi nào |
+Mỗi phái tự đọc sáu câu này bằng giọng của mình: thêm đuôi vào tên vai, ví dụ `vodang_nu_don1`.
+
+| Đuôi | Câu | Khi nào |
 |---|---|---|
-| `chung_nam_cap` | Lên cấp rồi! | lên cấp |
-| `chung_nam_dau` | Khá lắm! | trúng đòn chí mạng |
-| `chung_nam_don1` | Đỡ này! | đòn thứ ba, thỉnh thoảng |
-| `chung_nam_don2` | Xem chiêu! | đòn thứ ba, thỉnh thoảng |
-| `chung_nam_nga` | Ta thua rồi! | ngã xuống |
-| `chung_nam_thang` | Thắng rồi! | thắng trận |
+| `don1` | Đỡ này! | đòn thứ ba, thỉnh thoảng |
+| `don2` | Xem chiêu! | đòn thứ ba, thỉnh thoảng |
+| `dau` | Khá lắm! | trúng đòn chí mạng |
+| `nga` | Ta thua rồi! | ngã xuống |
+| `cap` | Lên cấp rồi! | lên cấp |
+| `thang` | Thắng rồi! | thắng trận |
 
-## Câu chung, nữ
+## Người trong trấn
 
-| Tên file | Câu | Khi nào |
-|---|---|---|
-| `chung_nu_cap` | Lên cấp rồi! | lên cấp |
-| `chung_nu_dau` | Khá lắm! | trúng đòn chí mạng |
-| `chung_nu_don1` | Đỡ này! | đòn thứ ba, thỉnh thoảng |
-| `chung_nu_don2` | Xem chiêu! | đòn thứ ba, thỉnh thoảng |
-| `chung_nu_nga` | Ta thua rồi! | ngã xuống |
-| `chung_nu_thang` | Thắng rồi! | thắng trận |
+Lời ở `src/data/thoai.js`, câu thứ i là `npc_<id>_<i>`. Nói khi trò chuyện.
 
 ## Trùm
 

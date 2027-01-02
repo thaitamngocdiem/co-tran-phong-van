@@ -10,23 +10,41 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 | Chọn NPC để di chuyển | Chạm vào một người, hoặc nút ba gạch mở bản đồ trấn rồi chọn tên | Nhân vật tự chạy tới, người đó chào rồi mở đúng việc |
 | Bảy cảnh 3 chiều | Đi ải: Phế Trấn, Thạch Động, Ốc Đảo, Trường Bạch Sơn. Chiến trường: Công Thành | Nắng, bóng, phản chiếu, sương, lửa; đi trên tuyết có dấu chân, đánh mạnh đất nứt |
 | Hiệu ứng chiêu | Nhân vật, chọn phái, chạm biểu tượng chiêu; hoặc vào ải bấm chiêu | Trận pháp nằm trên mặt đất, lốc, lửa, sét phát sáng, không khí méo |
-| Quái và boss mới | Đi ải bất kỳ | 9 quái và 4 boss bằng ảnh của bạn; Tuyết Lang, Băng Tăng tạm nhuộm từ ảnh Ngân Lang, Thạch Tăng |
+| Quái và boss mới | Đi ải bất kỳ | 9 quái và 4 boss bằng ảnh của bạn; Tuyết Lang, Băng Tăng, Mãng Xà tạm nhuộm từ ảnh Ngân Lang, Thạch Tăng, Mãng Vương |
 | Ngoại trang theo trang bị | Thợ rèn hoặc Túi đồ, chọn món, xem ô mặc thử rồi bấm **Mặc** | Mũ, áo choàng, giày, ngọc bội hiện trên người. Hàng Quý và Hiếm: áo choàng thành cánh |
 | Xem hết ngoại trang | Admin, thẻ Nhân vật, mục Xem nhanh ngoại hình | Nút thử từng bậc mũ, choàng, cánh, giày, ngọc, đai |
 | Lập bang | Quản sự Ôn Nhu, **Lập bang** | Đặt tên, màu cờ, huy hiệu; chiêu mộ, phong chức, tuyên chiến |
 | Làm chủ Biện Kinh | Sứ giả Biện Kinh, **Xuất quân** (cần bang và quỹ) | Thắng thì làm chủ, thu thuế mỗi ngày, vài ngày bị vây một lần |
+| Giọng miền Nam | Nói chuyện với người trong trấn; vào trận ra chiêu; gặp boss | 24 vai, mỗi vai một giọng, nam và nữ khác nhau |
 | Danh hiệu | Sử quan Tư Mã Ký | 19 danh hiệu, chọn một để đeo |
 | Chất lượng hình | Tạm dừng, Cài đặt | Tự động, Cao, Vừa, Thấp, Nhẹ nhất |
 | Đo máy | Admin (F2 hoặc chạm tên game 5 lần), thẻ Hệ thống, **Đo máy** | Bảng thời gian từng mức, chụp gửi lại cho tôi |
+
+## Kỹ thuật đồ họa đã dùng
+
+Hình trích từng lớp của máy vẽ: [bang-chung/bang-chung-do-hoa.webp](bang-chung/bang-chung-do-hoa.webp). So độ nét trước và sau: [bang-chung/so-do-net.webp](bang-chung/so-do-net.webp).
+
+| Bạn yêu cầu | Ở đâu trong mã |
+|---|---|
+| Procedural noise | `src/gl/vatlieu.js`: đất, đá, cỏ, gạch, gỗ, tuyết; `src/gl/glsl.js`: nhiễu cho nước, mây, sương |
+| Normal map, roughness map | `vatlieu.js` cho mặt đất; `src/gl/hinh.js` tự sinh cho nhân vật, quái, vật cảnh, ngoại trang |
+| Ambient occlusion | Khe đá, chân cỏ, gầm sàn (kênh thứ tư của lớp màu) |
+| HDRI sky | `TROI` trong `glsl.js`: trời HDR riêng từng bản đồ, dùng cả để soi bóng kim loại và nước |
+| Soft shadow | Lượt bóng đổ và `bongDo()` trong `src/gl/bong.js`: gần chân thì sắc, xa thì nhòe |
+| Planar reflection | Lượt soi người và cảnh qua mặt nước, băng, nền đá bóng |
+| Subsurface scattering | Da, lá, cánh hoa, tuyết (`SANG_FS`) |
+| Particles | `src/gl/song.js`: hoa, tuyết, cát, tàn lửa, lá bụi; tia lửa chiêu ở `chieu.js` |
+| Volumetric light | Tia nắng (`TIA_FS`), quầng sáng quanh đèn (`QUANG_FS`), cột sáng |
+| Color grade | `PHIM_FS`: phơi sáng, nở sáng, tông màu từng bản đồ |
 
 ## Còn chờ bạn
 
 | Việc | Trạng thái |
 |---|---|
-| Ảnh quái | Còn Mãng Xà (đang dùng hình cũ), Tuyết Lang và Băng Tăng (đang nhuộm tạm). Câu lệnh ở `docs/cau-lenh-anh.md`, mục 4 |
+| Ảnh quái | Còn Mãng Xà, Tuyết Lang, Băng Tăng (đang nhuộm tạm từ ảnh của bạn). Câu lệnh ở `docs/cau-lenh-anh.md`, mục 4 |
 | Ảnh trang bị | Cả 5 tấm. Đang dùng hình tạm tôi vẽ, có ảnh là thay, không phải sửa mã |
 | Ảnh người trong trấn | Cả 3 tấm. Đang mượn hình các phái, mặc đồ khác nhau |
-| Giọng miền Nam | 24 file theo `docs/thu-giong.md`. Đang dùng giọng cũ (chỉ phi thương mại) |
+| Giọng miền Nam của bạn | Không bắt buộc nữa: đã có đủ 121 câu giọng Nam. Nếu bạn vẫn muốn giọng Gemini thì gửi 24 file theo `docs/thu-giong.md`, tôi thay vào |
 | Ba tranh nền | Không bắt buộc, cảnh hiện tại dựng từ tranh cũ |
 | Độ mượt trên iPhone | Bấm Đo máy rồi gửi ảnh chụp |
 
@@ -40,6 +58,6 @@ Chơi tại https://thaitamngocdiem.github.io/co-tran-phong-van/ (tải lại tr
 
 - `src/gl`: máy vẽ WebGL2. `src/render/scene3d.js`: cầu nối.
 - `src/core/ngoai.js`, `src/render/ngoai.js`, `tools/neo.py`, `tools/ngoaitrang.mjs`: ngoại trang.
-- `tools/nhapanh.py`: nhập ảnh. `tools/nhapgiong.py`: nhập giọng.
+- `tools/nhapanh.py`: nhập ảnh. `tools/giongnam.py`: tạo giọng Nam. `tools/nhapgiong.py`: nhập giọng bạn gửi.
 - `src/core/bang.js`, `src/core/danhhieu.js`, `src/data/thoai.js`: bang hội, danh hiệu, người trong trấn.
 - `src/core/chatluong.js`, `src/admin/domay.js`: bốn mức chất lượng, đo máy.

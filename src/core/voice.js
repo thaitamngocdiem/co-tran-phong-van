@@ -9,7 +9,7 @@ export const bat = () => cfg.voiceOn !== false && cfg.voice > 0;
 export async function napDanhSach() { if (docXong) return cau; docXong = true; try { const r = await fetch(new URL('../../assets/voice/voice.json', import.meta.url)); if (r.ok) cau = (await r.json()).cau || {}; } catch { cau = {}; } return cau; }
 /** giới tính theo nhân vật: Nga Mi luôn nữ, Thiên Vương và Võ Đang theo lựa chọn, còn lại nam */
 export const gioi = a => a.sect === 'ngami' || NU.has(a.sect) && a.look?.nu ? 'nu' : 'nam';
-export const khoaChieu = (a, k) => `${a.sect}_${gioi(a)}_${k}`, khoaChung = (a, k) => { const r = `${a.sect}_${gioi(a)}_${k}`; return r in cau ? r : `chung_${gioi(a)}_${k}`; }; /* phái nào có giọng riêng thì dùng, chưa có thì mượn giọng chung */
+export const khoaChieu = (a, k) => `${a.sect}_${gioi(a)}_${k}`, khoaChung = (a, k) => { const r = `${a.sect}_${gioi(a)}_${k}`, c = `chung_${gioi(a)}_${k}`; return c in cau && !(r in cau) ? c : r; }; /* mỗi phái tự đọc câu chung bằng giọng mình; chỉ mượn giọng chung khi có file chung mà thiếu file riêng */
 const giaiMa = (ac, d) => new Promise((ok, no) => { const p = ac.decodeAudioData(d, ok, no); p?.catch?.(no); }); // Safari cũ chỉ nhận kiểu gọi lại
 function file(k) { if (!kho.has(k)) kho.set(k, (async () => { for (const e of ['mp3', 'm4a', 'wav']) try { const r = await fetch(new URL(`../../assets/voice/${k}.${e}`, import.meta.url)); if (r.ok) return await giaiMa(ctx(), await r.arrayBuffer()); } catch { /* thử đuôi khác */ } return null; })()); return kho.get(k); }
 /** lặng ngay, dùng khi rời hộp thoại */

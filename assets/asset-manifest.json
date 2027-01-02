@@ -2,18 +2,13 @@
   "note": "Nguồn gốc hình ảnh. Không dùng hình cắt từ game khác.",
   "assets": [
     {
-      "files": "sprites/mangxa.png",
-      "source": "Dựng khối bằng code trong tools/bake, xuất pixel",
-      "license": "Thuộc dự án"
-    },
-    {
       "files": "sprites/{thophi,daokhach,cungthu,camve,thachtang,bonloi,nganlang,bocap,tuyetkhach,mangvuong,kimcang,tuongquan,tuyetvuong}.png",
       "source": "Ảnh quái và boss do chủ dự án tự tạo bằng AI (bản gốc ở tools/anh-goc), cắt bằng tools/nhapanh.py",
       "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     },
     {
-      "files": "sprites/{tuyetlang,bangtang}.png",
-      "source": "Nhuộm màu từ ảnh Ngân Lang, Thạch Tăng của chủ dự án (tools/nhapanh.py nhuom)",
+      "files": "sprites/{tuyetlang,bangtang,mangxa}.png",
+      "source": "Nhuộm màu từ ảnh Ngân Lang, Thạch Tăng, Cửu U Mãng Vương của chủ dự án (tools/nhapanh.py nhuom)",
       "license": "Theo điều khoản dịch vụ AI của chủ dự án"
     },
     {
@@ -82,8 +77,8 @@
     },
     {
       "files": "voice/*.mp3",
-      "source": "Tạo bằng Piper, bộ giọng VIVOS (ailab.hcmus.edu.vn/vivos), tools/giong.py",
-      "license": "CC BY-NC-SA 4.0, chỉ phi thương mại"
+      "source": "Giọng miền Nam tạo bằng VietTiny-TTS (github.com/quzanh1130/VietTiny-TTS), tools/giongnam.py",
+      "license": "Apache 2.0, dùng thương mại được"
     },
     {
       "files": "hd/*",
